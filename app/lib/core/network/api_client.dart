@@ -112,6 +112,9 @@ class ApiClient {
     return body as T;
   }
 
+  /// Refreshes the session now (for long-lived connections like live updates).
+  Future<bool> refreshSession() => _refresh();
+
   /// Single-flight token refresh shared by concurrent requests.
   Future<bool> _refresh() async {
     if (_refreshing != null) return _refreshing!.future;

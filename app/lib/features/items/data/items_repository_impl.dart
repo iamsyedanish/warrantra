@@ -163,6 +163,7 @@ ItemDetail itemDetailFromJson(Json j) {
   final cov = j.m('coverage');
   return ItemDetail(
     summary: itemSummaryFromJson(j),
+    ownerId: j.s('user_id'),
     serial: j.s('serial_number'),
     sku: j.s('sku'),
     orderNumber: j.s('order_number'),

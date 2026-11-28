@@ -9,6 +9,7 @@ import 'core/theme/app_theme.dart';
 import 'core/widgets/scaffold.dart';
 import 'demo/demo_mode.dart';
 import 'features/guide/guide_sheet.dart';
+import 'features/live/live_updates.dart';
 import 'features/offline/offline_screen.dart';
 
 Future<void> main() async {
@@ -22,6 +23,7 @@ class WarrantraApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     WScreen.guideButton = guideHeaderButton; // Pip on every screen header
+    ref.watch(liveUpdatesProvider); // live updates while signed in
     return MaterialApp.router(
       title: 'Warrantra',
       debugShowCheckedModeBanner: false,

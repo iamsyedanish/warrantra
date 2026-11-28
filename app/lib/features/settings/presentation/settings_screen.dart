@@ -14,6 +14,7 @@ import '../../../core/utils/format.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/display.dart';
 import '../../../core/widgets/scaffold.dart';
+import '../../live/live_updates.dart';
 import '../../account/domain/account.dart';
 import '../../account/presentation/account_providers.dart';
 import '../../auth/presentation/session_controller.dart';
@@ -207,6 +208,24 @@ class SettingsScreen extends ConsumerWidget {
                           trailing: m.plan.isPro ? null : const WTag('Pro', kind: WTagKind.outline),
                           onTap: () => context.push('/settings/offline'),
                         ),
+                        Builder(builder: (context) {
+                          final live = ref.watch(liveUpdatesProvider);
+                          return ListenableBuilder(
+                            listenable: Listenable.merge([live.changes, live.connected]),
+                            builder: (context, _) => WListRow(
+                              icon: PhosphorIconsRegular.lightning,
+                              title: 'Live updates',
+                              subtitle: !live.enabled
+                                  ? 'Off · pull down to refresh'
+                                  : live.connected.value
+                                      ? 'On · changes appear as they happen'
+                                      : 'On · connecting…',
+                              caret: false,
+                              trailing: Switch(value: live.enabled, onChanged: live.setEnabled),
+                              onTap: () => live.setEnabled(!live.enabled),
+                            ),
+                          );
+                        }),
                         WListRow(icon: PhosphorIconsRegular.tray, title: 'Drafts to review', subtitle: 'Forwarded and shared receipts', onTap: () => context.push('/drafts')),
                         WListRow(
                           icon: PhosphorIconsRegular.buildings,

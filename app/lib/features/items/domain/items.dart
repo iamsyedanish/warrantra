@@ -133,6 +133,7 @@ class ClaimRef {
 class ItemDetail {
   const ItemDetail({
     required this.summary,
+    this.ownerId,
     this.serial,
     this.sku,
     this.orderNumber,
@@ -152,6 +153,8 @@ class ItemDetail {
     required this.claims,
     required this.timeline,
   });
+  /// Who added the item. A household member's shared item can be viewed, not changed.
+  final String? ownerId;
   final ItemSummary summary;
   final String? serial, sku, orderNumber, deliveryDate, notes, categoryId, purchaseGroupId, paymentCardId;
   final bool priceIsEstimated;

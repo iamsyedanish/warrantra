@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -218,21 +219,27 @@ class OfflineBar extends ConsumerWidget {
       builder: (context, at, _) {
         if (at == null) return child;
         final c = context.w;
+        final dark = Theme.of(context).brightness == Brightness.dark;
         return Column(children: [
-          Material(
-            color: c.text,
-            child: SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 7),
-                child: Row(children: [
-                  Icon(PhosphorIconsRegular.cloudSlash, size: 16, color: c.bg),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text("Offline · showing your copy saved ${savedAtLabel(at)}",
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.bg)),
-                  ),
-                ]),
+          // Soft accent tint in either theme, with status-bar icons that stay
+          // readable on it.
+          AnnotatedRegion<SystemUiOverlayStyle>(
+            value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+            child: Material(
+              color: c.accentSoft,
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+                  child: Row(children: [
+                    Icon(PhosphorIconsRegular.cloudSlash, size: 16, color: c.accentSoftText),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text('Offline · showing your copy saved ${savedAtLabel(at)}',
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.accentSoftText)),
+                    ),
+                  ]),
+                ),
               ),
             ),
           ),

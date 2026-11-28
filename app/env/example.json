@@ -3,5 +3,7 @@
   "GOOGLE_SERVER_CLIENT_ID": "",
   "REVENUECAT_GOOGLE_KEY": "",
   "REVENUECAT_APPLE_KEY": "",
-  "APPLE_SIGN_IN": "false"
+  "APPLE_SIGN_IN": "false",
+  "SUPABASE_URL": "https://YOUR-PROJECT.supabase.co",
+  "SUPABASE_ANON_KEY": "your-anon-key"
 }
