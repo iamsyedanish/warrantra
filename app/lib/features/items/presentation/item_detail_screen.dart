@@ -8,6 +8,7 @@ import '../../../core/utils/format.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/display.dart';
 import '../../../core/widgets/scaffold.dart';
+import '../../account/presentation/account_providers.dart';
 import '../../capture/presentation/upload_flow.dart';
 import '../domain/items.dart';
 import 'item_ui.dart';
@@ -21,9 +22,13 @@ class ItemDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref.watch(itemDetailProvider(itemId));
+    final myId = ref.watch(meProvider).value?.profile.id;
+    final owner = detail.value?.ownerId;
+    // Items a household member shared are view only.
+    final mine = owner == null || myId == null || owner == myId;
     return WScreen(
       actions: [
-        if (detail.hasValue) ...[
+        if (detail.hasValue && mine) ...[
           WIconButton(PhosphorIconsRegular.pencilSimple, tooltip: 'Edit', onPressed: () => context.push('/items/$itemId/edit')),
           _ItemMenu(item: detail.value!),
         ],
@@ -32,7 +37,19 @@ class ItemDetailScreen extends ConsumerWidget {
         AsyncBody<ItemDetail>(
           value: detail,
           onRetry: () => ref.invalidate(itemDetailProvider(itemId)),
-          data: (d) => _Body(d),
+          data: (d) => mine
+              ? _Body(d)
+              : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  const WCard(
+                    child: Row(children: [
+                      Icon(PhosphorIconsRegular.usersThree, size: 20),
+                      SizedBox(width: 10),
+                      Expanded(child: Text('Shared with you by a household member. You can view it; only they can change it.')),
+                    ]),
+                  ),
+                  const SizedBox(height: 14),
+                  _Body(d),
+                ]),
         ),
       ],
     );

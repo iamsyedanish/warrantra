@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/offline/offline_screen.dart';
+
 import '../../app/app_shell.dart';
 import '../../features/auth/presentation/auth_screens.dart';
 import '../../features/auth/presentation/session_controller.dart';
@@ -117,6 +119,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       r('/settings/paywall', (_) => const PaywallScreen()),
       r('/settings/reminders', (_) => const ReminderPrefsScreen()),
       r('/settings/region', (_) => const RegionScreen()),
+      r('/settings/offline', (_) => const OfflineScreen()),
       r('/settings/privacy', (_) => const PrivacyScreen()),
       r('/settings/export', (_) => const ExportScreen()),
       r('/settings/delete-account', (_) => const DeleteAccountScreen()),

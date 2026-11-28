@@ -9,6 +9,12 @@ class AppConfig {
   );
 
   /// Native Google sign-in (leave empty until Google is enabled in Supabase Auth).
+  /// Supabase Realtime for live updates. The anon key is public by design;
+  /// row-level security decides what each signed-in person receives.
+  static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+  static bool get liveUpdatesConfigured => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
+
   static const googleIosClientId = String.fromEnvironment('GOOGLE_IOS_CLIENT_ID');
   static const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
 

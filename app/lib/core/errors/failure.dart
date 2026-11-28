@@ -13,7 +13,7 @@ class Failure implements Exception {
   bool get isQuota => code == 'quota_exceeded';
   bool get isPlanRequired => code == 'plan_required';
 
-  static const offline = Failure('offline', "You're offline. Your draft is saved on this device until you reconnect.");
+  static const offline = Failure('offline', "You're offline. Check your connection and try again.");
   static const unknown = Failure('unknown', 'Something went wrong. Please try again.');
 
   @override

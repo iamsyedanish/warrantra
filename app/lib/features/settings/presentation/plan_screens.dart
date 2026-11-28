@@ -15,6 +15,7 @@ import '../../../core/widgets/inputs.dart';
 import '../../../core/widgets/scaffold.dart';
 import '../../account/presentation/account_providers.dart';
 import '../domain/billing.dart';
+import 'pro_unlocked.dart';
 import 'settings_providers.dart';
 import '../../guide/guide_spotlight.dart';
 
@@ -51,7 +52,7 @@ const proBenefits = <ProBenefit>[
   ProBenefit(PhosphorIconsRegular.pencilLine, WTint.amber, 'AI-drafted claim letters', 'A clear, polite message for the retailer or manufacturer, ready for you to review and send.'),
   ProBenefit(PhosphorIconsRegular.usersThree, WTint.green, 'Household sharing', 'Share items with up to 6 people. Everyone gets their own reminders.'),
   ProBenefit(PhosphorIconsRegular.envelopeSimple, WTint.blue, 'Email forwarding', 'Forward e-receipts to your own Warrantra address and they land in your vault.', soon: !AppConfig.emailForwardingLive),
-  ProBenefit(PhosphorIconsRegular.cloudSlash, WTint.violet, 'Offline access', 'Open your items, receipts and coverage details even without a connection.', soon: true),
+  ProBenefit(PhosphorIconsRegular.cloudSlash, WTint.violet, 'Offline access', 'Open your items, receipts and coverage details even without a connection.'),
 ];
 
 class PlanScreen extends ConsumerWidget {
@@ -234,8 +235,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         // The purchase was already verified by the server before it completed.
         ref.invalidate(meProvider);
         if (mounted) {
-          showToast(context, 'Welcome to Pro');
-          context.pop();
+          final router = GoRouter.of(context);
+          await showProUnlocked(context, period: period);
+          if (router.canPop()) router.pop();
         }
       }
     } on Failure catch (e) {

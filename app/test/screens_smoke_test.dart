@@ -21,7 +21,7 @@ const routes = [
   '/capture/review/scan1', '/capture/product/label1', '/capture/coverage', '/drafts',
   '/vault/doc-airpods', '/vault/doc-w',
   '/claims', '/claims/new?item=tv', '/claims/c1', '/claims/c1/pack', '/outcomes', '/outcomes/new?claim=c1', '/outcomes/new?return=r1',
-  '/settings/plan', '/settings/paywall', '/settings/reminders', '/settings/region', '/settings/privacy',
+  '/settings/plan', '/settings/paywall', '/settings/reminders', '/settings/region', '/settings/offline', '/settings/privacy',
   '/settings/export', '/settings/delete-account', '/settings/annual', '/settings/digest', '/settings/support',
   '/settings/switch-account', '/settings/email-forwarding',
   '/household', '/household?share=airpods', '/portfolio', '/maintenance?item=washer', '/cards',
