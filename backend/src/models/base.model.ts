@@ -1,4 +1,4 @@
-import { check, checkFound, conflict } from '../lib/errors.js';
+import { check, checkFound, conflict, forbidden } from '../lib/errors.js';
 import type { Db } from '../lib/supabase.js';
 
 export type Row = Record<string, unknown>;
@@ -55,8 +55,15 @@ export class Repository<T extends Row = Row> {
     if (expectedVersion !== undefined) q = q.eq('version', expectedVersion);
     const data = check(await q.select(this.columns).maybeSingle()) as unknown as T | null;
     if (!data) {
-      if (expectedVersion !== undefined && (await this.find(id))) {
-        throw conflict('version_conflict', 'This record changed since you loaded it. Reload and try again.');
+      // Readable but not updated: either it changed since it was loaded, or
+      // the person may view it but not change it (say, an item a household
+      // member shared). Tell those apart instead of calling both a conflict.
+      const current = (await this.find(id)) as Row | null;
+      if (current) {
+        if (expectedVersion !== undefined && current.version !== undefined && Number(current.version) !== expectedVersion) {
+          throw conflict('version_conflict', 'This record changed since you loaded it. Reload and try again.');
+        }
+        throw forbidden('read_only', 'Only the person who added this can change it.');
       }
       throw checkFound({ data: null, error: null }, code);
     }
