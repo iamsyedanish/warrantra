@@ -200,6 +200,13 @@ class SettingsScreen extends ConsumerWidget {
                                   : const WTag('Pro', kind: WTagKind.outline),
                           onTap: () => context.push('/settings/email-forwarding'),
                         ),
+                        WListRow(
+                          icon: PhosphorIconsRegular.cloudSlash,
+                          title: 'Offline access',
+                          subtitle: 'Your records without a connection',
+                          trailing: m.plan.isPro ? null : const WTag('Pro', kind: WTagKind.outline),
+                          onTap: () => context.push('/settings/offline'),
+                        ),
                         WListRow(icon: PhosphorIconsRegular.tray, title: 'Drafts to review', subtitle: 'Forwarded and shared receipts', onTap: () => context.push('/drafts')),
                         WListRow(
                           icon: PhosphorIconsRegular.buildings,

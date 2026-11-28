@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import '../config/app_config.dart';
 import '../errors/failure.dart';
+import '../offline/offline_store.dart';
 import '../storage/secure_store.dart';
 
 typedef Json = Map<String, dynamic>;
@@ -15,7 +16,7 @@ typedef Json = Map<String, dynamic>;
 /// - unwraps `{ data: ... }` envelopes;
 /// - maps every error to a [Failure] with the API's stable error code.
 class ApiClient {
-  ApiClient(this._store, {Dio? dio, this.onSessionExpired})
+  ApiClient(this._store, {Dio? dio, this.onSessionExpired, this.offline})
       : _dio = dio ??
             Dio(BaseOptions(
               baseUrl: '${AppConfig.apiBaseUrl}/v1',
@@ -34,6 +35,7 @@ class ApiClient {
 
   final Dio _dio;
   final SecureStore _store;
+  final OfflineStore? offline;
   void Function()? onSessionExpired;
   Completer<bool>? _refreshing;
   static const _uuid = Uuid();
@@ -41,8 +43,30 @@ class ApiClient {
   /// New idempotency key for create calls; reuse the same key when retrying.
   static String newIdempotencyKey() => _uuid.v4();
 
-  Future<T> get<T>(String path, {Map<String, dynamic>? query, bool auth = true}) =>
-      _send<T>(() => _dio.get(path, queryParameters: query, options: Options(extra: {'auth': auth})));
+  /// GET. With Pro offline access on, what the server sends is also saved on
+  /// the device, and that saved copy answers when the server can't be reached.
+  Future<T> get<T>(String path, {Map<String, dynamic>? query, bool auth = true}) async {
+    final store = offline;
+    final keep = store != null && auth && OfflineStore.keeps(path);
+    final key = keep ? OfflineStore.keyFor(path, query) : '';
+    try {
+      final data = await _send<dynamic>(() => _dio.get(path, queryParameters: query, options: Options(extra: {'auth': auth})));
+      if (keep) {
+        store.reachedServer(key);
+        unawaited(store.save(key, data));
+      }
+      return data as T;
+    } on Failure catch (e) {
+      if (keep && e.isOffline) {
+        final copy = await store.read(key);
+        if (copy != null) {
+          store.servedFromCopy(key, copy.at);
+          return copy.data as T;
+        }
+      }
+      rethrow;
+    }
+  }
 
   Future<T> post<T>(String path, {Object? body, String? idempotencyKey, bool auth = true}) => _send<T>(() => _dio.post(path,
       data: body ?? const <String, dynamic>{},
@@ -158,4 +182,4 @@ String validationMessage(Map<String, dynamic>? details) {
   return 'Check the ${label[0].toUpperCase()}${label.substring(1).toLowerCase()} field and try again.';
 }
 
-final apiClientProvider = Provider<ApiClient>((ref) => ApiClient(ref.watch(secureStoreProvider)));
+final apiClientProvider = Provider<ApiClient>((ref) => ApiClient(ref.watch(secureStoreProvider), offline: ref.watch(offlineStoreProvider)));

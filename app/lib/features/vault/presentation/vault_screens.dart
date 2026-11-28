@@ -4,11 +4,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/offline/offline_store.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/widgets/buttons.dart';
@@ -158,9 +160,12 @@ class DocViewerScreen extends ConsumerWidget {
   final String id;
 
   Future<File> _download(WidgetRef ref, VaultDoc d) async {
-    final url = await ref.read(vaultRepositoryProvider).url(d.id, download: true);
     final dir = await getTemporaryDirectory();
     final file = File('${dir.path}/${d.filename ?? 'document'}');
+    // The copy kept for offline use works without a connection.
+    final saved = await ref.read(offlineStoreProvider).savedFile(d.id);
+    if (saved != null) return saved.copy(file.path);
+    final url = await ref.read(vaultRepositoryProvider).url(d.id, download: true);
     await Dio().download(url, file.path);
     return file;
   }
@@ -301,6 +306,12 @@ class _Preview extends ConsumerWidget {
         onTap: () async {
           // Fetching the short-lived signed link takes a moment; say so, and
           // surface failures instead of a silent no-op.
+          final saved = await ref.read(offlineStoreProvider).savedFile(doc.id);
+          if (saved != null) {
+            await OpenFilex.open(saved.path, type: doc.mime);
+            return;
+          }
+          if (!context.mounted) return;
           showToast(context, 'Opening…');
           try {
             final url = await ref.read(vaultRepositoryProvider).url(doc.id);
@@ -318,6 +329,17 @@ class _Preview extends ConsumerWidget {
               Text(doc.isPdf ? 'Open PDF' : 'Open image', style: TextStyle(color: c.accent, fontWeight: FontWeight.w500)),
             ]),
           ),
+        ),
+      );
+    }
+    final saved = ref.watch(savedDocFileProvider(doc.id)).value;
+    if (saved != null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(WRadius.md),
+        child: Container(
+          color: c.surface,
+          constraints: const BoxConstraints(minHeight: 200, maxHeight: 520),
+          child: InteractiveViewer(child: Image.file(saved, fit: BoxFit.contain, errorBuilder: (_, _, _) => const SizedBox(height: 120, child: Center(child: Text('Preview unavailable'))))),
         ),
       );
     }

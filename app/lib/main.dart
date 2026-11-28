@@ -9,6 +9,7 @@ import 'core/theme/app_theme.dart';
 import 'core/widgets/scaffold.dart';
 import 'demo/demo_mode.dart';
 import 'features/guide/guide_sheet.dart';
+import 'features/offline/offline_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,7 +30,7 @@ class WarrantraApp extends ConsumerWidget {
       themeMode: ref.watch(themeModeProvider),
       routerConfig: ref.watch(routerProvider),
       // Tablets and landscape: keep the app a readable width, centred.
-      builder: (context, child) => ResponsiveFrame(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => OfflineBar(child: ResponsiveFrame(child: child ?? const SizedBox.shrink())),
       localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
       supportedLocales: const [Locale('en', 'US'), Locale('en', 'CA'), Locale('en', 'GB')],
     );

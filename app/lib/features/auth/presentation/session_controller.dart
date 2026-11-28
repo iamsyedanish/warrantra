@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../../core/offline/offline_store.dart';
 import '../../../core/storage/secure_store.dart';
 import '../data/auth_repository_impl.dart';
 import '../domain/auth_repository.dart';
@@ -61,6 +62,8 @@ class SessionController extends Notifier<SessionStatus> {
   }
 
   void _clearAndSignOut() {
+    // The offline copy belongs to the person who just left.
+    unawaited(ref.read(offlineStoreProvider).clear());
     ref.read(sessionEpochProvider.notifier).bump();
     state = SessionStatus.signedOut;
   }

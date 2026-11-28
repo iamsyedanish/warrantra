@@ -63,6 +63,7 @@ dependencies:
   in_app_purchase_android: ^0.5.5
   app_settings: ^9.0.1
   flutter_timezone: ^5.1.1
+  open_filex: ^5.0.0
 
 dev_dependencies:
   flutter_test:
