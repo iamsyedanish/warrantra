@@ -68,6 +68,18 @@ class HouseholdRepositoryImpl implements HouseholdRepository {
 
   @override
   Future<List<InboundEmail>> inboundLog() async => _rows(await _api.get<dynamic>('/email-forwarding/log'))
-      .map((j) => InboundEmail(id: j.str('id'), state: j.str('state'), reason: j.s('rejection_reason'), attachments: j.i('accepted_attachments') ?? 0, receivedAt: j.s('received_at'), draftId: j.s('capture_draft_id')))
+      .map((j) {
+        final draft = j['capture_drafts'] is Map ? Map<String, dynamic>.from(j['capture_drafts'] as Map) : const <String, dynamic>{};
+        return InboundEmail(
+          id: j.str('id'),
+          state: j.str('state'),
+          reason: j.s('rejection_reason'),
+          attachments: j.i('accepted_attachments') ?? 0,
+          receivedAt: j.s('received_at'),
+          draftId: j.s('capture_draft_id'),
+          draftTitle: draft['title']?.toString(),
+          draftState: draft['state']?.toString(),
+        );
+      })
       .toList();
 }

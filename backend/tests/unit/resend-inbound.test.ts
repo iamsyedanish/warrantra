@@ -26,7 +26,7 @@ vi.mock('../../src/lib/supabase.js', () => ({
 vi.mock('../../src/services/ops.service.js', () => ({ enqueueJob: async (_k: string, p: Row) => jobs.push(p) }));
 vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ authentication: { spf: 'pass', dkim: 'pass' }, attachments: [{ size: 1000 }] }), { status: 200 }));
 
-const { verifyResendSignature, receiveResendInbound } = await import('../../src/services/resend-inbound.service.js');
+const { verifyResendSignature, receiveResendInbound, draftTitle } = await import('../../src/services/resend-inbound.service.js');
 
 const secret = process.env.RESEND_WEBHOOK_SECRET!;
 function sign(body: string, id = 'msg_1', ts = Math.floor(Date.now() / 1000)) {
@@ -55,7 +55,7 @@ describe('received email routing', () => {
   it('queues mail to a forwarding address, with sender checks', async () => {
     const r = await receiveResendInbound({ type: 'email.received', data: { email_id: 'em1', to: ['abcdefgh12345678@warrantra.com'], from: 'shop@store.com', message_id: '<m1>' } });
     expect(r).toEqual({ accepted: true });
-    expect(jobs).toEqual([{ inbound_email_id: 'in1', resend_email_id: 'em1' }]);
+    expect(jobs).toEqual([{ inbound_email_id: 'in1', resend_email_id: 'em1', title: 'Forwarded receipt' }]);
     expect(inserted[0]).toMatchObject({ provider: 'resend', auth_verdict: 'pass', user_id: 'u1', total_bytes: 1000 });
   });
   it('leaves support@ and other events alone', async () => {
@@ -67,5 +67,13 @@ describe('received email routing', () => {
     const r = await receiveResendInbound({ type: 'email.received', data: { email_id: 'em3', to: ['zzzzzzzzzzzzzzzz@warrantra.com'] } });
     expect(r).toEqual({ accepted: false });
     expect(jobs).toEqual([]);
+  });
+});
+
+describe('draft names', () => {
+  it('uses the subject without Fwd:, else the file name', () => {
+    expect(draftTitle('Fwd: Your Currys receipt', 'a.pdf')).toBe('Your Currys receipt');
+    expect(draftTitle('', 'mta-receipt.webp')).toBe('mta receipt');
+    expect(draftTitle(undefined, undefined)).toBe('Forwarded receipt');
   });
 });

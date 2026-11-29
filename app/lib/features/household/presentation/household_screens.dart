@@ -259,8 +259,15 @@ class EmailForwardingScreen extends ConsumerWidget {
       ]);
     }
     return WScreen(title: 'Email forwarding', children: [
-      Text('Forward receipts here', style: context.t.titleLarge),
-      Text('Each forward becomes a draft you review. We never read your inbox.', style: TextStyle(color: c.textMuted)),
+      Text('Your forwarding address', style: context.t.titleLarge),
+      const SizedBox(height: 4),
+      Text(
+        '1. Copy the address below.\n'
+        '2. In your email app, forward a receipt with its PDF or photo attached.\n'
+        '3. About a minute later it’s in Drafts as its own draft, and we’ll notify you.\n'
+        'We only see emails you send to this address, never your inbox.',
+        style: TextStyle(fontSize: 13.5, height: 1.5, color: c.textMuted),
+      ),
       const SizedBox(height: 14),
       AsyncBody<ForwardingAddress?>(
         value: addr,
@@ -297,14 +304,19 @@ class EmailForwardingScreen extends ConsumerWidget {
               ]),
       ),
       if (me != null) ...[const SizedBox(height: 14), _ForwardingStorage(used: me.usage.storageUsed, limit: me.usage.storageLimit)],
-      GuideTarget(id: 'forwarding.recent', child: WSectionHeader('Recent', action: 'Drafts', onAction: () => context.push('/drafts'))),
-      if (log.isEmpty) Text('Nothing received yet.', style: TextStyle(color: c.textMuted)),
+      GuideTarget(id: 'forwarding.recent', child: WSectionHeader('Emails received', action: 'All drafts', onAction: () => context.push('/drafts'))),
+      if (log.isEmpty) Text('Nothing received yet. Each email you forward shows here on its own line.', style: TextStyle(color: c.textMuted)),
       for (final e in log)
         WListRow(
-          icon: _forwardOk(e) ? PhosphorIconsRegular.fileText : PhosphorIconsRegular.fileX,
-          title: _forwardOk(e) ? '${e.attachments} attachment${e.attachments == 1 ? '' : 's'} · Saved to Drafts' : _forwardProblem(e),
-          subtitle: fmtDate(e.receivedAt),
-          onTap: e.draftId == null ? null : () => context.push('/drafts'),
+          icon: _forwardOk(e) ? PhosphorIconsRegular.envelopeOpen : PhosphorIconsRegular.envelopeSimpleOpen,
+          // One row per email: what it was, when it came, and where it went.
+          title: _forwardOk(e) ? (e.draftTitle ?? 'Forwarded email') : _forwardProblem(e),
+          subtitle: [
+            'Received ${fmtDateTime(e.receivedAt)}',
+            if (_forwardOk(e)) '${e.attachments} file${e.attachments == 1 ? '' : 's'}',
+            if (_forwardOk(e)) _draftStatus(e.draftState),
+          ].join(' · '),
+          onTap: e.draftId == null || !_forwardOk(e) ? null : () => context.push('/drafts?open=${e.draftId}'),
         ),
       const SizedBox(height: 10),
       Text('Up to 5 PDF or photo attachments per email, 10 MB each, counted in your storage. Mail that fails the sender checks stores use (SPF/DKIM) is ignored, and so is anything without an attachment.', style: TextStyle(fontSize: 12.5, height: 1.4, color: c.textSubtle)),
@@ -341,6 +353,15 @@ class _ForwardingStorage extends StatelessWidget {
     );
   }
 }
+
+String _draftStatus(String? s) => switch (s) {
+      'ready_for_review' || 'pending' => 'Waiting for you in Drafts',
+      'processing' => 'Being read',
+      'confirmed' || 'converted' => 'Saved as an item',
+      'discarded' => 'Dismissed',
+      'failed' => "Couldn't be read",
+      _ => 'In Drafts',
+    };
 
 bool _forwardOk(InboundEmail e) => e.state == 'processed' || e.state == 'accepted';
 

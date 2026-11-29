@@ -109,7 +109,7 @@ export const CaptureController = {
     res.json(one(await capture.disableAddress(authOf(req).db)));
   },
   inboundLog: async (req: Request, res: Response) => {
-    res.json(list(check(await authOf(req).db.from('inbound_emails').select('id, state, rejection_reason, attachment_count, accepted_attachments, received_at, capture_draft_id')
+    res.json(list(check(await authOf(req).db.from('inbound_emails').select('id, state, rejection_reason, attachment_count, accepted_attachments, received_at, capture_draft_id, capture_drafts(title, state)')
       .order('received_at', { ascending: false }).limit(50))));
   },
 };

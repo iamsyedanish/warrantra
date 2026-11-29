@@ -32,9 +32,12 @@ class ForwardingAddress {
 }
 
 class InboundEmail {
-  const InboundEmail({required this.id, required this.state, this.reason, this.attachments = 0, this.receivedAt, this.draftId});
+  const InboundEmail({required this.id, required this.state, this.reason, this.attachments = 0, this.receivedAt, this.draftId, this.draftTitle, this.draftState});
   final String id, state;
   final String? reason, receivedAt, draftId;
+
+  /// The draft this email became: its name (the email's subject) and state.
+  final String? draftTitle, draftState;
   final int attachments;
 }
 

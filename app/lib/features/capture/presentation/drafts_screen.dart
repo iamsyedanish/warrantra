@@ -18,10 +18,30 @@ import 'capture_providers.dart';
 import '../../guide/guide_spotlight.dart';
 
 /// Drafts from the share sheet, uploads and email forwards, waiting for review.
-class DraftsScreen extends ConsumerWidget {
-  const DraftsScreen({super.key});
+class DraftsScreen extends ConsumerStatefulWidget {
+  const DraftsScreen({super.key, this.openId});
+
+  /// A draft to open straight away (from a notification or the forwarding log).
+  final String? openId;
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DraftsScreen> createState() => _DraftsScreenState();
+}
+
+class _DraftsScreenState extends ConsumerState<DraftsScreen> {
+  bool _opened = false;
+
+  void _maybeOpen(List<CaptureDraftSummary> list) {
+    if (_opened || widget.openId == null) return;
+    final d = list.where((x) => x.id == widget.openId).firstOrNull;
+    if (d == null) return;
+    _opened = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) openDraft(context, ref, d);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final c = context.w;
     final drafts = ref.watch(captureDraftsProvider);
     return WScreen(title: 'Drafts to review', children: [
@@ -32,27 +52,15 @@ class DraftsScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(captureDraftsProvider),
         data: (list) {
           final open = list.where((d) => d.state != 'discarded' && d.state != 'converted').toList();
+          _maybeOpen(open);
           if (open.isEmpty) return const WEmpty(icon: PhosphorIconsRegular.tray, title: 'No drafts', message: 'Files you share to Warrantra or forward by email appear here.');
           return Column(children: [
             for (final (i, d) in open.indexed)
               GuideTarget(id: i == 0 ? 'drafts.first' : 'drafts.$i', child: WListRow(
                 icon: d.source == 'email_forward' ? PhosphorIconsRegular.envelopeSimple : PhosphorIconsRegular.shareNetwork,
                 title: d.title ?? 'Shared document',
-                subtitle: '${_draftState(d.state)} · ${fmtDate(d.createdAt)}',
-                onTap: () {
-                  final att = d.attachmentIds.isEmpty ? '' : '?attachment=${d.attachmentIds.first}';
-                  if (d.scanJobId != null && d.state == 'ready_for_review') {
-                    context.push('/capture/review/${d.scanJobId}$att');
-                  } else if (d.scanJobId != null && (d.state == 'processing' || d.state == 'pending')) {
-                    // Still being read: show its progress.
-                    context.push('/capture/scan/${d.scanJobId}$att');
-                  } else if (d.attachmentIds.isNotEmpty) {
-                    // Not read yet: show the file and let the person choose.
-                    showDraftChoices(context, ref, d);
-                  } else {
-                    context.push('/capture/manual$att');
-                  }
-                },
+                subtitle: '${d.source == 'email_forward' ? 'From email' : 'Shared'} · ${_draftState(d.state)} · ${fmtDateTime(d.createdAt)}',
+                onTap: () => openDraft(context, ref, d),
                 trailing: IconButton(
                   icon: const Icon(PhosphorIconsRegular.x, size: 18),
                   onPressed: () async {
@@ -65,6 +73,22 @@ class DraftsScreen extends ConsumerWidget {
         },
       ),
     ]);
+  }
+}
+
+/// Opens a draft the right way for where it is: review, progress or choices.
+void openDraft(BuildContext context, WidgetRef ref, CaptureDraftSummary d) {
+  final att = d.attachmentIds.isEmpty ? '' : '?attachment=${d.attachmentIds.first}';
+  if (d.scanJobId != null && d.state == 'ready_for_review') {
+    context.push('/capture/review/${d.scanJobId}$att');
+  } else if (d.scanJobId != null && (d.state == 'processing' || d.state == 'pending')) {
+    // Still being read: show its progress.
+    context.push('/capture/scan/${d.scanJobId}$att');
+  } else if (d.attachmentIds.isNotEmpty) {
+    // Not read yet: show the file and let the person choose.
+    showDraftChoices(context, ref, d);
+  } else {
+    context.push('/capture/manual');
   }
 }
 
