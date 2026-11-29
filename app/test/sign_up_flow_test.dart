@@ -35,6 +35,8 @@ class FakeAuth implements AuthRepository {
   @override
   Future<void> linkProvider(SocialProvider provider, {required String accountEmail}) async => calls.add('link:${provider.name}');
   @override
+  Future<void> reauthenticateWithProvider(SocialProvider provider, {required String userId}) async => calls.add('reauth:${provider.name}');
+  @override
   Future<void> signInAndLink(AccountLinkRequired link, String password) async => calls.add('signInAndLink:${link.email}');
   @override
   Future<void> signOut() async {}

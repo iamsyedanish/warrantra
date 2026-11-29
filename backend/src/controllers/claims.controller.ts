@@ -2,7 +2,7 @@
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { authOf } from '../middleware/auth.js';
-import { check } from '../lib/errors.js';
+import { check, unprocessable } from '../lib/errors.js';
 import { expectedVersion, idempotencyKey, PaginationQuery, parseOrThrow } from '../lib/http.js';
 import * as claims from '../services/claim.service.js';
 import { claimView, list, one } from '../views/index.js';
@@ -67,7 +67,14 @@ export const OutcomeController = {
   },
   update: async (req: Request, res: Response) => {
     const patch = parseOrThrow(V.OutcomeBody.omit({ claim_id: true, return_window_id: true }).partial(), req.body, 'body');
-    res.json(one(check(await authOf(req).db.from('outcomes').update(patch).eq('id', id(req)).select('*').maybeSingle())));
+    const db = authOf(req).db;
+    if (patch.evidence_level === 'document_attached' && !patch.evidence_attachment_id) {
+      const cur = check(await db.from('outcomes').select('evidence_attachment_id').eq('id', id(req)).maybeSingle()) as { evidence_attachment_id: string | null } | null;
+      if (!cur?.evidence_attachment_id) {
+        throw unprocessable('evidence_document_required', 'Attach the document, or choose "My word" or "Provider confirmed".');
+      }
+    }
+    res.json(one(check(await db.from('outcomes').update(patch).eq('id', id(req)).select('*').maybeSingle())));
   },
   remove: async (req: Request, res: Response) => {
     check(await authOf(req).db.from('outcomes').delete().eq('id', id(req)));

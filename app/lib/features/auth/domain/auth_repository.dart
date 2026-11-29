@@ -38,6 +38,10 @@ abstract interface class AuthRepository {
   /// shortly after a sign-in (throws `reauthentication_required` otherwise).
   Future<void> linkProvider(SocialProvider provider, {required String accountEmail});
 
+  /// Confirms it's still you with Google or Apple (for accounts without a
+  /// password). Fails without changing the session if a different account is picked.
+  Future<void> reauthenticateWithProvider(SocialProvider provider, {required String userId});
+
   /// Signs in to the existing account with its password, then adds the
   /// provider from [AccountLinkRequired] and finishes signing in.
   Future<void> signInAndLink(AccountLinkRequired link, String password);

@@ -189,15 +189,51 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     }
   }
 
-  /// Re-enter the password for the signed-in email. Returns true on success.
+  /// Proves a recent sign-in before deleting: the password if the account has
+  /// one, otherwise Google or Apple (Google-only accounts have no password).
+  /// Returns true on success.
   Future<bool> _reauthenticate() async {
-    final email = ref.read(meProvider).value?.profile.email ?? '';
+    final me = ref.read(meProvider).value;
+    final email = me?.profile.email ?? '';
+    final auth = ref.read(authRepositoryProvider);
+    List<String> ids;
+    try {
+      ids = await auth.identities();
+    } catch (_) {
+      ids = const ['email'];
+    }
+    if (!mounted) return false;
+    final social = ids.contains('google') ? SocialProvider.google : ids.contains('apple') ? SocialProvider.apple : null;
+
+    if (!ids.contains('email') && social != null) {
+      final name = social == SocialProvider.google ? 'Google' : 'Apple';
+      final ok = await showWSheet<bool>(context, builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('Confirm it’s you', style: ctx.t.titleLarge),
+            const SizedBox(height: 6),
+            Text('For your security, sign in with $name again to delete this account. Choose $email.',
+                style: TextStyle(fontSize: 14, height: 1.4, color: ctx.w.textMuted)),
+            const SizedBox(height: 14),
+            WButton('Continue with $name', icon: social == SocialProvider.google ? PhosphorIconsRegular.googleLogo : PhosphorIconsRegular.appleLogo,
+                onPressed: () => Navigator.pop(ctx, true)),
+          ]));
+      if (ok != true || !mounted) return false;
+      try {
+        await auth.reauthenticateWithProvider(social, userId: me!.profile.id);
+        return true;
+      } on Failure catch (e) {
+        if (mounted && e.code != 'cancelled') showFailure(context, e);
+        return false;
+      } catch (e) {
+        if (mounted) showFailure(context, e);
+        return false;
+      }
+    }
+
     final pw = TextEditingController();
     final ok = await showWSheet<bool>(context, builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('Confirm it’s you', style: ctx.t.titleLarge),
           const SizedBox(height: 6),
-          Text('For your security, enter your password for $email to delete this account. '
-              'If you use Apple or Google sign-in, sign out and sign back in instead.',
+          Text('For your security, enter your password for $email to delete this account.',
               style: TextStyle(fontSize: 14, height: 1.4, color: ctx.w.textMuted)),
           const SizedBox(height: 10),
           WField(label: 'Password', controller: pw, obscure: true),
@@ -205,7 +241,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         ]));
     if (ok != true || pw.text.isEmpty || !mounted) return false;
     try {
-      await ref.read(authRepositoryProvider).signIn(email: email, password: pw.text);
+      await auth.signIn(email: email, password: pw.text);
       return true;
     } catch (e) {
       if (mounted) showFailure(context, e);

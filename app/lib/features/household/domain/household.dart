@@ -6,9 +6,12 @@ class Member {
 }
 
 class SharedItem {
-  const SharedItem({required this.itemId, required this.name, this.brand, this.model, this.locationId, this.serial});
+  const SharedItem({required this.itemId, required this.name, this.brand, this.model, this.locationId, this.serial, this.sharedBy});
   final String itemId, name;
   final String? brand, model, locationId, serial;
+
+  /// Who shared it (the item's owner). They, or a household admin, can remove it.
+  final String? sharedBy;
 }
 
 class Location {

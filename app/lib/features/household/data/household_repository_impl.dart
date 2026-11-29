@@ -18,7 +18,7 @@ class HouseholdRepositoryImpl implements HouseholdRepository {
             .toList(),
         items: j.l('items').map((x) {
           final it = x.m('items');
-          return SharedItem(itemId: x.str('item_id'), name: it.str('name', 'Item'), brand: it.s('brand'), model: it.s('model_number'), locationId: x.s('location_id'), serial: it.s('serial_number'));
+          return SharedItem(itemId: x.str('item_id'), name: it.str('name', 'Item'), brand: it.s('brand'), model: it.s('model_number'), locationId: x.s('location_id'), serial: it.s('serial_number'), sharedBy: x.s('shared_by'));
         }).toList(),
         locations: j.l('locations').map((l) => Location(id: l.str('id'), name: l.str('name'), kind: l.s('kind'), parentId: l.s('parent_location_id'))).toList(),
       );

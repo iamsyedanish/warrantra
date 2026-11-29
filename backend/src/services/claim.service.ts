@@ -324,6 +324,9 @@ export async function signedPackUrl(db: Db, packId: string) {
 export async function recordOutcome(db: Db, userId: string, body: z.infer<typeof OutcomeBody>) {
   if (Boolean(body.claim_id) === Boolean(body.return_window_id)) throw unprocessable('outcome_requires_exactly_one_case');
   if (body.amount && !body.currency) throw unprocessable('currency_required');
+  if (body.evidence_level === 'document_attached' && !body.evidence_attachment_id) {
+    throw unprocessable('evidence_document_required', 'Attach the document, or choose "My word" or "Provider confirmed".');
+  }
   const row = check(await db.from('outcomes').insert({ ...body, user_id: userId }).select('*').single()) as Row;
   if (body.claim_id) {
     const status = { refund_received: 'resolved', repair_completed: 'resolved', replacement_received: 'resolved', denied: 'denied', withdrawn: 'withdrawn' }[body.outcome_type];
