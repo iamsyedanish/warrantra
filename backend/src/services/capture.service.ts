@@ -15,6 +15,7 @@ import { CaptureDrafts, linkRows } from '../models/index.js';
 import type { CaptureDraftBody } from '../validators/index.js';
 import { inspectBytes } from './attachment.service.js';
 import { enqueueJob } from './ops.service.js';
+import { fetchResendAttachments } from './resend-inbound.service.js';
 
 type Row = Record<string, unknown>;
 
@@ -118,8 +119,10 @@ export async function receiveInbound(payload: PostmarkInbound) {
 }
 
 /** Worker handler for `email_ingest`. */
-export async function processInbound(job: { inbound_email_id: string; attachments: PostmarkInbound['Attachments'] }) {
+export async function processInbound(job: { inbound_email_id: string; attachments?: PostmarkInbound['Attachments']; resend_email_id?: string }) {
   const svc = serviceClient();
+  // Resend sends only the email id; fetch the files now (links last an hour).
+  if (job.resend_email_id && !job.attachments) job = { ...job, attachments: await fetchResendAttachments(job.resend_email_id) };
   const email = check(await svc.from('inbound_emails').select('*').eq('id', job.inbound_email_id).maybeSingle()) as Row | null;
   if (!email || email.state !== 'received') return { skipped: true };
   const userId = String(email.user_id);

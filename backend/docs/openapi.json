@@ -687,6 +687,41 @@
         }
       }
     },
+    "/v1/webhooks/resend-inbound": {
+      "post": {
+        "operationId": "WebhookController_resendInbound",
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Resend Inbound",
+        "security": [
+          {
+            "webhookAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK — `{ \"data\": ... }`"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "202": {
+            "description": "Accepted (queued)"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/internal/cron/{task}": {
       "post": {
         "operationId": "WebhookController_cron",

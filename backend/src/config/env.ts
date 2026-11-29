@@ -66,7 +66,10 @@ const EnvSchema = z.object({
   SUPPORT_EMAIL: z.string().email().default('support@warrantra.com'),
 
   // Inbound email forwarding (Postmark inbound webhook)
-  INBOUND_DOMAIN: z.string().default('in.warrantra.com'),
+  // Forwarding addresses live on the main domain, where Resend receives mail.
+  INBOUND_DOMAIN: z.string().default('warrantra.com'),
+  /** Signing secret of the Resend 'email.received' webhook (whsec_...). */
+  RESEND_WEBHOOK_SECRET: z.string().optional(),
   INBOUND_WEBHOOK_USER: z.string().default('postmark'),
   INBOUND_WEBHOOK_PASSWORD: z.string().optional(),
   INBOUND_REQUIRE_SENDER_AUTH: bool('true'),
