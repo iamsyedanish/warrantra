@@ -13,6 +13,7 @@ import '../../home/presentation/home_providers.dart';
 import '../../items/presentation/items_providers.dart';
 import '../domain/maintenance.dart';
 import 'maintenance_providers.dart';
+import '../../offline/offline_screen.dart';
 
 class MaintenanceScreen extends ConsumerWidget {
   const MaintenanceScreen({super.key, this.itemId});
@@ -131,6 +132,10 @@ class MaintenanceScreen extends ConsumerWidget {
       if (item != null) Text(item.summary.name, style: TextStyle(color: c.textMuted)),
       Text('Upkeep', style: context.t.titleLarge),
       WSectionHeader('Recurring tasks', action: 'Add', actionIcon: PhosphorIconsRegular.plus, onAction: () => _addTask(context, ref)),
+      WaitingAdditions(
+          where: (e) =>
+              (e.path == '/maintenance-tasks' || e.path == '/service-records' || e.path.startsWith('/maintenance-tasks/')) &&
+              (itemId == null || outboxForItem(e, itemId!))),
       AsyncBody<List<MaintenanceTask>>(
         value: tasks,
         data: (ts) => ts.isEmpty

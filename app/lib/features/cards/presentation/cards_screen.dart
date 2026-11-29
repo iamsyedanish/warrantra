@@ -9,6 +9,7 @@ import '../../../core/widgets/inputs.dart';
 import '../../../core/widgets/scaffold.dart';
 import '../domain/cards.dart';
 import 'cards_providers.dart';
+import '../../offline/offline_screen.dart';
 
 class CardsScreen extends ConsumerStatefulWidget {
   const CardsScreen({super.key});
@@ -49,6 +50,7 @@ class _CardsScreenState extends ConsumerState<CardsScreen> {
       const SizedBox(height: 10),
       const WNote('Labels only. Never enter a card number, expiry date or security code.', icon: PhosphorIconsRegular.lockSimple),
       const SizedBox(height: 12),
+      WaitingAdditions(where: (e) => e.path == '/payment-cards'),
       AsyncBody<List<PaymentCard>>(
         value: cards,
         data: (list) => Column(children: [

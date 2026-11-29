@@ -14,6 +14,7 @@ import { asyncHandler as h } from '../lib/http.js';
 import { requireAdmin } from '../middleware/admin.js';
 import { requireAuth, requireRecentAuth } from '../middleware/auth.js';
 import { limits, noStore } from '../middleware/common.js';
+import { replaySafe } from '../middleware/replay-safe.js';
 
 const wrap = (fn: (req: any, res: any) => Promise<unknown>): RequestHandler => h(fn);
 
@@ -92,9 +93,9 @@ export function userRoutes(): Router {
   r.get('/items/:id/timeline', wrap(ItemController.timeline));
   r.get('/items/:id/coverage-suggestions', wrap(ItemController.suggestions));
   r.get('/items/:id/coverage', wrap(CoverageController.listForItem));
-  r.post('/items/:id/warranties', wrap(CoverageController.addWarranty));
-  r.post('/items/:id/return-windows', wrap(CoverageController.addReturnWindow));
-  r.post('/items/:id/registrations', wrap(CoverageController.addRegistration));
+  r.post('/items/:id/warranties', replaySafe(), wrap(CoverageController.addWarranty));
+  r.post('/items/:id/return-windows', replaySafe(), wrap(CoverageController.addReturnWindow));
+  r.post('/items/:id/registrations', replaySafe(), wrap(CoverageController.addRegistration));
   r.get('/items/:id/service-records', wrap(ServiceController.listForItem));
 
   r.patch('/warranties/:id', wrap(CoverageController.updateWarranty));
@@ -147,7 +148,7 @@ export function userRoutes(): Router {
   r.post('/claims/:id/packs', wrap(ClaimController.pack));
   r.get('/claim-packs/:packId/url', wrap(ClaimController.packUrl));
   r.post('/claims/:id/ai-draft', limits.ai, wrap(ClaimController.aiDraft));
-  r.post('/outcomes', wrap(OutcomeController.create));
+  r.post('/outcomes', replaySafe(), wrap(OutcomeController.create));
   r.get('/outcomes', wrap(OutcomeController.list));
   r.get('/outcomes/summary', wrap(OutcomeController.summary));
   r.patch('/outcomes/:id', wrap(OutcomeController.update));
@@ -155,7 +156,7 @@ export function userRoutes(): Router {
 
   // Payment-card labels & reference data
   r.get('/payment-cards', wrap(CardController.list));
-  r.post('/payment-cards', wrap(CardController.create));
+  r.post('/payment-cards', replaySafe(), wrap(CardController.create));
   r.patch('/payment-cards/:id', wrap(CardController.update));
   r.delete('/payment-cards/:id', wrap(CardController.remove));
   r.get('/reference/categories', wrap(ReferenceController.categories));
@@ -178,12 +179,12 @@ export function userRoutes(): Router {
   r.patch('/workspaces/:id/locations/:locationId', wrap(WorkspaceController.updateLocation));
   r.post('/workspaces/:id/assignments', wrap(WorkspaceController.assign));
   r.get('/workspaces/:id/assets', wrap(WorkspaceController.assets));
-  r.post('/service-records', wrap(ServiceController.create));
+  r.post('/service-records', replaySafe(), wrap(ServiceController.create));
   r.delete('/service-records/:id', wrap(ServiceController.remove));
-  r.post('/maintenance-tasks', wrap(MaintenanceController.create));
+  r.post('/maintenance-tasks', replaySafe(), wrap(MaintenanceController.create));
   r.get('/maintenance-tasks', wrap(MaintenanceController.list));
   r.patch('/maintenance-tasks/:id', wrap(MaintenanceController.update));
-  r.post('/maintenance-tasks/:id/complete', wrap(MaintenanceController.complete));
+  r.post('/maintenance-tasks/:id/complete', replaySafe(), wrap(MaintenanceController.complete));
   r.delete('/maintenance-tasks/:id', wrap(MaintenanceController.remove));
 
   // Partners (consent only), support, analytics

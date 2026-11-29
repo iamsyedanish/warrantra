@@ -162,13 +162,15 @@ class _GuideSheetState extends State<_GuideSheet> {
         for (final t in here) _TopicRow(t, highlighted: true, onTap: () => setState(() => _open = t)),
         const SizedBox(height: 8),
       ],
-      WSectionHeader(q.isEmpty ? 'Everything in Warrantra' : '${results.length} result${results.length == 1 ? '' : 's'}'),
+      WSectionHeader(q.isEmpty ? (here.isEmpty ? 'Everything in Warrantra' : 'Everything else') : '${results.length} result${results.length == 1 ? '' : 's'}'),
       if (results.isEmpty)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
           child: Text('Nothing matches that. Try a shorter word, like “claim” or “reminder”.', style: TextStyle(color: c.textMuted)),
         ),
-      for (final t in results) _TopicRow(t, onTap: () => setState(() => _open = t)),
+      // Topics already shown under "On this screen" aren't repeated below.
+      for (final t in results)
+        if (q.isNotEmpty || !here.contains(t)) _TopicRow(t, onTap: () => setState(() => _open = t)),
       const SizedBox(height: 10),
       WButton.secondary('Take the tour again', icon: PhosphorIconsRegular.compass, onPressed: _tour),
     ]);
