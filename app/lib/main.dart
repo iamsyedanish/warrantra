@@ -11,6 +11,7 @@ import 'demo/demo_mode.dart';
 import 'features/guide/guide_sheet.dart';
 import 'features/live/live_updates.dart';
 import 'features/offline/offline_screen.dart';
+import 'features/offline/offline_sync.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,6 +25,7 @@ class WarrantraApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     WScreen.guideButton = guideHeaderButton; // Pip on every screen header
     ref.watch(liveUpdatesProvider); // live updates while signed in
+    ref.watch(offlineReconnectProvider); // notices when the connection is back
     return MaterialApp.router(
       title: 'Warrantra',
       debugShowCheckedModeBanner: false,

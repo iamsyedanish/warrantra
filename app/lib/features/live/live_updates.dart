@@ -136,6 +136,12 @@ class LiveUpdates with WidgetsBindingObserver {
     _debounce = Timer(const Duration(milliseconds: 600), _reload);
   }
 
+  /// Reloads every screen's data (after reconnecting or sending changes).
+  void reloadAll() {
+    _pending.addAll(_tables);
+    _reload();
+  }
+
   void _reload() {
     final t = Set.of(_pending);
     _pending.clear();

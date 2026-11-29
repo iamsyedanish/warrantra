@@ -11,21 +11,33 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warrantra/core/errors/failure.dart';
 import 'package:warrantra/core/network/api_client.dart';
 import 'package:warrantra/core/offline/offline_store.dart';
+import 'package:warrantra/core/offline/outbox.dart';
 import 'package:warrantra/core/storage/secure_store.dart';
 
 /// Answers like the API while [online], fails like a dropped connection otherwise.
 class _FakeServer implements HttpClientAdapter {
   bool online = true;
   int calls = 0;
+  final writes = <String>[];
+  int? conflictOn; // answer 409 to the nth write
   @override
   Future<ResponseBody> fetch(RequestOptions o, Stream<Uint8List>? body, Future<void>? cancel) async {
     calls++;
     if (!online) throw DioException.connectionError(requestOptions: o, reason: 'offline');
+    if (o.method != 'GET') {
+      writes.add('${o.method} ${o.path} ${o.headers['If-Match'] ?? ''}'.trim());
+      if (conflictOn == writes.length) {
+        return ResponseBody.fromString(jsonEncode({'error': {'code': 'version_conflict', 'message': 'changed'}}), 409, headers: {
+          Headers.contentTypeHeader: ['application/json'],
+        });
+      }
+    }
     final data = switch (o.path) {
       '/items' => [
           {'id': 'a', 'name': 'Washer', 'q': o.queryParameters['q']},
         ],
       '/me' => {'id': 'u1', 'plan': 'pro'},
+      '/items/a' => {'id': 'a', 'name': 'Washer', 'version': 3, 'coverage': {'warranties': [{'id': 'w1', 'months': 12, 'version': 1}]}},
       '/attachments/x/url' => {'url': 'https://signed'},
       _ => {'ok': true},
     };
@@ -136,5 +148,82 @@ void main() {
     expect(await store.savedFile('doc2'), isNotNull);
     await store.setKeepFiles(false);
     expect(await store.savedFile('doc2'), isNull);
+  });
+
+  group('changes made offline (phase 2)', () {
+    Future<void> proOn() async {
+      await store.setEnabled(true);
+      await store.confirmPlan(userId: 'u1', isPro: true);
+    }
+
+    test('an allowed edit is kept, shown on saved screens and sent later in order', () async {
+      await proOn();
+      await api.get<Json>('/items/a');
+      await settle();
+      server.online = false;
+      await api.patch<Json>('/items/a', body: {'name': 'Big washer'}, ifMatchVersion: 3);
+      await api.patch<dynamic>('/warranties/w1', body: {'months': 24}, ifMatchVersion: 1);
+      expect(store.outbox.pending, 2);
+      expect(store.showingSavedCopy.value, isNotNull);
+      // The saved item shows the new name and coverage, versions moved on.
+      final copy = await api.get<Json>('/items/a');
+      expect(copy['name'], 'Big washer');
+      expect(copy['version'], 4);
+      expect(((copy['coverage'] as Map)['warranties'] as List).first['months'], 24);
+      // A second offline edit of the same item uses the moved-on version.
+      await api.patch<Json>('/items/a', body: {'brand': 'Bosch'}, ifMatchVersion: copy['version'] as int);
+
+      server.online = true;
+      for (final e in store.outbox.entries.value.toList()) {
+        await api.replay(e);
+        await store.outbox.remove(e.id);
+      }
+      expect(server.writes, ['PATCH /items/a "3"', 'PATCH /warranties/w1 "1"', 'PATCH /items/a "4"']);
+      expect(store.outbox.pending, 0);
+    });
+
+    test('deleting, uploads and new purchases still need a connection', () async {
+      await proOn();
+      server.online = false;
+      await expectLater(() => api.delete<dynamic>('/items/a'), throwsA(isA<Failure>()));
+      await expectLater(() => api.post<Json>('/items', body: {'name': 'x'}, idempotencyKey: 'k12345678'), throwsA(isA<Failure>()));
+      await expectLater(() => api.post<Json>('/attachments', body: {}), throwsA(isA<Failure>()));
+      expect(store.outbox.pending, 0);
+    });
+
+    test('without Pro offline access nothing is kept', () async {
+      await store.confirmPlan(userId: 'u1', isPro: false);
+      await store.setEnabled(true);
+      server.online = false;
+      await expectLater(() => api.patch<Json>('/items/a', body: {'name': 'x'}), throwsA(isA<Failure>()));
+      expect(store.outbox.pending, 0);
+    });
+
+    test('a refused change reports the server reason and is not retried blindly', () async {
+      await proOn();
+      server.online = false;
+      await api.patch<Json>('/items/a', body: {'name': 'x'}, ifMatchVersion: 1);
+      server.online = true;
+      server.conflictOn = 1;
+      final e = store.outbox.entries.value.single;
+      await expectLater(() => api.replay(e), throwsA(isA<Failure>().having((f) => f.code, 'code', 'version_conflict')));
+    });
+
+    test('changes from another account are never sent', () async {
+      await proOn();
+      server.online = false;
+      await api.patch<Json>('/items/a', body: {'name': 'x'});
+      expect(store.outbox.entries.value.single.owner, 'u1');
+      await store.confirmPlan(userId: 'u2', isPro: true);
+      expect(store.outbox.entries.value, isEmpty);
+    });
+
+    test('labels read like a person wrote them', () {
+      expect(Outbox.labelFor('POST', '/maintenance-tasks', {'title': 'Descale'}), 'Add maintenance task: Descale');
+      expect(Outbox.labelFor('POST', '/items/a/return-windows', {}), 'Add return window');
+      expect(Outbox.labelFor('PATCH', '/items/a', {'name': 'Washer'}), 'Edit item: Washer');
+      expect(Outbox.allows('DELETE', '/items/a'), isFalse);
+      expect(Outbox.allows('POST', '/payment-cards'), isTrue);
+    });
   });
 }

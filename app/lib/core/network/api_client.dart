@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 import '../config/app_config.dart';
 import '../errors/failure.dart';
 import '../offline/offline_store.dart';
+import '../offline/outbox.dart';
 import '../storage/secure_store.dart';
 
 typedef Json = Map<String, dynamic>;
@@ -68,14 +69,50 @@ class ApiClient {
     }
   }
 
-  Future<T> post<T>(String path, {Object? body, String? idempotencyKey, bool auth = true}) => _send<T>(() => _dio.post(path,
+  Future<T> post<T>(String path, {Object? body, String? idempotencyKey, bool auth = true}) => _orQueue<T>(
+      'POST', path, body, () => _post(path, body, idempotencyKey, auth: auth),
+      idempotencyKey: idempotencyKey, auth: auth);
+
+  Future<T> patch<T>(String path, {Object? body, int? ifMatchVersion}) =>
+      _orQueue<T>('PATCH', path, body, () => _patch(path, body, ifMatchVersion), ifMatchVersion: ifMatchVersion);
+
+  Future<T> put<T>(String path, {Object? body}) => _orQueue<T>('PUT', path, body, () => _dio.put(path, data: body));
+
+  Future<Response<dynamic>> _post(String path, Object? body, String? idempotencyKey, {bool auth = true}) => _dio.post(path,
       data: body ?? const <String, dynamic>{},
-      options: Options(extra: {'auth': auth}, headers: {if (idempotencyKey != null) 'Idempotency-Key': idempotencyKey})));
+      options: Options(extra: {'auth': auth}, headers: {if (idempotencyKey != null) 'Idempotency-Key': idempotencyKey}));
 
-  Future<T> patch<T>(String path, {Object? body, int? ifMatchVersion}) => _send<T>(() => _dio.patch(path,
-      data: body, options: Options(headers: {if (ifMatchVersion != null) 'If-Match': '"$ifMatchVersion"'})));
+  Future<Response<dynamic>> _patch(String path, Object? body, int? ifMatchVersion) =>
+      _dio.patch(path, data: body, options: Options(headers: {if (ifMatchVersion != null) 'If-Match': '"$ifMatchVersion"'}));
 
-  Future<T> put<T>(String path, {Object? body}) => _send<T>(() => _dio.put(path, data: body));
+  /// Pro offline changes: an everyday change that can't reach the server is
+  /// kept on the device and sent later, and the saved screens show it now.
+  /// Anything else (or without Pro offline access) fails as before.
+  Future<T> _orQueue<T>(String method, String path, Object? body, Future<Response<dynamic>> Function() call,
+      {int? ifMatchVersion, String? idempotencyKey, bool auth = true}) async {
+    try {
+      final data = await _send<dynamic>(call);
+      offline?.reachedServer(path);
+      return data as T;
+    } on Failure catch (e) {
+      final store = offline;
+      if (!e.isOffline || store == null || !auth || !store.active || !Outbox.allows(method, path)) rethrow;
+      await store.outbox.add(method: method, path: path, body: body, ifMatchVersion: ifMatchVersion, idempotencyKey: idempotencyKey, owner: store.owner);
+      await store.applyOptimistic(method, path, body);
+      store.markOffline();
+      // Callers of these changes don't read the reply; an empty object keeps
+      // both `dynamic` and `Json` callers happy.
+      final Object queued = <String, dynamic>{'queued_offline': true};
+      return queued as T;
+    }
+  }
+
+  /// Sends one change made offline. Throws the server's [Failure] if refused.
+  Future<void> replay(OutboxEntry e) => _send<dynamic>(() => switch (e.method) {
+        'POST' => _post(e.path, e.body, e.idempotencyKey),
+        'PATCH' => _patch(e.path, e.body, e.ifMatchVersion),
+        _ => _dio.put(e.path, data: e.body),
+      });
 
   Future<T> delete<T>(String path, {Map<String, dynamic>? query}) => _send<T>(() => _dio.delete(path, queryParameters: query));
 

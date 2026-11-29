@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/offline/offline_store.dart';
 import '../../../core/storage/secure_store.dart';
+import '../../offline/offline_sync.dart';
 import '../data/auth_repository_impl.dart';
 import '../domain/auth_repository.dart';
 
@@ -57,6 +58,14 @@ class SessionController extends Notifier<SessionStatus> {
   }
 
   Future<void> signOut() async {
+    // Send any changes made offline while this account can still send them.
+    final store = ref.read(offlineStoreProvider);
+    await store.outbox.load();
+    if (store.outbox.pending > 0) {
+      await ref.read(offlineReconnectProvider).flush().timeout(const Duration(seconds: 15), onTimeout: () {});
+    }
+    // Anything still waiting stays tagged to this account: it is sent if the
+    // same person signs back in and dropped if someone else does.
     await ref.read(authRepositoryProvider).signOut();
     _clearAndSignOut();
   }
