@@ -19,6 +19,7 @@ const API = 'https://api.resend.com';
 
 /** Forwarding addresses are 16-40 lowercase letters and digits (see inbound_addresses). */
 const LOCAL_PART = /^[a-z0-9]{16,40}$/;
+/** Never download more than this per file; the plan's own limit (10 MB) is checked after. */
 const MAX_FILE_BYTES = 15 * 1024 * 1024;
 
 export interface ResendReceivedEvent {
@@ -116,19 +117,28 @@ export async function receiveResendInbound(event: ResendReceivedEvent) {
  * The worker's half: download a received email's attachments from Resend in
  * the shape the draft pipeline already reads. Download links last an hour.
  */
-export async function fetchResendAttachments(emailId: string) {
+export async function fetchResendAttachments(emailId: string): Promise<{ files: Array<{ Name: string; Content: string; ContentType: string; ContentLength: number }>; tooLarge: number }> {
   const list = await resendGet<{ data: Array<{ filename?: string; content_type?: string; size?: number; download_url?: string }> }>(
     `/emails/receiving/${encodeURIComponent(emailId)}/attachments?limit=20`,
   );
   const out: Array<{ Name: string; Content: string; ContentType: string; ContentLength: number }> = [];
+  let tooLarge = 0;
   for (const a of list.data ?? []) {
-    if (!a.download_url || (a.size ?? 0) > MAX_FILE_BYTES) continue;
+    if (!a.download_url) continue;
+    // Big files are skipped without downloading them.
+    if ((a.size ?? 0) > MAX_FILE_BYTES) {
+      tooLarge++;
+      continue;
+    }
     if (!/^(image\/(jpeg|png|heic|heif)|application\/pdf)$/i.test(a.content_type ?? '')) continue;
     const res = await fetch(a.download_url, { signal: AbortSignal.timeout(30_000) });
     if (!res.ok) continue;
     const bytes = Buffer.from(await res.arrayBuffer());
-    if (bytes.length > MAX_FILE_BYTES) continue;
+    if (bytes.length > MAX_FILE_BYTES) {
+      tooLarge++;
+      continue;
+    }
     out.push({ Name: a.filename ?? 'receipt', Content: bytes.toString('base64'), ContentType: a.content_type ?? 'application/octet-stream', ContentLength: bytes.length });
   }
-  return out;
+  return { files: out, tooLarge };
 }
