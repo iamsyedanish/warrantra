@@ -13,7 +13,7 @@ export interface PushMessage {
   body: string;
   data: Record<string, string>;
   /** Android notification channel; reminders use 'deadlines'. */
-  channel?: 'deadlines' | 'household';
+  channel?: 'deadlines' | 'household' | 'receipts';
 }
 
 export type PushResult =
