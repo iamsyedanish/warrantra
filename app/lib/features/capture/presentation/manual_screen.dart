@@ -207,7 +207,7 @@ class _ManualEntryScreenState extends ConsumerState<ManualEntryScreen> {
               onTap: () => context.push('/vault/${f.attachmentId}'),
               trailing: IconButton(icon: const Icon(PhosphorIconsRegular.x, size: 18), onPressed: () => setState(() => files.remove(f)))),
         WButton.secondary('Add receipt or photo', icon: PhosphorIconsRegular.paperclip, onPressed: _attach),
-        Padding(padding: const EdgeInsets.only(top: 4), child: Text('JPEG, PNG, HEIC, PDF · 10 MB', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: c.textSubtle))),
+        Padding(padding: const EdgeInsets.only(top: 4), child: Text('JPEG, PNG, WebP, HEIC, PDF · 10 MB', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: c.textSubtle))),
         const SizedBox(height: 8),
         TextButton.icon(
           onPressed: () => setState(() => more = !more),

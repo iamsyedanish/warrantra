@@ -35,5 +35,5 @@ class AppConfig {
   static const emailForwardingLive = bool.fromEnvironment('EMAIL_FORWARDING');
 
   static const maxFileBytes = 10 * 1024 * 1024;
-  static const allowedMime = {'image/jpeg', 'image/png', 'image/heic', 'image/heif', 'application/pdf'};
+  static const allowedMime = {'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf'};
 }
