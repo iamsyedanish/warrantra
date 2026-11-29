@@ -31,6 +31,7 @@ String? mimeFor(String name) {
   if (n.endsWith('.jpg') || n.endsWith('.jpeg')) return 'image/jpeg';
   if (n.endsWith('.png')) return 'image/png';
   if (n.endsWith('.heic')) return 'image/heic';
+  if (n.endsWith('.webp')) return 'image/webp';
   if (n.endsWith('.heif')) return 'image/heif';
   if (n.endsWith('.pdf')) return 'application/pdf';
   return null;
@@ -40,7 +41,7 @@ String? mimeFor(String name) {
 /// unsupported or oversized files, so the caller can show the upload-issue screen.
 Future<PickedFile?> pickFile(PickSource source) async {
   if (source == PickSource.files) {
-    final r = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: const ['jpg', 'jpeg', 'png', 'heic', 'heif', 'pdf']);
+    final r = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'pdf']);
     if (r.isEmpty) return null;
     final f = r.first;
     final bytes = await f.xFile.readAsBytes();
@@ -68,7 +69,7 @@ Future<PickedFile?> pickFile(PickSource source) async {
 
 PickedFile _validate(PickedFile f) {
   if (!AppConfig.allowedMime.contains(f.mime)) {
-    throw const Failure('unsupported_type', 'Warrantra stores JPEG, PNG, HEIC and PDF files.');
+    throw const Failure('unsupported_type', 'Warrantra stores JPEG, PNG, WebP, HEIC and PDF files.');
   }
   if (f.bytes.length > AppConfig.maxFileBytes) {
     throw const Failure('file_too_large', 'This file is larger than 10 MB. Try a smaller photo or a PDF export.');
@@ -144,7 +145,7 @@ class _DocSourceSheetState extends State<_DocSourceSheet> {
       WListRow(icon: PhosphorIconsRegular.image, title: 'Choose from photos', onTap: () => Navigator.pop(context, (PickSource.gallery, type))),
       WListRow(icon: PhosphorIconsRegular.filePdf, title: 'Choose a file (PDF)', onTap: () => Navigator.pop(context, (PickSource.files, type))),
       const SizedBox(height: 4),
-      Text('JPEG, PNG, HEIC or PDF up to 10 MB. Files are private to you.', style: TextStyle(fontSize: 12, color: c.textSubtle)),
+      Text('JPEG, PNG, WebP, HEIC or PDF up to 10 MB. Files are private to you.', style: TextStyle(fontSize: 12, color: c.textSubtle)),
     ]);
   }
 }

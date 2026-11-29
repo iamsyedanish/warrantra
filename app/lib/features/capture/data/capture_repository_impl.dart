@@ -37,7 +37,7 @@ class CaptureRepositoryImpl implements CaptureRepository {
   String _rejection(String? reason) => switch (reason) {
         'too_large' || 'file_too_large' => 'This file is larger than your plan allows (10 MB).',
         'too_many_pages' || 'pdf_too_many_pages' => 'This PDF has more pages than your plan allows.',
-        'mime_mismatch' => "This file isn't what its name says. Upload a JPEG, PNG, HEIC or PDF.",
+        'mime_mismatch' => "This file isn't what its name says. Upload a JPEG, PNG, WebP, HEIC or PDF.",
         'pdf_active_content' => 'This PDF contains scripts or embedded files, so it was not stored.',
         'encrypted_pdf' || 'pdf_encrypted' => 'This PDF is password-protected. Remove the password and try again.',
         _ => "This file couldn't be stored. Try another photo or a PDF.",

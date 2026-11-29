@@ -20,7 +20,7 @@ import { audit, enqueueJob, getSetting, track } from './ops.service.js';
 
 type Row = Record<string, unknown>;
 
-const ALLOWED = new Set(['image/jpeg', 'image/png', 'image/heic', 'image/heif', 'application/pdf']);
+const ALLOWED = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf']);
 // Active content markers that must never be rendered or forwarded.
 const PDF_ACTIVE_MARKERS = [/\/JavaScript\b/, /\/JS\s*[(<]/, /\/Launch\b/, /\/EmbeddedFile\b/, /\/RichMedia\b/, /\/XFA\b/, /\/OpenAction\b[^>]*\/JS/];
 

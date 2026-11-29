@@ -154,7 +154,7 @@ export async function processInbound(job: { inbound_email_id: string; attachment
     if ((dup.count ?? 0) > 0) return reject('duplicate', 'same_message_id');
   }
 
-  const files = (job.attachments ?? []).filter((a) => /^(image\/(jpeg|png|heic|heif)|application\/pdf)$/i.test(a.ContentType)).slice(0, 5);
+  const files = (job.attachments ?? []).filter((a) => /^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/i.test(a.ContentType)).slice(0, 5);
   if (files.length === 0) return tooLarge > 0 ? reject('rejected_screening', 'too_large') : reject('no_attachments', 'no_supported_attachments');
 
   const draft = check(await svc.from('capture_drafts').insert({ user_id: userId, source: 'email_forward', state: 'pending', inbound_email_id: email.id,
