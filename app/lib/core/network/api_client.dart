@@ -216,6 +216,9 @@ String validationMessage(Map<String, dynamic>? details) {
     'window_days': 'Enter the number of days in the return window.',
     'return_deadline': 'Pick a valid return deadline.',
   };
+  // Password rules come back in plain words; show them as they are.
+  final msg = first['message'];
+  if (field == 'password' && msg is String && msg.isNotEmpty && !msg.startsWith('Too ') && !msg.startsWith('String ')) return '$msg.';
   if (hints.containsKey(field)) return hints[field]!;
   if (field.isEmpty) return 'Some details look wrong. Check the form and try again.';
   final label = field.replaceAll('_', ' ');

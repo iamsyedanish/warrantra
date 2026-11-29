@@ -30,6 +30,8 @@ abstract interface class AuthRepository {
   /// server refuses emails that have no account (`no_account_for_provider_email`).
   Future<void> signInWithProvider(SocialProvider provider, {bool signUp = false});
   Future<void> sendPasswordReset(String email);
+  /// Sends the sign-up confirmation email again.
+  Future<void> resendConfirmation(String email);
 
   /// Sign-in methods on the signed-in account: 'email', 'google', 'apple'.
   Future<List<String>> identities();

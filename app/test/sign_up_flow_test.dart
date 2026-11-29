@@ -31,6 +31,8 @@ class FakeAuth implements AuthRepository {
   @override
   Future<void> sendPasswordReset(String email) async => calls.add('reset:$email');
   @override
+  Future<void> resendConfirmation(String email) async => calls.add('resend:$email');
+  @override
   Future<List<String>> identities() async => ['email'];
   @override
   Future<void> linkProvider(SocialProvider provider, {required String accountEmail}) async => calls.add('link:${provider.name}');
@@ -62,11 +64,12 @@ Future<ProviderContainer> boot(WidgetTester tester, FakeAuth auth) async {
 
 Finder field(String label) => find.descendant(of: find.ancestor(of: find.text(label), matching: find.byType(Column)).first, matching: find.byType(TextField));
 
-Future<void> fill(WidgetTester tester, {String name = '', required String email, required String password}) async {
+Future<void> fill(WidgetTester tester, {String name = '', required String email, required String password, String? repeat}) async {
   final fields = find.byType(TextField);
   await tester.enterText(fields.at(0), name);
   await tester.enterText(fields.at(1), email);
   await tester.enterText(fields.at(2), password);
+  await tester.enterText(fields.at(3), repeat ?? password);
   await tester.pump();
 }
 
@@ -93,7 +96,7 @@ void main() {
     await boot(tester, auth);
     await tapCreate(tester);
     expect(auth.calls, isEmpty);
-    expect(find.textContaining('valid email'), findsOneWidget);
+    expect(find.textContaining('valid email'), findsWidgets);
   });
 
   testWidgets('bad email and short password are refused', (tester) async {
@@ -111,10 +114,30 @@ void main() {
     final auth = FakeAuth(confirmEmail: true);
     await boot(tester, auth);
     await fill(tester, name: 'Alex', email: '  alex@example.com ', password: 'a-strong-pass-123');
-    expect(find.text('✓ 10+ characters'), findsOneWidget);
+    expect(find.text('✓ Passwords match'), findsOneWidget);
     await tapCreate(tester);
     expect(auth.calls, ['signUp:alex@example.com']);
     expect(find.text('Confirm your email'), findsOneWidget);
+    // The link can be sent again after a short wait.
+    expect(find.text('Send again in 60s'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 61));
+    await tester.tap(find.text('Send a new link'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(auth.calls.last, 'resend:alex@example.com');
+  });
+
+  testWidgets('mismatched or weak passwords are refused', (tester) async {
+    final auth = FakeAuth(confirmEmail: true);
+    await boot(tester, auth);
+    await fill(tester, email: 'alex@example.com', password: 'a-strong-pass-123', repeat: 'a-strong-pass-124');
+    expect(find.text("Passwords don't match"), findsOneWidget);
+    await tapCreate(tester);
+    await fill(tester, email: 'alex@example.com', password: 'onlyletters-here');
+    await tapCreate(tester);
+    await fill(tester, email: 'alex@example.com', password: 'Password123');
+    expect(find.text('This password is too common'), findsOneWidget);
+    await tapCreate(tester);
+    expect(auth.calls, isEmpty);
   });
 
   testWidgets('sign-up without email confirmation goes straight to the Action Center', (tester) async {

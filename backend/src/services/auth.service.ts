@@ -19,6 +19,11 @@ function authError(err: { message?: string; status?: number; code?: string } | n
     throw new AppError(409, 'account_exists_use_original_sign_in',
       'An account already uses this email. Sign in with your original method, then link this provider in Settings.');
   }
+  // Right password, address not confirmed yet: say so (the password proved ownership,
+  // so this reveals nothing to someone guessing).
+  if (err?.code === 'email_not_confirmed' || /email not confirmed/i.test(msg)) {
+    throw new AppError(403, 'email_not_confirmed', 'Confirm your email first. Open the link we sent you, or send a new one.');
+  }
   if (provider && (err?.status === 400 || err?.status === 401 || err?.status === 422)) {
     const name = provider === 'google' ? 'Google' : 'Apple';
     throw unauthorized('provider_token_invalid', `${name} sign-in didn't go through. Try again, or use email.`);
@@ -127,6 +132,12 @@ export async function signOut(accessToken: string, scope: 'local' | 'global' = '
   const { error } = await serviceClient().auth.admin.signOut(accessToken, scope);
   if (error && error.status !== 401 && error.status !== 404) authError(error);
   return { signed_out: true, clear_local_cache: true };
+}
+
+/** Sends the sign-up confirmation email again. Same answer whether or not the address exists. */
+export async function resendConfirmation(email: string) {
+  await freshAnonClient().auth.resend({ type: 'signup', email, options: { emailRedirectTo: env().AUTH_REDIRECT_URL } });
+  return { sent: true };
 }
 
 export async function sendPasswordReset(email: string) {
