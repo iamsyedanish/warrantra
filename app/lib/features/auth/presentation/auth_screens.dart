@@ -1118,7 +1118,11 @@ class _EmailLinkState extends ConsumerState<EmailLinkScreen> {
     }
   }
 
-  void _continue() => ref.read(sessionProvider.notifier).markSignedIn();
+  void _continue() {
+    ref.read(sessionProvider.notifier).markSignedIn();
+    // Link screens are left alone by the router's sign-in redirect, so move on here.
+    context.go('/home');
+  }
 
   @override
   Widget build(BuildContext context) {
