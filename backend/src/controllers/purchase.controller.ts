@@ -10,6 +10,7 @@ import * as items from '../services/item.service.js';
 import * as purchases from '../services/purchase.service.js';
 import { itemView, list, one, registrationView, returnWindowView, warrantyView } from '../views/index.js';
 import * as V from '../validators/index.js';
+import { householdActivity } from '../services/household-notify.service.js';
 
 const id = (req: Request) => parseOrThrow(z.object({ id: V.Uuid }), req.params, 'params').id;
 
@@ -68,7 +69,10 @@ export const ItemController = {
     }));
   },
   update: async (req: Request, res: Response) => {
-    res.json(one(itemView(await items.updateItem(authOf(req).db, id(req), parseOrThrow(V.ItemPatch, req.body, 'body'), expectedVersion(req)))));
+    const a = authOf(req);
+    const updated = await items.updateItem(a.db, id(req), parseOrThrow(V.ItemPatch, req.body, 'body'), expectedVersion(req));
+    householdActivity({ kind: 'item_updated', actorId: a.userId, itemId: id(req) });
+    res.json(one(itemView(updated)));
   },
   remove: async (req: Request, res: Response) => {
     await items.deleteItem(authOf(req).db, id(req));
@@ -93,10 +97,15 @@ export const CoverageController = {
   },
   addWarranty: async (req: Request, res: Response) => {
     const a = authOf(req);
-    res.status(201).json(one(warrantyView(await coverage.addWarranty(a.db, a.userId, id(req), parseOrThrow(V.WarrantyInput, req.body, 'body')))));
+    const row = await coverage.addWarranty(a.db, a.userId, id(req), parseOrThrow(V.WarrantyInput, req.body, 'body'));
+    householdActivity({ kind: 'coverage_updated', actorId: a.userId, itemId: id(req) });
+    res.status(201).json(one(warrantyView(row)));
   },
   updateWarranty: async (req: Request, res: Response) => {
-    res.json(one(warrantyView(await coverage.updateWarranty(authOf(req).db, id(req), parseOrThrow(V.WarrantyPatch, req.body, 'body'), expectedVersion(req)))));
+    const a = authOf(req);
+    const row = (await coverage.updateWarranty(a.db, id(req), parseOrThrow(V.WarrantyPatch, req.body, 'body'), expectedVersion(req))) as Record<string, unknown>;
+    if (row.item_id) householdActivity({ kind: 'coverage_updated', actorId: a.userId, itemId: String(row.item_id) });
+    res.json(one(warrantyView(row as never)));
   },
   removeWarranty: async (req: Request, res: Response) => {
     await coverage.removeWarranty(authOf(req).db, id(req));
@@ -104,10 +113,15 @@ export const CoverageController = {
   },
   addReturnWindow: async (req: Request, res: Response) => {
     const a = authOf(req);
-    res.status(201).json(one(returnWindowView(await coverage.addReturnWindow(a.db, a.userId, id(req), parseOrThrow(V.ReturnWindowInput, req.body, 'body')))));
+    const row = await coverage.addReturnWindow(a.db, a.userId, id(req), parseOrThrow(V.ReturnWindowInput, req.body, 'body'));
+    householdActivity({ kind: 'coverage_updated', actorId: a.userId, itemId: id(req) });
+    res.status(201).json(one(returnWindowView(row)));
   },
   updateReturnWindow: async (req: Request, res: Response) => {
-    res.json(one(returnWindowView(await coverage.updateReturnWindow(authOf(req).db, id(req), parseOrThrow(V.ReturnWindowPatch, req.body, 'body'), expectedVersion(req)))));
+    const a = authOf(req);
+    const row = (await coverage.updateReturnWindow(a.db, id(req), parseOrThrow(V.ReturnWindowPatch, req.body, 'body'), expectedVersion(req))) as Record<string, unknown>;
+    if (row.item_id) householdActivity({ kind: 'coverage_updated', actorId: a.userId, itemId: String(row.item_id) });
+    res.json(one(returnWindowView(row as never)));
   },
   removeReturnWindow: async (req: Request, res: Response) => {
     await coverage.removeReturnWindow(authOf(req).db, id(req));
@@ -115,10 +129,15 @@ export const CoverageController = {
   },
   addRegistration: async (req: Request, res: Response) => {
     const a = authOf(req);
-    res.status(201).json(one(registrationView(await coverage.addRegistration(a.db, a.userId, id(req), parseOrThrow(V.RegistrationInput, req.body, 'body')))));
+    const row = await coverage.addRegistration(a.db, a.userId, id(req), parseOrThrow(V.RegistrationInput, req.body, 'body'));
+    householdActivity({ kind: 'coverage_updated', actorId: a.userId, itemId: id(req) });
+    res.status(201).json(one(registrationView(row)));
   },
   updateRegistration: async (req: Request, res: Response) => {
-    res.json(one(registrationView(await coverage.updateRegistration(authOf(req).db, id(req), parseOrThrow(V.RegistrationPatch, req.body, 'body'), expectedVersion(req)))));
+    const a = authOf(req);
+    const row = (await coverage.updateRegistration(a.db, id(req), parseOrThrow(V.RegistrationPatch, req.body, 'body'), expectedVersion(req))) as Record<string, unknown>;
+    if (row.item_id) householdActivity({ kind: 'coverage_updated', actorId: a.userId, itemId: String(row.item_id) });
+    res.json(one(registrationView(row as never)));
   },
   removeRegistration: async (req: Request, res: Response) => {
     await coverage.removeRegistration(authOf(req).db, id(req));

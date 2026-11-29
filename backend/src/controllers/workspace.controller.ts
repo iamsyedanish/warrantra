@@ -47,7 +47,8 @@ export const WorkspaceController = {
     res.status(201).json(one(await ws.shareItem(a.db, a.userId, P(req).id, b.item_id, b.location_id)));
   },
   unshareItem: async (req: Request, res: Response) => {
-    res.json(one(await ws.unshareItem(authOf(req).db, P(req).id, uuidParam(req, 'itemId'))));
+    const a = authOf(req);
+    res.json(one(await ws.unshareItem(a.db, P(req).id, uuidParam(req, 'itemId'), a.userId)));
   },
   createLocation: async (req: Request, res: Response) => {
     const a = authOf(req);

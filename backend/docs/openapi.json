@@ -1131,6 +1131,18 @@
                           "enabled"
                         ],
                         "additionalProperties": false
+                      },
+                      "household": {
+                        "type": "object",
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "enabled"
+                        ],
+                        "additionalProperties": false
                       }
                     },
                     "additionalProperties": false
