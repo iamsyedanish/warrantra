@@ -330,3 +330,54 @@ class OfflineBar extends ConsumerWidget {
     );
   }
 }
+
+/// Additions made offline that haven't reached the server yet, shown where
+/// they belong (an item, cards, maintenance) so they don't seem lost.
+class WaitingAdditions extends ConsumerWidget {
+  const WaitingAdditions({super.key, required this.where});
+  final bool Function(OutboxEntry e) where;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final store = ref.watch(offlineStoreProvider);
+    return ValueListenableBuilder<List<OutboxEntry>>(
+      valueListenable: store.outbox.entries,
+      builder: (context, list, _) {
+        final mine = list.where((e) => e.method == 'POST' && where(e)).toList();
+        if (mine.isEmpty) return const SizedBox.shrink();
+        final c = context.w;
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final e in mine)
+              Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: e.failed ? c.dangerSoft : c.accentSoft,
+                  borderRadius: BorderRadius.circular(WRadius.md),
+                ),
+                child: Row(children: [
+                  Icon(e.failed ? PhosphorIconsRegular.warningCircle : PhosphorIconsRegular.clockCountdown, size: 18, color: e.failed ? c.danger : c.accentSoftText),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(e.label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: e.failed ? c.danger : c.accentSoftText)),
+                      Text(e.failed ? "Couldn't be saved. Review it in Offline access." : 'Saved on this phone · waiting to sync',
+                          style: TextStyle(fontSize: 12.5, color: e.failed ? c.danger : c.accentSoftText)),
+                    ]),
+                  ),
+                ]),
+              ),
+          ]),
+        );
+      },
+    );
+  }
+}
+
+/// Whether a waiting change belongs to the item [itemId].
+bool outboxForItem(OutboxEntry e, String itemId) {
+  if (e.path.startsWith('/items/$itemId/')) return true;
+  final b = e.body;
+  return b is Map && b['item_id'] == itemId;
+}

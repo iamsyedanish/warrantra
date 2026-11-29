@@ -14,6 +14,7 @@ import '../domain/items.dart';
 import 'item_ui.dart';
 import 'items_providers.dart';
 import '../../guide/guide_spotlight.dart';
+import '../../offline/offline_screen.dart';
 
 class ItemDetailScreen extends ConsumerWidget {
   const ItemDetailScreen({super.key, required this.itemId});
@@ -48,7 +49,7 @@ class ItemDetailScreen extends ConsumerWidget {
                     ]),
                   ),
                   const SizedBox(height: 14),
-                  _Body(d),
+                  _Body(d, readOnly: true),
                 ]),
         ),
       ],
@@ -57,8 +58,11 @@ class ItemDetailScreen extends ConsumerWidget {
 }
 
 class _Body extends ConsumerWidget {
-  const _Body(this.d);
+  const _Body(this.d, {this.readOnly = false});
   final ItemDetail d;
+
+  /// A household member's shared item: shown, not changed.
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -94,23 +98,26 @@ class _Body extends ConsumerWidget {
       const SizedBox(height: 6),
 
       // ---- Return windows
-      for (final r in activeReturns) Padding(padding: const EdgeInsets.only(top: 12), child: _ReturnCard(itemId: s.id, r: r)),
+      for (final r in activeReturns) Padding(padding: const EdgeInsets.only(top: 12), child: _ReturnCard(itemId: s.id, r: r, readOnly: readOnly)),
       // Finished returns stay visible (and openable) instead of disappearing.
       for (final r in d.returns.where((r) => !activeReturns.contains(r) && !r.dismissed))
         WListRow(
           icon: r.state == 'refunded' ? PhosphorIconsRegular.checkCircle : PhosphorIconsRegular.arrowUUpLeft,
           title: 'Return · ${returnStateLabel(r.state)}',
           subtitle: [?r.retailer, if (r.deadline != null) 'deadline was ${fmtDate(r.deadline)}'].join(' · '),
-          onTap: () => context.push('/items/${s.id}/return/${r.id}'),
+          onTap: readOnly ? null : () => context.push('/items/${s.id}/return/${r.id}'),
           dense: true,
         ),
 
+      // ---- Additions made offline, until they reach the server
+      if (!readOnly) ...[const SizedBox(height: 12), WaitingAdditions(where: (e) => outboxForItem(e, s.id))],
+
       // ---- Coverage
-      GuideTarget(id: 'item.coverage', child: WSectionHeader('Coverage', action: 'Add', actionIcon: PhosphorIconsRegular.plus, onAction: () => context.push('/items/${s.id}/coverage/new'))),
+      GuideTarget(id: 'item.coverage', child: WSectionHeader('Coverage', action: readOnly ? null : 'Add', actionIcon: PhosphorIconsRegular.plus, onAction: readOnly ? null : () => context.push('/items/${s.id}/coverage/new'))),
       if (d.warranties.isEmpty)
-        _SuggestionsOrEmpty(itemId: s.id)
+        readOnly ? const WNote('No coverage recorded yet.', icon: PhosphorIconsRegular.question) : _SuggestionsOrEmpty(itemId: s.id)
       else
-        for (final w in d.warranties) Padding(padding: const EdgeInsets.only(bottom: 8), child: _WarrantyCard(itemId: s.id, w: w)),
+        for (final w in d.warranties) Padding(padding: const EdgeInsets.only(bottom: 8), child: _WarrantyCard(itemId: s.id, w: w, readOnly: readOnly)),
 
       // ---- Registration
       if (d.registrations.isNotEmpty || pendingRegs.isNotEmpty) ...[
@@ -125,9 +132,9 @@ class _Body extends ConsumerWidget {
                     ? (g.requirement == 'terms_stated_required' ? 'Terms say registration is required' : 'Optional')
                     : 'By ${fmtDate(g.deadline)}',
             trailing: g.done ? null : CertBadge(g.certainty),
-            onTap: () => context.push('/items/${s.id}/registration/${g.id}'),
+            onTap: readOnly ? null : () => context.push('/items/${s.id}/registration/${g.id}'),
           ),
-      ] else
+      ] else if (!readOnly)
         WListRow(
           icon: PhosphorIconsRegular.clipboardText,
           title: 'Add a registration reminder',
@@ -135,7 +142,7 @@ class _Body extends ConsumerWidget {
           onTap: () => context.push('/items/${s.id}/registration/new'),
           dense: true,
         ),
-      if (activeReturns.isEmpty)
+      if (activeReturns.isEmpty && !readOnly)
         WListRow(
           icon: PhosphorIconsRegular.arrowUUpLeft,
           title: 'Add a return window',
@@ -145,9 +152,9 @@ class _Body extends ConsumerWidget {
         ),
 
       // ---- Documents
-      WSectionHeader('Documents', action: 'Add', actionIcon: PhosphorIconsRegular.plus, onAction: () => addDocumentToItem(context, ref, s.id)),
+      WSectionHeader('Documents', action: readOnly ? null : 'Add', actionIcon: PhosphorIconsRegular.plus, onAction: readOnly ? null : () => addDocumentToItem(context, ref, s.id)),
       if (d.documents.isEmpty)
-        WNote('No documents yet. Add the receipt, warranty card or manual so they are ready if something goes wrong.', icon: PhosphorIconsRegular.fileDashed)
+        WNote(readOnly ? 'No documents yet.' : 'No documents yet. Add the receipt, warranty card or manual so they are ready if something goes wrong.', icon: PhosphorIconsRegular.fileDashed)
       else
         for (final doc in d.documents)
           WListRow(
@@ -159,7 +166,7 @@ class _Body extends ConsumerWidget {
           ),
 
       // ---- Claims
-      GuideTarget(id: 'item.claims', child: WSectionHeader('Claims & returns', action: 'Start', actionIcon: PhosphorIconsRegular.plus, onAction: () => context.push('/claims/new?item=${s.id}'))),
+      GuideTarget(id: 'item.claims', child: WSectionHeader('Claims & returns', action: readOnly ? null : 'Start', actionIcon: PhosphorIconsRegular.plus, onAction: readOnly ? null : () => context.push('/claims/new?item=${s.id}'))),
       if (d.claims.isEmpty)
         WNote('If something goes wrong, Warrantra assembles the facts and documents into a claim package you send yourself.', icon: PhosphorIconsRegular.lifebuoy)
       else
@@ -183,7 +190,8 @@ class _Body extends ConsumerWidget {
       _FactRow('Condition', titleCase(d.condition)),
       if (d.notes != null && d.notes!.isNotEmpty) _FactRow('Notes', d.notes!),
       const SizedBox(height: 8),
-      WListRow(icon: PhosphorIconsRegular.wrench, title: 'Service & maintenance', subtitle: 'Repairs, servicing and recurring tasks', onTap: () => context.push('/maintenance?item=${s.id}'), dense: true),
+      if (!readOnly)
+        WListRow(icon: PhosphorIconsRegular.wrench, title: 'Service & maintenance', subtitle: 'Repairs, servicing and recurring tasks', onTap: () => context.push('/maintenance?item=${s.id}'), dense: true),
 
       // ---- Timeline
       if (d.timeline.isNotEmpty) ...[
@@ -231,7 +239,8 @@ String claimStatusLabel(String s) => switch (s) {
     };
 
 class _ReturnCard extends StatelessWidget {
-  const _ReturnCard({required this.itemId, required this.r});
+  const _ReturnCard({required this.itemId, required this.r, this.readOnly = false});
+  final bool readOnly;
   final String itemId;
   final ReturnWindow r;
   @override
@@ -253,7 +262,7 @@ class _ReturnCard extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(WRadius.lg), side: BorderSide(color: urgent ? c.accent : c.divider)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push('/items/$itemId/return/${r.id}'),
+        onTap: readOnly ? null : () => context.push('/items/$itemId/return/${r.id}'),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(children: [
@@ -282,7 +291,8 @@ class _ReturnCard extends StatelessWidget {
 }
 
 class _WarrantyCard extends StatelessWidget {
-  const _WarrantyCard({required this.itemId, required this.w});
+  const _WarrantyCard({required this.itemId, required this.w, this.readOnly = false});
+  final bool readOnly;
   final String itemId;
   final Warranty w;
   @override
@@ -291,7 +301,7 @@ class _WarrantyCard extends StatelessWidget {
     final p = coverageProgress(w);
     final inactive = w.contractState != 'active';
     return WCard(
-      onTap: () => context.push('/items/$itemId/coverage/${w.id}'),
+      onTap: readOnly ? null : () => context.push('/items/$itemId/coverage/${w.id}'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(
