@@ -25,6 +25,7 @@ export async function retentionPurge() {
   await del('inbound_emails', svc.from('inbound_emails').delete({ count: 'exact' }).lt('received_at', days(p.inbound_email_records ?? 90)));
   await del('jobs', svc.from('jobs').delete({ count: 'exact' }).in('state', ['succeeded', 'cancelled']).lt('updated_at', days(30)));
   await del('web_deletion_requests', svc.from('web_deletion_requests').delete({ count: 'exact' }).lt('created_at', days(30)));
+  await del('idempotency_keys', svc.from('idempotency_keys').delete({ count: 'exact' }).lt('created_at', days(7)));
   await del('identity_link_intents', svc.from('identity_link_intents').delete({ count: 'exact' }).lt('expires_at', days(1)));
   await del('closed_support_tickets', svc.from('support_tickets').delete({ count: 'exact' }).in('status', ['closed', 'resolved'])
     .lt('retention_until', new Date().toISOString().slice(0, 10)));
