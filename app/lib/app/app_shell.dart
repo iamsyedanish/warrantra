@@ -93,7 +93,8 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
     if (type == 'forwarded') {
       // A forwarded receipt arrived (or couldn't be saved): open Drafts.
       ref.invalidate(captureDraftsProvider);
-      context.push('/drafts');
+      final draftId = data['draft_id']?.toString() ?? '';
+      context.push(draftId.isEmpty ? '/drafts' : '/drafts?open=$draftId');
       return;
     }
     if (type.startsWith('household')) {

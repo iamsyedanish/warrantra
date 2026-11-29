@@ -10,6 +10,12 @@ DateTime? parseDate(Object? v) {
 
 String? isoDate(DateTime? d) => d == null ? null : DateFormat('yyyy-MM-dd').format(d);
 
+/// "Nov 29, 1:12 PM" in the phone's time zone.
+String fmtDateTime(Object? v, {String empty = '—'}) {
+  final d = v is DateTime ? v : (v == null ? null : DateTime.tryParse(v.toString()));
+  return d == null ? empty : DateFormat('MMM d, h:mm a').format(d.toLocal());
+}
+
 String fmtDate(Object? v, {String empty = '—'}) {
   final d = v is DateTime ? v : parseDate(v);
   return d == null ? empty : DateFormat.yMMMd().format(d);

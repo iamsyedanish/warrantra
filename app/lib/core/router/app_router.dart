@@ -104,7 +104,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       r('/capture/review/:id', (s) => ReviewScreen(scanId: s.pathParameters['id']!, attachmentId: q(s, 'attachment'))),
       r('/capture/product/:id', (s) => ProductResultScreen(scanId: s.pathParameters['id']!, attachmentId: q(s, 'attachment'))),
       r('/capture/coverage', (s) => CoverageSetupScreen(args: s.extra is CoverageSetupArgs ? s.extra as CoverageSetupArgs : const CoverageSetupArgs(itemIds: []))),
-      r('/drafts', (_) => const DraftsScreen()),
+      r('/drafts', (s) => DraftsScreen(openId: q(s, 'open'))),
       // Vault
       r('/vault/:id', (s) => DocViewerScreen(id: s.pathParameters['id']!)),
       // Claims & outcomes
