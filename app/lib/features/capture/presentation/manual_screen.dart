@@ -199,7 +199,13 @@ class _ManualEntryScreenState extends ConsumerState<ManualEntryScreen> {
         if (_covNote != null) Padding(padding: const EdgeInsets.only(top: 6, bottom: 8), child: Text(_covNote!, style: TextStyle(fontSize: 12.5, color: c.textMuted))),
         const SizedBox(height: 8),
         for (final f in files)
-          WListRow(icon: PhosphorIconsRegular.paperclip, title: f.filename ?? 'Document', subtitle: 'Attached', caret: false, trailing: IconButton(icon: const Icon(PhosphorIconsRegular.x, size: 18), onPressed: () => setState(() => files.remove(f)))),
+          WListRow(
+              icon: PhosphorIconsRegular.paperclip,
+              title: f.filename ?? 'Document',
+              subtitle: 'Attached · tap to view',
+              caret: false,
+              onTap: () => context.push('/vault/${f.attachmentId}'),
+              trailing: IconButton(icon: const Icon(PhosphorIconsRegular.x, size: 18), onPressed: () => setState(() => files.remove(f)))),
         WButton.secondary('Add receipt or photo', icon: PhosphorIconsRegular.paperclip, onPressed: _attach),
         Padding(padding: const EdgeInsets.only(top: 4), child: Text('JPEG, PNG, HEIC, PDF · 10 MB', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: c.textSubtle))),
         const SizedBox(height: 8),

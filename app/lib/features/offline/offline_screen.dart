@@ -17,6 +17,7 @@ import '../account/domain/account.dart';
 import '../account/presentation/account_providers.dart';
 import '../../core/router/app_router.dart';
 import 'offline_sync.dart';
+import '../guide/guide_spotlight.dart';
 
 final _offlineUsageProvider = FutureProvider.autoDispose((ref) => ref.watch(offlineStoreProvider).usage());
 
@@ -135,12 +136,12 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
       WGroup(children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: WSwitchRow(title: 'Keep a copy on this phone', subtitle: 'Items, coverage, reminders, claims, cards and household', value: on, onChanged: (v) => _turn(v, m)),
+          child: GuideTarget(id: 'offline.switch', child: WSwitchRow(title: 'Keep a copy on this phone', subtitle: 'Items, coverage, reminders, claims, cards and household', value: on, onChanged: (v) => _turn(v, m))),
         ),
         if (on)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: WSwitchRow(
+            child: GuideTarget(id: 'offline.files', child: WSwitchRow(
               title: 'Also keep receipts and documents',
               subtitle: 'Originals open without a connection. Uses more space; best on Wi-Fi.',
               value: store.keepFiles,
@@ -153,7 +154,7 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
                   ref.invalidate(_offlineUsageProvider);
                 }
               },
-            ),
+            )),
           ),
       ]),
       if (on) ...[

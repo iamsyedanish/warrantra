@@ -524,7 +524,7 @@ class _ReminderPrefsState extends ConsumerState<ReminderPrefsScreen>
                   ),
                 ),
                 const SizedBox(height: 10),
-                WCard(
+                GuideTarget(id: 'reminders.household', child: WCard(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -553,7 +553,7 @@ class _ReminderPrefsState extends ConsumerState<ReminderPrefsScreen>
                       ),
                     ],
                   ),
-                ),
+                )),
                 const SizedBox(height: 14),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,

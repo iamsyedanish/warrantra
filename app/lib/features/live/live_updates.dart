@@ -177,7 +177,11 @@ class LiveUpdates with WidgetsBindingObserver {
       r.invalidate(workspacesProvider);
       r.invalidate(workspaceProvider);
     }
-    if (any(['capture_drafts'])) r.invalidate(captureDraftsProvider);
+    if (any(['capture_drafts'])) {
+      r.invalidate(captureDraftsProvider);
+      // A forwarded email creates a draft, so its "Recent" list changes too.
+      r.invalidate(inboundLogProvider);
+    }
     // Plan, usage and profile: items and files count towards usage too.
     if (any(['entitlements', 'profiles', 'items', 'attachments'])) r.invalidate(meProvider);
   }

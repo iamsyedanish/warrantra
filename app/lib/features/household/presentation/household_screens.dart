@@ -16,6 +16,7 @@ import '../../account/presentation/account_providers.dart';
 import '../../../core/errors/failure.dart';
 import '../domain/household.dart';
 import 'household_providers.dart';
+import '../../guide/guide_spotlight.dart';
 
 Future<String?> _ask(BuildContext context, String title, String label, {String? hint, TextInputType? type, String? Function(String)? validate}) {
   final c = TextEditingController();
@@ -266,7 +267,17 @@ class EmailForwardingScreen extends ConsumerWidget {
         data: (a) => a == null
             ? WButton('Create my address', onPressed: rotate)
             : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                WCard(child: SelectableText(a.address, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: c.text))),
+                // Long random addresses shrink to one line instead of breaking mid-word.
+                GuideTarget(
+                  id: 'forwarding.address',
+                  child: WCard(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: SelectableText(a.address, maxLines: 1, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: c.text)),
+                  ),
+                  ),
+                ),
                 const SizedBox(height: 10),
                 Row(children: [
                   Expanded(child: WButton('Copy', icon: PhosphorIconsRegular.copy, onPressed: () async {
@@ -285,20 +296,66 @@ class EmailForwardingScreen extends ConsumerWidget {
                 }),
               ]),
       ),
-      WSectionHeader('Recent', action: 'Drafts', onAction: () => context.push('/drafts')),
+      if (me != null) ...[const SizedBox(height: 14), _ForwardingStorage(used: me.usage.storageUsed, limit: me.usage.storageLimit)],
+      GuideTarget(id: 'forwarding.recent', child: WSectionHeader('Recent', action: 'Drafts', onAction: () => context.push('/drafts'))),
       if (log.isEmpty) Text('Nothing received yet.', style: TextStyle(color: c.textMuted)),
       for (final e in log)
         WListRow(
-          icon: e.state == 'rejected' ? PhosphorIconsRegular.fileX : PhosphorIconsRegular.fileText,
-          title: e.state == 'rejected' ? 'Rejected · ${e.reason ?? 'not accepted'}' : '${e.attachments} attachment${e.attachments == 1 ? '' : 's'} · ${titleCase(e.state)}',
+          icon: _forwardOk(e) ? PhosphorIconsRegular.fileText : PhosphorIconsRegular.fileX,
+          title: _forwardOk(e) ? '${e.attachments} attachment${e.attachments == 1 ? '' : 's'} · Saved to Drafts' : _forwardProblem(e),
           subtitle: fmtDate(e.receivedAt),
           onTap: e.draftId == null ? null : () => context.push('/drafts'),
         ),
       const SizedBox(height: 10),
-      Text('Up to 5 PDF or photo attachments per email. Mail that fails the sender checks stores use (SPF/DKIM) is ignored, and so is anything without an attachment.', style: TextStyle(fontSize: 12.5, height: 1.4, color: c.textSubtle)),
+      Text('Up to 5 PDF or photo attachments per email, 10 MB each, counted in your storage. Mail that fails the sender checks stores use (SPF/DKIM) is ignored, and so is anything without an attachment.', style: TextStyle(fontSize: 12.5, height: 1.4, color: c.textSubtle)),
     ]);
   }
 }
+
+/// How much room is left for forwarded files, so a big attachment isn't a surprise.
+class _ForwardingStorage extends StatelessWidget {
+  const _ForwardingStorage({required this.used, required this.limit});
+  final int used, limit;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.w;
+    final free = (limit - used).clamp(0, limit);
+    final full = limit > 0 && free < 1024 * 1024; // under 1 MB left
+    return WCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(PhosphorIconsRegular.hardDrives, size: 18, color: full ? c.danger : c.accent),
+          const SizedBox(width: 8),
+          Expanded(child: Text('${fmtBytes(free)} free for forwarded files', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: full ? c.danger : c.text))),
+        ]),
+        const SizedBox(height: 8),
+        WProgressBar(limit == 0 ? 0 : (used / limit).clamp(0, 1).toDouble()),
+        const SizedBox(height: 6),
+        Text(
+          full
+              ? 'Your storage is full, so new attachments can’t be kept. Delete files in the Vault or upgrade.'
+              : '${fmtBytes(used)} of ${fmtBytes(limit)} used. Each file can be up to 10 MB.',
+          style: TextStyle(fontSize: 12.5, height: 1.35, color: c.textMuted),
+        ),
+      ]),
+    );
+  }
+}
+
+bool _forwardOk(InboundEmail e) => e.state == 'processed' || e.state == 'accepted';
+
+/// Why a forwarded email wasn't kept, in plain words.
+String _forwardProblem(InboundEmail e) => switch (e.reason ?? e.state) {
+      'too_large' => 'Not saved · attachment over 10 MB',
+      'storage_full' => 'Not saved · your storage is full',
+      'daily_limit' => 'Not saved · daily limit of 30 emails reached',
+      'plan_feature_unavailable' => 'Not saved · forwarding is a Pro feature',
+      'sender_not_authenticated' => "Not saved · the sender couldn't be verified",
+      'no_supported_attachments' || 'no_attachments' => 'Not saved · no PDF or photo attached',
+      'same_message_id' || 'duplicate' => 'Already received',
+      'received' => 'Received · processing',
+      _ => "Not saved · the attachment couldn't be used",
+    };
 
 /// Plain-English reasons a join code didn't work.
 String _joinError(Object e) {

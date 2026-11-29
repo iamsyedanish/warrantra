@@ -85,7 +85,12 @@ class CaptureRepositoryImpl implements CaptureRepository {
         state: j.str('state'),
         title: j.s('title'),
         scanJobId: j.s('scan_job_id'),
-        attachmentIds: (j['attachment_ids'] as List? ?? const []).map((e) => e.toString()).toList(),
+        // The list sends the files nested (capture_draft_attachments); a
+        // newly created draft may send attachment_ids. Read either.
+        attachmentIds: [
+          ...(j['attachment_ids'] as List? ?? const []).map((e) => e.toString()),
+          ...(j['capture_draft_attachments'] as List? ?? const []).whereType<Map>().map((e) => e['attachment_id']?.toString()).whereType<String>(),
+        ].toSet().toList(),
         createdAt: j.s('created_at'),
       );
 }
