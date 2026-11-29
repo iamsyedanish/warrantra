@@ -130,8 +130,19 @@ class OfflineStore {
   Future<Directory> _dir(String sub) async => Directory('${(await _baseDir()).path}/offline/$sub');
   String _hash(String key) => sha1.convert(utf8.encode(key)).toString();
 
-  Future<void> save(String key, Object? data) async {
-    if (!active) return;
+  Future<void> _lastSave = Future.value();
+
+  /// Completes once every save started so far has been written.
+  Future<void> get settled => _lastSave;
+
+  Future<void> save(String key, Object? data) {
+    if (!active) return Future.value();
+    final next = _lastSave.then((_) => _write(key, data));
+    _lastSave = next;
+    return next;
+  }
+
+  Future<void> _write(String key, Object? data) async {
     try {
       final d = await _dir('data');
       await d.create(recursive: true);

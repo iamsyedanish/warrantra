@@ -295,7 +295,7 @@ class EmailForwardingScreen extends ConsumerWidget {
           onTap: e.draftId == null ? null : () => context.push('/drafts'),
         ),
       const SizedBox(height: 10),
-      Text('PDF and image attachments up to 10 MB from your account email. Unknown senders are ignored.', style: TextStyle(fontSize: 12.5, color: c.textSubtle)),
+      Text('Up to 5 PDF or photo attachments per email. Mail that fails the sender checks stores use (SPF/DKIM) is ignored, and so is anything without an attachment.', style: TextStyle(fontSize: 12.5, height: 1.4, color: c.textSubtle)),
     ]);
   }
 }

@@ -68,7 +68,8 @@ void main() {
 
   tearDown(() => tmp.delete(recursive: true));
 
-  Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 50));
+  // Waits for the background saves themselves, not a guessed delay.
+  Future<void> settle() => store.settled;
 
   test('Free accounts: nothing is saved, offline stays an error', () async {
     await store.setEnabled(true);
