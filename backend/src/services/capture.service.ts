@@ -16,6 +16,7 @@ import type { CaptureDraftBody } from '../validators/index.js';
 import { inspectBytes } from './attachment.service.js';
 import { enqueueJob } from './ops.service.js';
 import { fetchResendAttachments } from './resend-inbound.service.js';
+import { pushToUser } from './push/notify-user.js';
 
 type Row = Record<string, unknown>;
 
@@ -133,6 +134,7 @@ export async function processInbound(job: { inbound_email_id: string; attachment
   const userId = String(email.user_id);
   const reject = async (state: string, reason: string) => {
     await svc.from('inbound_emails').update({ state, rejection_reason: reason, processed_at: new Date().toISOString() }).eq('id', email.id as string);
+    await tellForwardResult(userId, 0, reason);
     return { state, reason };
   };
 
@@ -202,5 +204,32 @@ export async function processInbound(job: { inbound_email_id: string; attachment
   }).eq('id', email.id as string);
   if (accepted === 0) await svc.from('capture_drafts').update({ state: 'failed', error_code: 'no_valid_files' }).eq('id', draft.id as string);
   else await svc.from('capture_drafts').update({ state: 'ready_for_review' }).eq('id', draft.id as string);
+  await tellForwardResult(userId, accepted, accepted > 0 ? null : storageFull > 0 ? 'storage_full' : tooLarge > 0 ? 'too_large' : 'all_files_rejected', String(draft.id));
   return { accepted };
+}
+
+/** Why a forwarded email wasn't kept, for the push. Duplicates stay quiet. */
+const FORWARD_PROBLEMS: Record<string, string> = {
+  too_large: 'The attachment is over 10 MB.',
+  storage_full: 'Your storage is full. Free some space in the Vault or upgrade.',
+  daily_limit: 'You reached today’s limit of 30 forwarded emails.',
+  plan_feature_unavailable: 'Email forwarding is part of Pro.',
+  sender_not_authenticated: 'The sender couldn’t be verified, so it was ignored.',
+  no_supported_attachments: 'It had no PDF or photo attached.',
+  all_files_rejected: 'Its attachment couldn’t be used.',
+};
+
+/** Tells the person what happened to a forwarded email. Never throws. */
+export async function tellForwardResult(userId: string, accepted: number, reason: string | null, draftId?: string) {
+  if (accepted > 0) {
+    return pushToUser(userId, {
+      title: 'Receipt received',
+      body: accepted === 1 ? 'Your forwarded receipt is in Drafts, ready to check.' : `${accepted} files from your forwarded email are in Drafts, ready to check.`,
+      data: { type: 'forwarded', ...(draftId ? { draft_id: draftId } : {}) },
+      channel: 'receipts',
+    });
+  }
+  const why = reason ? FORWARD_PROBLEMS[reason] : undefined;
+  if (!why) return 0;
+  return pushToUser(userId, { title: 'Forwarded email not saved', body: why, data: { type: 'forwarded' }, channel: 'receipts' });
 }

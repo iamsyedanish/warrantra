@@ -25,9 +25,17 @@ class MainActivity : FlutterActivity() {
             ).apply {
                 description = "When someone joins or leaves, or shared items change"
             }
+            val receipts = NotificationChannel(
+                "receipts",
+                "Receipts and drafts",
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply {
+                description = "When a forwarded receipt arrives, or couldn't be saved"
+            }
             val manager = getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(channel)
             manager.createNotificationChannel(household)
+            manager.createNotificationChannel(receipts)
         }
     }
 }
