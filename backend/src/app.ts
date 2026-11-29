@@ -6,7 +6,7 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { accessLog, errorHandler, notFoundHandler, requestId } from './middleware/common.js';
 import { adminRoutes, publicRoutes, userRoutes, webhookRoutes } from './routes/index.js';
-import { assetLinks, emailConfirmedPage, resetPasswordPage } from './pages/auth-pages.js';
+import { assetLinks, emailConfirmedPage, logoImage, resetPasswordPage } from './pages/auth-pages.js';
 
 export function createApp(): Express {
   const app = express();
@@ -38,6 +38,7 @@ export function createApp(): Express {
 
   // Email links (they open the app on Android; otherwise these pages) and App Links.
   app.get('/.well-known/assetlinks.json', assetLinks);
+  app.get('/brand/logo.png', logoImage);
   app.get('/auth/confirmed', emailConfirmedPage);
   app.get('/auth/reset-password', resetPasswordPage);
 

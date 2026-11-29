@@ -10,6 +10,7 @@
 import { randomBytes } from 'node:crypto';
 import type { Request, Response } from 'express';
 import { PASSWORD_MAX, PASSWORD_MIN } from '../lib/password.js';
+import { LOGO_PNG } from './logo.js';
 
 const ACCENT = '#6650C6';
 
@@ -17,7 +18,7 @@ function page(res: Response, title: string, body: string, script = '') {
   const nonce = randomBytes(16).toString('base64');
   res.setHeader(
     'Content-Security-Policy',
-    `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+    `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
   );
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -34,7 +35,7 @@ function page(res: Response, title: string, body: string, script = '') {
          font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; padding: 24px 16px; }
   main { width:100%; max-width:420px; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:28px 24px; }
   .brand { display:flex; align-items:center; gap:10px; font-weight:600; margin-bottom:18px; }
-  .dot { width:28px; height:28px; border-radius:8px; background:var(--accent); }
+  .logo { width:32px; height:32px; }
   h1 { font-size:24px; line-height:1.25; margin:0 0 8px; }
   p { color:var(--muted); margin:0 0 14px; }
   label { display:block; font-size:14px; font-weight:500; margin:14px 0 6px; }
@@ -47,7 +48,7 @@ function page(res: Response, title: string, body: string, script = '') {
   .err { color:var(--bad); font-size:14px; margin-top:10px; min-height:1em; }
   .hidden { display:none; }
 </style></head>
-<body><main><div class="brand"><span class="dot"></span>Warrantra</div>${body}</main>
+<body><main><div class="brand"><img class="logo" src="/brand/logo.png" alt="">Warrantra</div>${body}</main>
 ${script ? `<script nonce="${nonce}">${script}</script>` : ''}
 </body></html>`);
 }
@@ -159,4 +160,11 @@ export function assetLinks(_req: Request, res: Response) {
       target: { namespace: 'android_app', package_name: 'com.warrantra.app', sha256_cert_fingerprints: ANDROID_CERTS },
     },
   ]);
+}
+
+/** The logo, for emails (any mail client may load it) and the pages above. */
+export function logoImage(_req: Request, res: Response) {
+  res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+  res.setHeader('Cache-Control', 'public, max-age=604800');
+  res.type('png').send(LOGO_PNG);
 }
