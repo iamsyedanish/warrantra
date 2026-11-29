@@ -212,7 +212,7 @@ class SettingsScreen extends ConsumerWidget {
                           final live = ref.watch(liveUpdatesProvider);
                           return ListenableBuilder(
                             listenable: Listenable.merge([live.changes, live.connected]),
-                            builder: (context, _) => WListRow(
+                            builder: (context, _) => GuideTarget(id: 'settings.live', child: WListRow(
                               icon: PhosphorIconsRegular.lightning,
                               title: 'Live updates',
                               subtitle: !live.enabled
@@ -223,7 +223,7 @@ class SettingsScreen extends ConsumerWidget {
                               caret: false,
                               trailing: Switch(value: live.enabled, onChanged: live.setEnabled),
                               onTap: () => live.setEnabled(!live.enabled),
-                            ),
+                            )),
                           );
                         }),
                         WListRow(icon: PhosphorIconsRegular.tray, title: 'Drafts to review', subtitle: 'Forwarded and shared receipts', onTap: () => context.push('/drafts')),

@@ -360,6 +360,34 @@ const _screens = <String, List<_El>>{
     _El('l', 0.05, 0.42, 0.5, 0.08, _K.label, label: 'Appearance'),
     _El('settings.appearance', 0.05, 0.52, 0.9, 0.3, _K.themes),
   ],
+  'forwarding': [
+    _El('t', 0.05, 0.05, 0.7, 0.1, _K.title, label: 'Email forwarding'),
+    _El('forwarding.address', 0.05, 0.2, 0.9, 0.16, _K.card, icon: PhosphorIconsRegular.envelopeSimple, label: 'r7k2m9…@warrantra.com'),
+    _El('forwarding.copy', 0.05, 0.4, 0.44, 0.13, _K.button, icon: PhosphorIconsRegular.copy, label: 'Copy'),
+    _El('forwarding.recent', 0.05, 0.62, 0.9, 0.16, _K.card, icon: PhosphorIconsRegular.fileText, label: '1 attachment · Processed'),
+  ],
+  'drafts': [
+    _El('t', 0.05, 0.05, 0.7, 0.1, _K.title, label: 'Drafts to review'),
+    _El('drafts.first', 0.05, 0.22, 0.9, 0.17, _K.card, icon: PhosphorIconsRegular.tray, label: 'Forwarded receipt · 1 file'),
+    _El('d2', 0.05, 0.43, 0.9, 0.17, _K.card, icon: PhosphorIconsRegular.receipt, label: 'Shared receipt · 1 file'),
+  ],
+  'offline': [
+    _El('t', 0.05, 0.05, 0.7, 0.1, _K.title, label: 'Offline access'),
+    _El('offline.switch', 0.05, 0.22, 0.9, 0.14, _K.toggle, label: 'Keep a copy on this phone'),
+    _El('offline.files', 0.05, 0.39, 0.9, 0.14, _K.toggle, label: 'Also keep receipts and documents'),
+    _El('offline.status', 0.05, 0.6, 0.9, 0.18, _K.card, icon: PhosphorIconsRegular.checkCircle, label: 'Saved today at 9:01 PM'),
+  ],
+  'live': [
+    _El('t', 0.05, 0.05, 0.6, 0.1, _K.title, label: 'Settings'),
+    _El('s1', 0.05, 0.2, 0.9, 0.14, _K.card, icon: PhosphorIconsRegular.cloudSlash, label: 'Offline access'),
+    _El('settings.live', 0.05, 0.38, 0.9, 0.14, _K.toggle, label: 'Live updates'),
+    _El('s3', 0.05, 0.56, 0.9, 0.14, _K.card, icon: PhosphorIconsRegular.usersThree, label: 'Household'),
+  ],
+  'household_alerts': [
+    _El('t', 0.05, 0.05, 0.6, 0.1, _K.title, label: 'Reminders'),
+    _El('r1', 0.05, 0.2, 0.9, 0.14, _K.toggle, label: 'Monthly digest'),
+    _El('reminders.household', 0.05, 0.38, 0.9, 0.14, _K.toggle, label: 'Household activity'),
+  ],
   'signin': [
     _El('t', 0.05, 0.05, 0.7, 0.1, _K.title, label: 'Sign-in methods'),
     _El('signin.list', 0.05, 0.22, 0.9, 0.4, _K.card, icon: PhosphorIconsRegular.key, label: 'Email ✓   ·   Google: Add'),

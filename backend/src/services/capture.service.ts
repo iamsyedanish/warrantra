@@ -122,7 +122,12 @@ export async function receiveInbound(payload: PostmarkInbound) {
 export async function processInbound(job: { inbound_email_id: string; attachments?: PostmarkInbound['Attachments']; resend_email_id?: string }) {
   const svc = serviceClient();
   // Resend sends only the email id; fetch the files now (links last an hour).
-  if (job.resend_email_id && !job.attachments) job = { ...job, attachments: await fetchResendAttachments(job.resend_email_id) };
+  let tooLarge = 0;
+  if (job.resend_email_id && !job.attachments) {
+    const fetched = await fetchResendAttachments(job.resend_email_id);
+    job = { ...job, attachments: fetched.files };
+    tooLarge = fetched.tooLarge;
+  }
   const email = check(await svc.from('inbound_emails').select('*').eq('id', job.inbound_email_id).maybeSingle()) as Row | null;
   if (!email || email.state !== 'received') return { skipped: true };
   const userId = String(email.user_id);
@@ -148,11 +153,12 @@ export async function processInbound(job: { inbound_email_id: string; attachment
   }
 
   const files = (job.attachments ?? []).filter((a) => /^(image\/(jpeg|png|heic|heif)|application\/pdf)$/i.test(a.ContentType)).slice(0, 5);
-  if (files.length === 0) return reject('no_attachments', 'no_supported_attachments');
+  if (files.length === 0) return tooLarge > 0 ? reject('rejected_screening', 'too_large') : reject('no_attachments', 'no_supported_attachments');
 
   const draft = check(await svc.from('capture_drafts').insert({ user_id: userId, source: 'email_forward', state: 'pending', inbound_email_id: email.id,
     title: 'Forwarded receipt' }).select('id').single()) as Row;
   let accepted = 0;
+  let storageFull = 0;
   for (const f of files) {
     const bytes = Buffer.from(f.Content, 'base64');
     const checksum = sha256Hex(bytes);
@@ -163,6 +169,7 @@ export async function processInbound(job: { inbound_email_id: string; attachment
         maxBytes: Number(limits.max_file_bytes), maxPdfPages: Number(limits.max_pdf_pages_stored),
       });
       if (verdict.outcome !== 'ready') {
+        if (verdict.reason === 'file_too_large') tooLarge++;
         logger.info({ reason: verdict.reason }, 'forwarded file rejected');
         continue;
       }
@@ -176,6 +183,8 @@ export async function processInbound(job: { inbound_email_id: string; attachment
         p_verified_mime: verdict.verifiedMime, p_size: bytes.length, p_pages: verdict.pageCount, p_checksum: checksum, p_source: 'email_forward',
       });
       if (reg.error) {
+        if (reg.error.message.startsWith('quota_exceeded')) storageFull++;
+        if (reg.error.message.startsWith('file_too_large')) tooLarge++;
         await svc.storage.from(BUCKETS.files).remove([path]);
         logger.info({ code: reg.error.message.slice(0, 60) }, 'forwarded file refused');
         continue;
@@ -187,7 +196,9 @@ export async function processInbound(job: { inbound_email_id: string; attachment
   }
   await svc.from('inbound_emails').update({
     state: accepted > 0 ? 'processed' : 'rejected_screening', accepted_attachments: accepted, capture_draft_id: draft.id,
-    processed_at: new Date().toISOString(), rejection_reason: accepted > 0 ? null : 'all_files_rejected',
+    processed_at: new Date().toISOString(),
+    // Say why nothing was kept: storage full or files too big, if that was it.
+    rejection_reason: accepted > 0 ? null : storageFull > 0 ? 'storage_full' : tooLarge > 0 ? 'too_large' : 'all_files_rejected',
   }).eq('id', email.id as string);
   if (accepted === 0) await svc.from('capture_drafts').update({ state: 'failed', error_code: 'no_valid_files' }).eq('id', draft.id as string);
   else await svc.from('capture_drafts').update({ state: 'ready_for_review' }).eq('id', draft.id as string);

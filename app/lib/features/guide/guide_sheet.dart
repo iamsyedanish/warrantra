@@ -22,8 +22,14 @@ final guideTourRequests = ValueNotifier<int>(0);
 const guideIntroSeenKey = 'guide_intro_seen_v1';
 
 String _path(BuildContext context) {
+  // The page this button sits on. The router's address can still show the
+  // tab underneath a pushed page (Settings under Email forwarding), so ask
+  // the route first and fall back to the router's current stack.
   try {
-    return GoRouter.of(context).routeInformationProvider.value.uri.path;
+    return GoRouterState.of(context).uri.path;
+  } catch (_) {}
+  try {
+    return GoRouter.of(context).routerDelegate.currentConfiguration.uri.path;
   } catch (_) {
     return '';
   }
