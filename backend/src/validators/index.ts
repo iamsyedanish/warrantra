@@ -59,6 +59,7 @@ export const ProfilePatch = z.strictObject({
       claim_follow_up: PrefBlock.optional(),
       maintenance: PrefBlock.optional(),
       monthly_digest: z.strictObject({ enabled: z.boolean() }).optional(),
+      household: z.strictObject({ enabled: z.boolean() }).optional(),
     })
     .optional(),
 });

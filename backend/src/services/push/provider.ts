@@ -12,6 +12,8 @@ export interface PushMessage {
   title: string;
   body: string;
   data: Record<string, string>;
+  /** Android notification channel; reminders use 'deadlines'. */
+  channel?: 'deadlines' | 'household';
 }
 
 export type PushResult =
@@ -53,7 +55,7 @@ class FcmPushProvider implements PushProvider {
           data: msg.data,
           // High priority: these are user-visible deadline reminders. Normal
           // priority can be held for hours by Doze / OEM battery savers (Xiaomi).
-          android: { priority: 'high', notification: { channel_id: 'deadlines', icon: 'ic_stat_warrantra', color: '#6650C6' } },
+          android: { priority: 'high', notification: { channel_id: msg.channel ?? 'deadlines', icon: 'ic_stat_warrantra', color: '#6650C6' } },
           apns: { headers: { 'apns-priority': '5' }, payload: { aps: { sound: 'default' } } },
         },
       }),

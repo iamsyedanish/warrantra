@@ -265,7 +265,13 @@ class _ActionCard extends StatelessWidget {
             if (a.detail != null || a.dueDate != null)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Text([if (a.dueDate != null) fmtDayShort(a.dueDate), ?a.detail].join(' · '), style: TextStyle(fontSize: 12.5, height: 1.4, color: c.textSubtle)),
+                child: Text(
+                    [
+                      if (a.dueDate != null) fmtDayShort(a.dueDate),
+                      // A passed return deadline: say so, not "request by".
+                      if (a.kind == 'return_deadline' && a.overdue) 'Closed. Started in time? Mark it on the item.' else ?a.detail,
+                    ].join(' · '),
+                    style: TextStyle(fontSize: 12.5, height: 1.4, color: c.textSubtle)),
               ),
           ]),
         ),

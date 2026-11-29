@@ -238,7 +238,9 @@ class _ReturnCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.w;
     final days = daysUntil(r.deadline);
-    final urgent = days != null && days <= 3;
+    // A closed window is history, not an emergency: no highlight.
+    final closed = r.state == 'not_started' && days != null && days < 0;
+    final urgent = days != null && days >= 0 && days <= 3;
     final title = r.state != 'not_started'
         ? returnStateLabel(r.state)
         : r.deadline == null
@@ -264,7 +266,7 @@ class _ReturnCard extends StatelessWidget {
                 Text(
                   [
                     ?r.retailer,
-                    if (r.deadline != null) '${returnMeaning(r.deadlineBasis).toLowerCase()} ${fmtDayShort(r.deadline)}',
+                    if (r.deadline != null) closed ? 'closed ${fmtDayShort(r.deadline)}' : '${returnMeaning(r.deadlineBasis).toLowerCase()} ${fmtDayShort(r.deadline)}',
                     if (r.windowDays != null) 'counted from ${returnAnchorLabel(r.anchor)}',
                   ].join(' · '),
                   style: TextStyle(fontSize: 12.5, height: 1.4, color: urgent ? c.accentSoftText : c.textMuted),
@@ -385,7 +387,18 @@ class _ItemMenu extends ConsumerWidget {
             try {
               await repo.update(s.id, {'archived': !s.archived}, version: item.version);
               ref.refreshItems(itemId: s.id);
-              if (context.mounted) showToast(context, s.archived ? 'Item restored' : 'Item archived. Reminders are paused.');
+              if (!context.mounted) return;
+              if (s.archived) {
+                showToast(context, 'Item restored');
+              } else {
+                // Archiving is one tap with no confirmation, so offer an easy way back.
+                showToast(context, 'Item archived. Reminders are paused.', actionLabel: 'Undo', onAction: () async {
+                  try {
+                    await repo.update(s.id, {'archived': false});
+                    ref.refreshItems(itemId: s.id);
+                  } catch (_) {}
+                });
+              }
             } catch (e) {
               if (context.mounted) showFailure(context, e);
             }

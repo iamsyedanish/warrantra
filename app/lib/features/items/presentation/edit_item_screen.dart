@@ -11,6 +11,7 @@ import '../../../core/widgets/scaffold.dart';
 import '../../cards/presentation/cards_providers.dart';
 import '../domain/items.dart';
 import 'items_providers.dart';
+import '../../../core/widgets/shimmer.dart';
 
 class EditItemScreen extends ConsumerWidget {
   const EditItemScreen({super.key, required this.itemId});
@@ -19,7 +20,7 @@ class EditItemScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final d = ref.watch(itemDetailProvider(itemId));
     return d.when(
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => const WLoadingPage(),
       error: (e, _) => WScreen(title: 'Edit item', children: [AsyncBody<void>(value: AsyncError(e, StackTrace.empty), data: (_) => const SizedBox())]),
       data: (item) => _Form(item),
     );

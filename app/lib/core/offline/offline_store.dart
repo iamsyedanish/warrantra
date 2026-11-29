@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../storage/secure_store.dart';
+import 'outbox.dart';
 
 /// Pro offline access: a private, on-device copy of what the server last sent,
 /// used only when the server can't be reached.
@@ -33,6 +34,56 @@ class OfflineStore {
   /// saved. Null while the server is reachable.
   final showingSavedCopy = ValueNotifier<DateTime?>(null);
   final _servedFromCopy = <String>{};
+
+  /// Changes made offline (Pro), kept outside the saved copy so clearing the
+  /// copy never loses them.
+  late final outbox = Outbox(() async => File('${(await _baseDir()).path}/offline_outbox/outbox.json'));
+
+  /// 'syncing' while waiting changes are sent, 'back' briefly once the server
+  /// answers again, null otherwise. Drives the bar at the top.
+  final connection = ValueNotifier<String?>(null);
+
+  /// Marks the app as offline after a change was queued (no screen may have
+  /// needed the saved copy yet).
+  void markOffline() {
+    showingSavedCopy.value ??= syncedAt ?? DateTime.now();
+  }
+
+  /// Shows a queued edit on the saved screens right away: every saved record
+  /// with this id gets the new values, and its version moves on one so a
+  /// second edit made offline lines up with the first once both are sent.
+  Future<void> applyOptimistic(String method, String path, Object? body) async {
+    if (method != 'PATCH' || body is! Map) return;
+    final seg = path.split('/').where((x) => x.isNotEmpty).toList();
+    if (seg.length != 2) return;
+    final id = seg[1];
+    final patch = Map<String, dynamic>.from(body)..removeWhere((_, v) => v is Map || v is List);
+    try {
+      final d = await _dir('data');
+      if (!await d.exists()) return;
+      await for (final f in d.list()) {
+        if (f is! File || !f.path.endsWith('.json')) continue;
+        final j = jsonDecode(await f.readAsString()) as Map<String, dynamic>;
+        var changed = false;
+        Object? walk(Object? node) {
+          if (node is Map) {
+            final m = Map<String, dynamic>.from(node);
+            if (m['id'] == id) {
+              m.addAll(patch);
+              if (m['version'] is int) m['version'] = (m['version'] as int) + 1;
+              changed = true;
+            }
+            return m.map((k, v) => MapEntry(k, walk(v)));
+          }
+          if (node is List) return node.map(walk).toList();
+          return node;
+        }
+
+        final data = walk(j['data']);
+        if (changed) await f.writeAsString(jsonEncode({'at': j['at'], 'data': data}), flush: true);
+      }
+    } catch (_) {}
+  }
 
   bool get enabled => _prefs?.getBool(_kEnabled) ?? false;
   bool get keepFiles => _prefs?.getBool(_kFiles) ?? true;
@@ -175,6 +226,8 @@ class OfflineStore {
   Future<void> confirmPlan({required String userId, required bool isPro}) async {
     final p = _prefs;
     if (p == null) return;
+    // Changes queued in another account are never sent for this one.
+    await outbox.keepOnly(userId);
     if (!isPro || (owner != null && owner != userId)) await clear();
     if (isPro) {
       await p.setString(_kOwner, userId);

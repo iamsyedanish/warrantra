@@ -16,6 +16,7 @@ import type {
 } from '../validators/index.js';
 import { sendMail } from './mail.service.js';
 import { audit, track } from './ops.service.js';
+import { householdActivity } from './household-notify.service.js';
 
 type Row = Record<string, unknown>;
 
@@ -92,6 +93,7 @@ export async function invite(db: Db, userId: string, workspaceId: string, body: 
 export async function acceptInvite(db: Db, userId: string, token: string) {
   const workspaceId = check(await db.rpc('accept_workspace_invitation', { p_token_hash: pepperedHash(token) })) as string;
   await audit({ actorType: 'user', actorId: userId, action: 'workspace.joined', targetType: 'workspace', targetId: workspaceId });
+  householdActivity({ kind: 'joined', workspaceId, actorId: userId });
   return { workspace_id: workspaceId };
 }
 
@@ -107,24 +109,32 @@ export async function updateMember(db: Db, userId: string, workspaceId: string, 
   if (res.length === 0) throw notFound('member_not_found');
   await audit({ actorType: 'user', actorId: userId, action: patch.state === 'revoked' ? 'workspace.member_revoked' : 'workspace.member_updated',
                 targetType: 'workspace', targetId: workspaceId, metadata: { member: memberId, ...patch } });
+  if (memberId !== userId) {
+    householdActivity(patch.state === 'revoked'
+      ? { kind: 'removed', workspaceId, actorId: userId, subjectId: memberId }
+      : { kind: 'role_changed', workspaceId, actorId: userId, subjectId: memberId });
+  }
   return { ...res[0], note: patch.state === 'revoked' ? 'Access was removed. Download links already issued expire within minutes.' : undefined };
 }
 
 export async function leave(db: Db, userId: string, workspaceId: string) {
   const res = check(await db.from('workspace_members').update({ state: 'left' }).eq('workspace_id', workspaceId).eq('user_id', userId).select('*')) as Row[];
   if (res.length === 0) throw notFound('member_not_found');
+  householdActivity({ kind: 'left', workspaceId, actorId: userId });
   return { left: true };
 }
 
 export async function shareItem(db: Db, userId: string, workspaceId: string, itemId: string, locationId?: string | null) {
   await linkRows(db, 'workspace_items', [{ workspace_id: workspaceId, item_id: itemId, user_id: userId, shared_by: userId, location_id: locationId ?? null }]);
   if (locationId) await assign(db, userId, workspaceId, { item_id: itemId, location_id: locationId });
+  householdActivity({ kind: 'shared', workspaceId, actorId: userId, itemId });
   return { shared: true };
 }
 
-export async function unshareItem(db: Db, workspaceId: string, itemId: string) {
+export async function unshareItem(db: Db, workspaceId: string, itemId: string, userId?: string) {
   const res = check(await db.from('workspace_items').delete().eq('workspace_id', workspaceId).eq('item_id', itemId).select('item_id')) as Row[];
   if (res.length === 0) throw notFound('shared_item_not_found');
+  if (userId) householdActivity({ kind: 'unshared', workspaceId, actorId: userId, itemId });
   return { unshared: true };
 }
 

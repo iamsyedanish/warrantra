@@ -17,6 +17,7 @@ import '../../account/presentation/account_providers.dart';
 import '../../items/presentation/items_providers.dart';
 import '../domain/capture.dart';
 import 'capture_providers.dart';
+import '../../../core/widgets/shimmer.dart';
 
 /// Step 1 of 2: check every extracted field, choose the lines to track.
 class ReviewScreen extends ConsumerWidget {
@@ -27,7 +28,7 @@ class ReviewScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scan = ref.watch(scanProvider(scanId));
     return scan.when(
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => const WLoadingPage(),
       error: (e, _) => WScreen(title: 'Review receipt', children: [AsyncBody<void>(value: AsyncError(e, StackTrace.empty), data: (_) => const SizedBox(), onRetry: () => ref.invalidate(scanProvider(scanId)))]),
       data: (job) => job.receipt == null
           ? WScreen(title: 'Review receipt', children: const [WNote('Nothing to review. The read may have expired; enter the purchase manually.')])

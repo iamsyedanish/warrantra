@@ -19,11 +19,12 @@ import '../domain/claims.dart';
 import 'claim_wizard_screen.dart';
 import 'claims_providers.dart';
 import '../../guide/guide_spotlight.dart';
+import '../../../core/widgets/shimmer.dart';
 
 Widget _loadClaim(WidgetRef ref, String id, String title, Widget Function(Claim) build) {
   final c = ref.watch(claimProvider(id));
   return c.when(
-    loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+    loading: () => const WLoadingPage(),
     error: (e, _) => WScreen(title: title, children: [AsyncBody<void>(value: AsyncError(e, StackTrace.empty), data: (_) => const SizedBox(), onRetry: () => ref.invalidate(claimProvider(id)))]),
     data: build,
   );

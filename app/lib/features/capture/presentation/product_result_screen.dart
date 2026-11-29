@@ -12,6 +12,7 @@ import '../../../core/widgets/scaffold.dart';
 import '../domain/capture.dart';
 import 'capture_providers.dart';
 import 'manual_screen.dart';
+import '../../../core/widgets/shimmer.dart';
 
 class ProductResultScreen extends ConsumerWidget {
   const ProductResultScreen({super.key, required this.scanId, this.attachmentId});
@@ -21,7 +22,7 @@ class ProductResultScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scan = ref.watch(scanProvider(scanId));
     return scan.when(
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => const WLoadingPage(),
       error: (e, _) => WScreen(title: 'Check what we read', children: [ErrorView(failure: e is Failure ? e : Failure.unknown, onRetry: () => ref.invalidate(scanProvider(scanId)))]),
       data: (job) => job.label == null
           ? WScreen(title: 'Check what we read', children: const [WNote('Nothing to review. Enter the item manually.')])

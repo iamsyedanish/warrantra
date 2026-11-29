@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../core/offline/offline_store.dart';
+import '../../core/offline/outbox.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/buttons.dart';
@@ -14,6 +15,7 @@ import '../../core/widgets/inputs.dart';
 import '../../core/widgets/scaffold.dart';
 import '../account/domain/account.dart';
 import '../account/presentation/account_providers.dart';
+import '../../core/router/app_router.dart';
 import 'offline_sync.dart';
 
 final _offlineUsageProvider = FutureProvider.autoDispose((ref) => ref.watch(offlineStoreProvider).usage());
@@ -197,8 +199,12 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
           },
         ),
         const SizedBox(height: 12),
+        const _WaitingChanges(),
+        const SizedBox(height: 12),
         Text(
-          "While offline you can look things up, not change them. Adding or editing needs a connection. "
+          'While offline you can edit items and coverage, add return windows, registrations, maintenance, '
+          'service records and cards, and update claims. They are saved on this phone and sent when you are back online. '
+          'Deleting, uploading files, AI reads and new purchases need a connection. '
           'The copy is private to this app and is removed if you sign out or Pro ends.',
           style: TextStyle(fontSize: 12.5, height: 1.45, color: c.textMuted),
         ),
@@ -207,38 +213,113 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
   }
 }
 
-/// The slim bar at the top while screens show the saved copy.
+/// Changes made offline that are waiting, or that the server refused.
+class _WaitingChanges extends ConsumerWidget {
+  const _WaitingChanges();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final store = ref.watch(offlineStoreProvider);
+    return ValueListenableBuilder<List<OutboxEntry>>(
+      valueListenable: store.outbox.entries,
+      builder: (context, list, _) {
+        if (list.isEmpty) return const SizedBox.shrink();
+        final c = context.w;
+        return WCard(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Changes on this phone', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: c.text)),
+            const SizedBox(height: 4),
+            Text('Sent in order as soon as you are back online.', style: TextStyle(fontSize: 13, color: c.textMuted)),
+            const SizedBox(height: 8),
+            for (final e in list)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Icon(e.failed ? PhosphorIconsRegular.warningCircle : PhosphorIconsRegular.clockCountdown, size: 18, color: e.failed ? c.danger : c.textMuted),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(e.label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: c.text)),
+                      Text(e.failed ? "Couldn't be saved: ${e.error}" : 'Waiting · made ${savedAtLabel(e.at)}',
+                          style: TextStyle(fontSize: 12.5, height: 1.35, color: e.failed ? c.danger : c.textMuted)),
+                    ]),
+                  ),
+                  if (e.failed)
+                    TextButton(
+                      onPressed: () async {
+                        await store.outbox.remove(e.id);
+                        if (context.mounted) showToast(context, 'Change discarded.');
+                      },
+                      child: const Text('Discard'),
+                    ),
+                ]),
+              ),
+            if (store.outbox.pending > 0) ...[
+              const SizedBox(height: 6),
+              WButton.ghost('Send now', icon: PhosphorIconsRegular.paperPlaneTilt, onPressed: () async {
+                await ref.read(offlineReconnectProvider).flush();
+                if (!context.mounted) return;
+                showToast(context, store.outbox.pending == 0 ? 'All changes sent.' : "Still offline. They'll go when you're back online.");
+              }),
+            ],
+          ]),
+        );
+      },
+    );
+  }
+}
+
+String _changes(int n) => n == 1 ? '1 change' : '$n changes';
+
+/// The slim bar at the top: offline (and how many changes wait on this
+/// phone), sending them once back, a short "back online", or changes the
+/// server refused, which open Offline access to review.
 class OfflineBar extends ConsumerWidget {
   const OfflineBar({super.key, required this.child});
   final Widget child;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final store = ref.watch(offlineStoreProvider);
-    return ValueListenableBuilder<DateTime?>(
-      valueListenable: store.showingSavedCopy,
-      builder: (context, at, _) {
-        if (at == null) return child;
+    return ListenableBuilder(
+      listenable: Listenable.merge([store.showingSavedCopy, store.connection, store.outbox.entries]),
+      builder: (context, _) {
         final c = context.w;
+        final at = store.showingSavedCopy.value;
+        final state = store.connection.value;
+        final waiting = store.outbox.pending, refused = store.outbox.failedCount;
+        final (IconData, String, Color, Color)? bar = switch (true) {
+          _ when state == 'syncing' => (PhosphorIconsRegular.arrowsClockwise, 'Back online · sending ${_changes(waiting)}…', c.accentSoft, c.accentSoftText),
+          _ when at != null => (
+              PhosphorIconsRegular.cloudSlash,
+              waiting > 0 ? 'Offline · ${_changes(waiting)} saved on this phone' : 'Offline · showing your copy saved ${savedAtLabel(at)}',
+              c.accentSoft,
+              c.accentSoftText,
+            ),
+          _ when refused > 0 => (PhosphorIconsRegular.warningCircle, "${_changes(refused)} couldn't be saved · Review", c.dangerSoft, c.danger),
+          _ when state == 'back' => (PhosphorIconsRegular.checkCircle, 'Back online · everything is up to date', c.success.withValues(alpha: 0.16), c.text),
+          _ => null,
+        };
+        if (bar == null) return child;
         final dark = Theme.of(context).brightness == Brightness.dark;
         return Column(children: [
-          // Soft accent tint in either theme, with status-bar icons that stay
-          // readable on it.
+          // Soft tint in either theme, with status-bar icons that stay readable.
           AnnotatedRegion<SystemUiOverlayStyle>(
             value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
             child: Material(
-              color: c.accentSoft,
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
-                  child: Row(children: [
-                    Icon(PhosphorIconsRegular.cloudSlash, size: 16, color: c.accentSoftText),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text('Offline · showing your copy saved ${savedAtLabel(at)}',
-                          maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.accentSoftText)),
-                    ),
-                  ]),
+              color: bar.$3,
+              child: InkWell(
+                onTap: refused > 0 && at == null && state == null ? () => ref.read(routerProvider).push('/settings/offline') : null,
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+                    child: Row(children: [
+                      Icon(bar.$1, size: 16, color: bar.$4),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(bar.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: bar.$4)),
+                      ),
+                    ]),
+                  ),
                 ),
               ),
             ),
