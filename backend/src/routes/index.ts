@@ -15,6 +15,7 @@ import { requireAdmin } from '../middleware/admin.js';
 import { requireAuth, requireRecentAuth } from '../middleware/auth.js';
 import { limits, noStore } from '../middleware/common.js';
 import { replaySafe } from '../middleware/replay-safe.js';
+import { emailConfirmedPage, resetPasswordPage } from '../pages/auth-pages.js';
 
 const wrap = (fn: (req: any, res: any) => Promise<unknown>): RequestHandler => h(fn);
 
@@ -26,12 +27,16 @@ export function publicRoutes(): Router {
   r.post('/auth/id-token', limits.auth, wrap(AuthController.signInWithIdToken));
   r.post('/auth/refresh', limits.auth, wrap(AuthController.refresh));
   r.post('/auth/password-reset', limits.auth, wrap(AuthController.passwordReset));
+  r.post('/auth/resend-confirmation', limits.publicForms, wrap(AuthController.resendConfirmation));
   // Account deletion route outside the app (Google Play requirement).
   r.post('/public/account-deletion', limits.publicForms, wrap(PublicController.webDeletionStart));
   r.post('/public/account-deletion/verify', limits.publicForms, wrap(PublicController.webDeletionVerify));
   r.post('/public/support', limits.publicForms, wrap(SupportController.openPublic));
   r.get('/public/retention-schedule', wrap(PublicController.retention));
   r.get('/public/plans', wrap(PublicController.plans));
+  // Pages that confirmation and password-reset emails open.
+  r.get('/public/email-confirmed', emailConfirmedPage);
+  r.get('/public/reset-password', resetPasswordPage);
   return r;
 }
 

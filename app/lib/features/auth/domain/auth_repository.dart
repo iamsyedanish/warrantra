@@ -30,6 +30,8 @@ abstract interface class AuthRepository {
   /// server refuses emails that have no account (`no_account_for_provider_email`).
   Future<void> signInWithProvider(SocialProvider provider, {bool signUp = false});
   Future<void> sendPasswordReset(String email);
+  /// Sends the sign-up confirmation email again.
+  Future<void> resendConfirmation(String email);
 
   /// Sign-in methods on the signed-in account: 'email', 'google', 'apple'.
   Future<List<String>> identities();
@@ -37,6 +39,10 @@ abstract interface class AuthRepository {
   /// Adds Google or Apple to the signed-in account. The server only allows this
   /// shortly after a sign-in (throws `reauthentication_required` otherwise).
   Future<void> linkProvider(SocialProvider provider, {required String accountEmail});
+
+  /// Confirms it's still you with Google or Apple (for accounts without a
+  /// password). Fails without changing the session if a different account is picked.
+  Future<void> reauthenticateWithProvider(SocialProvider provider, {required String userId});
 
   /// Signs in to the existing account with its password, then adds the
   /// provider from [AccountLinkRequired] and finishes signing in.

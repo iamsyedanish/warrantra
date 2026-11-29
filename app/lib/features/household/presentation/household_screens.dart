@@ -150,6 +150,34 @@ class _WorkspaceView extends ConsumerWidget {
       value: ws,
       data: (w) {
         final mine = w.ownerId == myId;
+        final myRole = w.members.where((m) => m.userId == myId).firstOrNull?.role;
+        final isAdmin = mine || myRole == 'owner' || myRole == 'admin';
+        // Matches the database rule: the person who shared it, or an owner/admin.
+        bool canRemove(SharedItem i) => isAdmin || (i.sharedBy != null && i.sharedBy == myId);
+        Future<void> remove(SharedItem i) async {
+          final ok = await confirmDialog(
+            context,
+            title: 'Remove from ${w.name}?',
+            message: '${i.name} stops being shared. Nothing is deleted: it stays in its owner\'s items with its receipts and coverage, and other members lose access.',
+            confirm: 'Remove',
+            destructive: true,
+          );
+          if (ok) await act(() => repo.unshareItem(w.id, i.itemId), 'Removed from ${w.name}');
+        }
+
+        Widget sharedRow(SharedItem i) => WListRow(
+              icon: PhosphorIconsRegular.package,
+              title: i.name,
+              subtitle: [i.brand, i.model].whereType<String>().join(' · '),
+              onTap: () => context.push('/items/${i.itemId}'),
+              trailing: canRemove(i)
+                  ? IconButton(
+                      icon: Icon(PhosphorIconsRegular.minusCircle, size: 20, color: c.textMuted),
+                      tooltip: 'Remove from household',
+                      onPressed: () => remove(i),
+                    )
+                  : null,
+            );
         final alreadyShared = shareItemId != null && w.items.any((i) => i.itemId == shareItemId);
         final byLoc = <String?, List<SharedItem>>{};
         for (final i in w.items) {
@@ -160,8 +188,15 @@ class _WorkspaceView extends ConsumerWidget {
           Text('${w.items.length} shared item${w.items.length == 1 ? '' : 's'}${w.kind == 'business' ? ' · ${w.locations.length} locations' : ''}', style: TextStyle(color: c.textMuted)),
           if (shareItemId != null) ...[
             const SizedBox(height: 12),
-            WButton(alreadyShared ? 'Already shared here' : 'Share this item here', icon: PhosphorIconsRegular.shareNetwork,
-                onPressed: alreadyShared ? null : () => act(() => repo.shareItem(w.id, shareItemId!), 'Shared with ${w.name}')),
+            if (alreadyShared)
+              Builder(builder: (_) {
+                final shared = w.items.firstWhere((i) => i.itemId == shareItemId);
+                return canRemove(shared)
+                    ? WButton.secondary('Stop sharing here', icon: PhosphorIconsRegular.minusCircle, onPressed: () => remove(shared))
+                    : const WButton('Already shared here', icon: PhosphorIconsRegular.shareNetwork, onPressed: null);
+              })
+            else
+              WButton('Share this item here', icon: PhosphorIconsRegular.shareNetwork, onPressed: () => act(() => repo.shareItem(w.id, shareItemId!), 'Shared with ${w.name}')),
           ],
           const WSectionHeader('Members'),
           for (final m in w.members.where((m) => m.state != 'revoked'))
@@ -206,14 +241,13 @@ class _WorkspaceView extends ConsumerWidget {
             }),
             for (final l in w.locations) ...[
               Text(l.name, style: TextStyle(fontWeight: FontWeight.w500, color: c.text)),
-              for (final i in byLoc[l.id] ?? const <SharedItem>[]) WListRow(icon: PhosphorIconsRegular.package, title: i.name, subtitle: [i.brand, i.model].whereType<String>().join(' · '), onTap: () => context.push('/items/${i.itemId}')),
+              for (final i in byLoc[l.id] ?? const <SharedItem>[]) sharedRow(i),
               const SizedBox(height: 6),
             ],
           ],
           const WSectionHeader('Shared items'),
           if (w.items.isEmpty) Text('Nothing shared yet. Open an item and choose "Share with household".', style: TextStyle(color: c.textMuted)),
-          for (final i in w.kind == 'business' ? (byLoc[null] ?? const <SharedItem>[]) : w.items)
-            WListRow(icon: PhosphorIconsRegular.package, title: i.name, subtitle: [i.brand, i.model].whereType<String>().join(' · '), onTap: () => context.push('/items/${i.itemId}')),
+          for (final i in w.kind == 'business' ? (byLoc[null] ?? const <SharedItem>[]) : w.items) sharedRow(i),
           const SizedBox(height: 16),
         ]);
       },

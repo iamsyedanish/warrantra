@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
@@ -10,6 +11,7 @@ import '../../../core/config/app_config.dart';
 import '../../../core/errors/failure.dart';
 import '../../../core/storage/secure_store.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/utils/password.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/display.dart';
 import '../../../core/widgets/inputs.dart';
@@ -657,7 +659,12 @@ class _SignInState extends ConsumerState<SignInScreen> {
       ref.read(sessionProvider.notifier).markSignedIn();
     } catch (e) {
       // Closing the Google account picker isn't an error.
-      if (mounted && !(e is Failure && e.code == 'cancelled')) showFailure(context, e);
+      if (!mounted) return;
+      if (e is Failure && e.code == 'email_not_confirmed') {
+        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CheckEmailView(email: _email.text.trim())));
+        return;
+      }
+      if (!(e is Failure && e.code == 'cancelled')) showFailure(context, e);
     } finally {
       if (mounted) setState(() => _busy = null);
     }
@@ -771,11 +778,17 @@ class _SignUpState extends ConsumerState<SignUpScreen> {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _repeat = TextEditingController();
   bool _busy = false;
   bool _checkEmail = false;
+  bool _show = false;
+  bool _tried = false; // show problems only after the first attempt
 
-  bool get _passwordOk => _password.text.length >= 10;
   String? _provider; // which "Continue with" button is busy
+
+  bool get _emailOk => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(_email.text.trim());
+  List<String> get _problems => passwordProblems(_password.text, email: _email.text);
+  bool get _matches => _password.text == _repeat.text;
 
   Future<void> _withProvider(SocialProvider p) async {
     setState(() => _provider = p.name);
@@ -790,10 +803,11 @@ class _SignUpState extends ConsumerState<SignUpScreen> {
   }
 
   Future<void> _submit() async {
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(_email.text.trim()) || !_passwordOk) {
-      showToast(context, 'Enter a valid email and a password of at least 10 characters.');
-      return;
-    }
+    setState(() => _tried = true);
+    if (!_emailOk) return showToast(context, 'Enter a valid email address.');
+    final problems = _problems;
+    if (problems.isNotEmpty) return showToast(context, '${problems.first}.');
+    if (!_matches) return showToast(context, "The passwords don't match.");
     setState(() => _busy = true);
     try {
       final r = await ref.read(authRepositoryProvider).signUp(email: _email.text.trim(), password: _password.text, displayName: _name.text.trim());
@@ -810,21 +824,34 @@ class _SignUpState extends ConsumerState<SignUpScreen> {
   }
 
   @override
+  void dispose() {
+    for (final t in [_name, _email, _password, _repeat]) {
+      t.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = context.w;
     if (_checkEmail) {
-      return WScreen(
-        children: [
-          const SizedBox(height: 40),
-          WEmpty(
-            icon: PhosphorIconsRegular.envelopeSimple,
-            title: 'Confirm your email',
-            message: 'We sent a confirmation link to ${_email.text.trim()}. Open it, then sign in.',
-            action: WButton.secondary('Back to sign in', onPressed: () => context.go('/signin'), expand: false),
-          ),
-        ],
+      return CheckEmailView(
+        email: _email.text.trim(),
+        onChangeEmail: () => setState(() {
+          _checkEmail = false;
+          _repeat.clear();
+          _password.clear();
+          _tried = false;
+        }),
       );
     }
+    final rules = PasswordRules(_password.text);
+    final extra = _password.text.isEmpty ? <String>[] : _problems.where((p) => !p.startsWith('Use at') && !p.startsWith('Include')).toList();
+    final eye = IconButton(
+      tooltip: _show ? 'Hide password' : 'Show password',
+      icon: Icon(_show ? PhosphorIconsRegular.eyeSlash : PhosphorIconsRegular.eye, size: 20, color: c.textMuted),
+      onPressed: () => setState(() => _show = !_show),
+    );
     return WScreen(
       children: [
         const WHeading('Create your account', subtitle: 'Free includes 5 items, reminders, original files and export.'),
@@ -856,15 +883,39 @@ class _SignUpState extends ConsumerState<SignUpScreen> {
               Expanded(child: Divider(color: c.divider)),
             ]),
           ),
-        WField(label: 'Name (optional)', controller: _name, autofillHints: const [AutofillHints.name]),
-        WField(label: 'Email', controller: _email, keyboardType: TextInputType.emailAddress, autofillHints: const [AutofillHints.email]),
+        AutofillGroup(
+          child: Column(children: [
+            WField(label: 'Name (optional)', controller: _name, autofillHints: const [AutofillHints.name], textInputAction: TextInputAction.next),
+            WField(
+              label: 'Email',
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              textInputAction: TextInputAction.next,
+              onChanged: (_) => setState(() {}),
+              error: _tried && !_emailOk ? 'Enter a valid email address' : null,
+            ),
+            WField(
+              label: 'Password',
+              controller: _password,
+              obscure: !_show,
+              suffix: eye,
+              textInputAction: TextInputAction.next,
+              onChanged: (_) => setState(() {}),
+              autofillHints: const [AutofillHints.newPassword],
+            ),
+          ]),
+        ),
+        _Rules(rules: rules, extra: extra),
+        const SizedBox(height: 10),
         WField(
-          label: 'Password',
-          controller: _password,
-          obscure: true,
+          label: 'Repeat password',
+          controller: _repeat,
+          obscure: !_show,
           onChanged: (_) => setState(() {}),
           autofillHints: const [AutofillHints.newPassword],
-          helper: _passwordOk ? '✓ 10+ characters' : 'At least 10 characters',
+          error: _repeat.text.isNotEmpty && !_matches ? "Passwords don't match" : null,
+          helper: _repeat.text.isNotEmpty && _matches && rules.all ? '✓ Passwords match' : null,
         ),
         const SizedBox(height: 6),
         WButton('Create account', loading: _busy, onPressed: _busy || _provider != null ? null : _submit),
@@ -872,6 +923,128 @@ class _SignUpState extends ConsumerState<SignUpScreen> {
         Text(
           "By continuing you agree to the Terms and Privacy Policy. Warrantra stores proof and dates; it isn't insurance and doesn't guarantee claims.",
           style: TextStyle(fontSize: 12, height: 1.45, color: c.textSubtle),
+        ),
+      ],
+    );
+  }
+}
+
+/// Live checklist under a new password.
+class _Rules extends StatelessWidget {
+  const _Rules({required this.rules, this.extra = const []});
+  final PasswordRules rules;
+  final List<String> extra;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.w;
+    Widget row(bool ok, String text) => Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Row(children: [
+            Icon(ok ? PhosphorIconsFill.checkCircle : PhosphorIconsRegular.circle, size: 16, color: ok ? c.success : c.textSubtle),
+            const SizedBox(width: 8),
+            Text(text, style: TextStyle(fontSize: 13, color: ok ? c.text : c.textMuted)),
+          ]),
+        );
+    return Padding(
+      padding: const EdgeInsets.only(left: 2, top: 2),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        row(rules.length, 'At least $passwordMin characters'),
+        row(rules.letter, 'A letter'),
+        row(rules.digit, 'A number'),
+        for (final e in extra)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Row(children: [
+              Icon(PhosphorIconsRegular.warningCircle, size: 16, color: c.danger),
+              const SizedBox(width: 8),
+              Expanded(child: Text(e, style: TextStyle(fontSize: 13, color: c.danger))),
+            ]),
+          ),
+      ]),
+    );
+  }
+}
+
+/// "Confirm your email" after sign-up (or a sign-in with an unconfirmed email):
+/// resend the link, with a short wait between sends.
+class CheckEmailView extends ConsumerStatefulWidget {
+  const CheckEmailView({super.key, required this.email, this.onChangeEmail});
+  final String email;
+  final VoidCallback? onChangeEmail;
+  @override
+  ConsumerState<CheckEmailView> createState() => _CheckEmailState();
+}
+
+class _CheckEmailState extends ConsumerState<CheckEmailView> {
+  static const _wait = 60;
+  int _left = _wait; // the first email was just sent
+  bool _busy = false;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick();
+  }
+
+  void _tick() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return t.cancel();
+      setState(() => _left = math.max(0, _left - 1));
+      if (_left == 0) t.cancel();
+    });
+  }
+
+  Future<void> _resend() async {
+    setState(() => _busy = true);
+    try {
+      await ref.read(authRepositoryProvider).resendConfirmation(widget.email);
+      if (!mounted) return;
+      showToast(context, 'Sent. Check your inbox and spam folder.');
+      setState(() => _left = _wait);
+      _tick();
+    } catch (e) {
+      if (mounted) showFailure(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.w;
+    return WScreen(
+      children: [
+        const SizedBox(height: 40),
+        WEmpty(
+          icon: PhosphorIconsRegular.envelopeSimple,
+          title: 'Confirm your email',
+          message: 'We sent a link to ${widget.email}. Open it on any device, then come back and sign in.',
+        ),
+        const SizedBox(height: 8),
+        WButton('Go to sign in', onPressed: () => context.go('/signin')),
+        const SizedBox(height: 10),
+        WButton.secondary(
+          _left > 0 ? 'Send again in ${_left}s' : 'Send a new link',
+          loading: _busy,
+          onPressed: _left > 0 || _busy ? null : _resend,
+        ),
+        if (widget.onChangeEmail != null) ...[
+          const SizedBox(height: 4),
+          Center(child: WButton.ghost('Use a different email', onPressed: widget.onChangeEmail)),
+        ],
+        const SizedBox(height: 14),
+        Text(
+          "Can't find it? Check spam or promotions. The link works once and expires after 24 hours.",
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 12.5, height: 1.45, color: c.textSubtle),
         ),
       ],
     );

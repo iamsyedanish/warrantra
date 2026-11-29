@@ -61,8 +61,10 @@ export async function listItems(db: Db, q: z.infer<typeof ItemListQuery>) {
 }
 
 export async function getItemDetail(db: Db, id: string) {
-  const item = await Items(db).get(id, 'item_not_found');
-  const [cov, documents, claims, timeline, receiptLine] = await Promise.all([
+  // All in one round trip; the item lookup still throws item_not_found (RLS
+  // already limits the other queries to items this user can read).
+  const [item, cov, documents, claims, timeline, receiptLine] = await Promise.all([
+    Items(db).get(id, 'item_not_found'),
     coverage.listForItem(db, id),
     db.from('item_attachments')
       .select('role, created_at, attachments(id, file_type, original_filename, verified_mime_type, page_count, processing_state, created_at)')

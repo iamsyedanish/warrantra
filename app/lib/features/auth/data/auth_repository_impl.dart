@@ -63,6 +63,20 @@ class AuthRepositoryImpl implements AuthRepository {
     await _exchange(link.provider, link.pending as (String, String?, String?, String?));
   }
 
+  @override
+  Future<void> reauthenticateWithProvider(SocialProvider provider, {required String userId}) async {
+    final (idToken, nonce, accessToken, _) = await _providerToken(provider);
+    final data = await _api.post<Json>('/auth/id-token',
+        body: {'provider': provider.name, 'id_token': idToken, 'nonce': ?nonce, 'access_token': ?accessToken, 'intent': 'sign_in'},
+        auth: false);
+    // Only accept the session if it's the same Warrantra account; otherwise keep the current one.
+    if (data['user_id'] != userId) {
+      final name = provider == SocialProvider.google ? 'Google' : 'Apple';
+      throw Failure('reauth_wrong_account', "That $name account isn't the one signed in here. Choose the account you use with Warrantra.");
+    }
+    await _saveSession(data['session'] as Json?);
+  }
+
   Future<(String, String?, String?, String?)> _providerToken(SocialProvider provider) async => switch (provider) {
         SocialProvider.apple => await _appleToken(),
         SocialProvider.google => await _googleToken(),
@@ -151,6 +165,10 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> sendPasswordReset(String email) => _api.post<Json>('/auth/password-reset', body: {'email': email.trim()}, auth: false);
+
+  @override
+  Future<void> resendConfirmation(String email) =>
+      _api.post<Json>('/auth/resend-confirmation', body: {'email': email.trim()}, auth: false);
 
   @override
   Future<void> signOut() async {

@@ -2,6 +2,8 @@
  * Request validators. Strict objects reject unknown keys (including any attempt
  * to send user_id or other ownership fields).
  */
+import { tidyStoreName } from '../lib/text.js';
+import { PASSWORD_MAX, PASSWORD_MIN, passwordProblems } from '../lib/password.js';
 import { z } from 'zod';
 import { isValidIsoDate, isValidTimeZone } from '../lib/dates.js';
 
@@ -15,16 +17,19 @@ export const Country = z.enum(['US', 'CA', 'GB']);
 export const Uuid = z.string().uuid();
 const Url = z.string().url().max(2048).refine((u) => /^https?:\/\//i.test(u), 'Only http(s) URLs');
 const Text = (max: number) => z.string().trim().max(max);
+const StoreName = (max: number) => Text(max).transform((v) => tidyStoreName(v));
 
 // ---------------------------------------------------------------------------
 // Auth & profile
 // ---------------------------------------------------------------------------
 export const SignUpBody = z.strictObject({
   email: z.string().email().max(320),
-  password: z.string().min(10).max(128),
+  password: z.string().min(PASSWORD_MIN, `Use at least ${PASSWORD_MIN} characters`).max(PASSWORD_MAX, `Use at most ${PASSWORD_MAX} characters`),
   display_name: Text(120).optional(),
   acquisition_channel: z.enum(['organic', 'paid_social', 'paid_search', 'creator', 'referral', 'partner', 'app_store_search', 'other']).optional(),
   referral_code: Text(64).optional(),
+}).superRefine((b, ctx) => {
+  for (const message of passwordProblems(b.password, b.email)) ctx.addIssue({ code: 'custom', path: ['password'], message });
 });
 export const SignInBody = z.strictObject({ email: z.string().email(), password: z.string().min(1).max(128) });
 export const IdTokenBody = z.strictObject({
@@ -37,7 +42,9 @@ export const IdTokenBody = z.strictObject({
 });
 export const RefreshBody = z.strictObject({ refresh_token: z.string().min(10).max(4096) });
 export const EmailBody = z.strictObject({ email: z.string().email().max(320) });
-export const PasswordUpdateBody = z.strictObject({ password: z.string().min(10).max(128) });
+export const PasswordUpdateBody = z.strictObject({ password: z.string().min(PASSWORD_MIN, `Use at least ${PASSWORD_MIN} characters`).max(PASSWORD_MAX, `Use at most ${PASSWORD_MAX} characters`) }).superRefine((b, ctx) => {
+  for (const message of passwordProblems(b.password)) ctx.addIssue({ code: 'custom', path: ['password'], message });
+});
 export const LinkIntentBody = z.strictObject({ provider: z.enum(['google', 'apple', 'email']) });
 
 const Offsets = z.array(z.number().int().min(0).max(365)).max(6);
@@ -191,7 +198,7 @@ export const PurchaseLineInput = z.strictObject({
 });
 
 export const PurchaseInput = z.strictObject({
-  retailer: Text(200).nullable().optional(),
+  retailer: StoreName(200).nullable().optional(),
   order_number: Text(120).nullable().optional(),
   purchase_date: IsoDate.nullable().optional(),
   delivery_date: IsoDate.nullable().optional(),
@@ -214,7 +221,7 @@ export const PurchaseInput = z.strictObject({
 /** Manual quick-add: one item, optional receipt and coverage. */
 export const QuickAddItemInput = z.strictObject({
   ...ItemCore,
-  retailer_name: Text(200).nullable().optional(),
+  retailer_name: StoreName(200).nullable().optional(),
   order_number: Text(120).nullable().optional(),
   purchase_date: IsoDate.nullable().optional(),
   delivery_date: IsoDate.nullable().optional(),

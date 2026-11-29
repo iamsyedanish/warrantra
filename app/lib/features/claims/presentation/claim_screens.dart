@@ -16,6 +16,7 @@ import '../../account/presentation/account_providers.dart';
 import '../../items/presentation/item_detail_screen.dart' show claimKindLabel, claimStatusLabel;
 import '../../items/presentation/items_providers.dart';
 import '../domain/claims.dart';
+import '../../capture/presentation/upload_flow.dart';
 import 'claim_wizard_screen.dart';
 import 'claims_providers.dart';
 import '../../guide/guide_spotlight.dart';
@@ -382,13 +383,35 @@ class _OutcomeFormScreenState extends ConsumerState<OutcomeFormScreen> {
   final amount = TextEditingController();
   DateTime? date = DateTime.now();
   String evidence = 'user_reported';
+  (String, String)? proof; // uploaded document for 'I have a document' (id, name)
   String? helped;
   final comment = TextEditingController();
   bool saving = false;
 
   bool get hasAmount => type == 'refund_received';
 
+  Future<void> _attachProof() async {
+    final src = await showWSheet<PickSource>(context, builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('Attach the document', style: ctx.t.titleLarge),
+          WListRow(icon: PhosphorIconsRegular.camera, title: 'Take a photo', onTap: () => Navigator.pop(ctx, PickSource.camera)),
+          WListRow(icon: PhosphorIconsRegular.image, title: 'From photos', onTap: () => Navigator.pop(ctx, PickSource.gallery)),
+          WListRow(icon: PhosphorIconsRegular.filePdf, title: 'A file', onTap: () => Navigator.pop(ctx, PickSource.files)),
+        ]));
+    if (src == null || !mounted) return;
+    try {
+      final f = await pickFile(src);
+      if (f == null || !mounted) return;
+      final up = await uploadWithProgress(context, ref, f, fileType: 'claim_evidence');
+      if (up != null && mounted) setState(() => proof = (up.attachmentId, f.name));
+    } catch (e) {
+      if (mounted) showUploadIssue(context, e);
+    }
+  }
+
   Future<void> _save() async {
+    if (evidence == 'document_attached' && proof == null) {
+      return showToast(context, 'Attach the document, or choose "My word" or "Provider confirmed".');
+    }
     if (hasAmount && isBadMoney(amount.text)) return showToast(context, badMoneyMessage);
     final refund = hasAmount ? num.tryParse(normalizeMoney(amount.text) ?? '') : null;
     final paid = widget.paid;
@@ -412,6 +435,7 @@ class _OutcomeFormScreenState extends ConsumerState<OutcomeFormScreen> {
         if (hasAmount && normalizeMoney(amount.text) != null) ...{'amount': normalizeMoney(amount.text), 'currency': me?.profile.currency ?? 'USD'},
         'outcome_date': ?isoDate(date),
         'evidence_level': evidence,
+        if (evidence == 'document_attached' && proof != null) 'evidence_attachment_id': proof!.$1,
         'warrantra_helped': ?helped,
         if (comment.text.trim().isNotEmpty) 'user_comment': comment.text.trim(),
       });
@@ -460,6 +484,23 @@ class _OutcomeFormScreenState extends ConsumerState<OutcomeFormScreen> {
           value: evidence,
           onChanged: (v) => setState(() => evidence = v),
         ),
+        if (evidence == 'document_attached') ...[
+          const SizedBox(height: 8),
+          if (proof != null)
+            WListRow(
+              icon: PhosphorIconsRegular.paperclip,
+              title: docName(proof!.$2, 'claim_evidence'),
+              subtitle: 'Attached',
+              caret: false,
+              trailing: IconButton(icon: const Icon(PhosphorIconsRegular.x, size: 18), tooltip: 'Remove', onPressed: () => setState(() => proof = null)),
+            )
+          else
+            WButton.secondary('Attach the document', icon: PhosphorIconsRegular.paperclip, onPressed: _attachProof),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text('A refund receipt, repair invoice or the provider\'s email. It stays in your vault.', style: TextStyle(fontSize: 12.5, color: context.w.textSubtle)),
+          ),
+        ],
         const SizedBox(height: 12),
         WChoiceChips<String>(
           label: 'Did Warrantra help with this?',
