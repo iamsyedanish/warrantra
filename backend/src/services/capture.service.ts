@@ -120,7 +120,7 @@ export async function receiveInbound(payload: PostmarkInbound) {
 }
 
 /** Worker handler for `email_ingest`. */
-export async function processInbound(job: { inbound_email_id: string; attachments?: PostmarkInbound['Attachments']; resend_email_id?: string }) {
+export async function processInbound(job: { inbound_email_id: string; attachments?: PostmarkInbound['Attachments']; resend_email_id?: string; title?: string }) {
   const svc = serviceClient();
   // Resend sends only the email id; fetch the files now (links last an hour).
   let tooLarge = 0;
@@ -158,7 +158,7 @@ export async function processInbound(job: { inbound_email_id: string; attachment
   if (files.length === 0) return tooLarge > 0 ? reject('rejected_screening', 'too_large') : reject('no_attachments', 'no_supported_attachments');
 
   const draft = check(await svc.from('capture_drafts').insert({ user_id: userId, source: 'email_forward', state: 'pending', inbound_email_id: email.id,
-    title: 'Forwarded receipt' }).select('id').single()) as Row;
+    title: job.title || 'Forwarded receipt' }).select('id').single()) as Row;
   let accepted = 0;
   let storageFull = 0;
   for (const f of files) {

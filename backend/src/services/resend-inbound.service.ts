@@ -30,6 +30,7 @@ export interface ResendReceivedEvent {
     to?: string[];
     received_for?: string[];
     message_id?: string;
+    subject?: string;
     attachments?: Array<{ id: string; filename?: string; content_type?: string }>;
   };
 }
@@ -108,7 +109,7 @@ export async function receiveResendInbound(event: ResendReceivedEvent) {
     if (error.code === '23505') return { accepted: false, duplicate: true };
     throw new AppError(500, 'inbound_record_failed', 'Could not record inbound email');
   }
-  await enqueueJob('email_ingest', { inbound_email_id: data.id, resend_email_id: d.email_id },
+  await enqueueJob('email_ingest', { inbound_email_id: data.id, resend_email_id: d.email_id, title: draftTitle(d.subject, d.attachments?.[0]?.filename) },
     { userId: String(address.user_id), dedupeKey: `inbound:${data.id}`, priority: 30 });
   return { accepted: true };
 }
@@ -141,4 +142,15 @@ export async function fetchResendAttachments(emailId: string): Promise<{ files: 
     out.push({ Name: a.filename ?? 'receipt', Content: bytes.toString('base64'), ContentType: a.content_type ?? 'application/octet-stream', ContentLength: bytes.length });
   }
   return { files: out, tooLarge };
+}
+
+/**
+ * A name for the draft so each forwarded email is recognisable: its subject
+ * without "Fwd:", else the first file's name, else a plain label.
+ */
+export function draftTitle(subject?: string, filename?: string): string {
+  const clean = (subject ?? '').replace(/^\s*((fwd?|fw|re)\s*:\s*)+/i, '').trim();
+  if (clean) return clean.slice(0, 120);
+  const file = (filename ?? '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_-]+/g, ' ').trim();
+  return file ? file.slice(0, 120) : 'Forwarded receipt';
 }
