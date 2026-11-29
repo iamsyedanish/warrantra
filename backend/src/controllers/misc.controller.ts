@@ -10,6 +10,7 @@ import * as capture from '../services/capture.service.js';
 import * as support from '../services/support.service.js';
 import { list, one } from '../views/index.js';
 import * as V from '../validators/index.js';
+import { receiveResendInbound, verifyResendSignature, type ResendReceivedEvent } from '../services/resend-inbound.service.js';
 
 const id = (req: Request) => parseOrThrow(z.object({ id: V.Uuid }), req.params, 'params').id;
 
@@ -71,6 +72,19 @@ export const WebhookController = {
     const r = await capture.receiveInbound(req.body);
     // Always 200 so the provider does not retry rejected mail.
     res.status(200).json(r);
+  },
+  resendInbound: async (req: Request, res: Response) => {
+    // Signed over the exact bytes Resend sent, so this route keeps the raw body.
+    const raw = Buffer.isBuffer(req.body) ? req.body.toString('utf8') : '';
+    verifyResendSignature(raw, { id: req.header('svix-id'), timestamp: req.header('svix-timestamp'), signature: req.header('svix-signature') });
+    let event: ResendReceivedEvent;
+    try {
+      event = JSON.parse(raw) as ResendReceivedEvent;
+    } catch {
+      return res.status(200).json({ ignored: true });
+    }
+    // 200 even for mail we don't take, so Resend doesn't keep retrying it.
+    res.status(200).json(await receiveResendInbound(event));
   },
   cron: async (req: Request, res: Response) => {
     // Optional HTTP trigger for platforms with external schedulers; authenticated by shared secret.

@@ -20,6 +20,8 @@ export function createApp(): Express {
 
   // Webhooks may carry base64 attachments (inbound email); everything else is small JSON.
   app.use('/v1/webhooks/inbound-email', express.json({ limit: '30mb' }));
+  // Resend webhooks are verified over the raw bytes; keep them unparsed.
+  app.use('/v1/webhooks/resend-inbound', express.raw({ type: '*/*', limit: '1mb' }));
   app.use(express.json({ limit: '256kb' }));
 
   app.get('/healthz', (_req, res) => res.json({ ok: true }));

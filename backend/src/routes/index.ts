@@ -39,6 +39,7 @@ export function webhookRoutes(): Router {
   const r = Router();
   r.post('/webhooks/google-play', wrap(WebhookController.googlePlay));
   r.post('/webhooks/inbound-email', wrap(WebhookController.inboundEmail));
+  r.post('/webhooks/resend-inbound', wrap(WebhookController.resendInbound));
   r.post('/internal/cron/:task', wrap(WebhookController.cron));
   return r;
 }
