@@ -63,9 +63,18 @@ export function emailConfirmedPage(_req: Request, res: Response) {
        <p id="why">The link may have expired or already been used.</p>
        <p>Open Warrantra and try to sign in. If your email still needs confirming, tap <b>Send a new link</b>.</p></div>`,
     `var h = new URLSearchParams(location.hash.slice(1)); var q = new URLSearchParams(location.search);
+     var th = q.get('token_hash'), type = q.get('type') || 'signup';
+     function bad(e){ document.getElementById('ok').className='hidden'; document.getElementById('bad').className='';
+              if (e) document.getElementById('why').textContent = String(e).replace(/\\+/g,' ').replace(/\\.$/,'') + '.'; }
      var e = h.get('error_description') || q.get('error_description');
-     if (e) { document.getElementById('ok').className='hidden'; document.getElementById('bad').className='';
-              document.getElementById('why').textContent = e.replace(/\\+/g,' ') + '.'; }
+     if (e) bad(e);
+     if (th) {
+       document.getElementById('ok').className='hidden';
+       fetch('/v1/auth/verify-link', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ token_hash: th, type: type }) })
+         .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+         .then(function(x){ if (x.ok) document.getElementById('ok').className=''; else bad(x.j && x.j.error && x.j.error.message); })
+         .catch(function(){ bad("Couldn't reach Warrantra. Check your connection and open the link again"); });
+     }
      history.replaceState(null, '', location.pathname);`,
   );
 }
@@ -90,11 +99,22 @@ export function resetPasswordPage(_req: Request, res: Response) {
      <div id="bad" class="hidden"><h1>This link didn't work</h1>
        <p id="why">Reset links expire after an hour and work once.</p>
        <p>Open Warrantra, tap <b>Forgot password?</b> and request a new link.</p></div>`,
-    `var h = new URLSearchParams(location.hash.slice(1));
-     var token = h.get('access_token'); var err = h.get('error_description');
+    `var h = new URLSearchParams(location.hash.slice(1)); var q = new URLSearchParams(location.search);
+     var token = h.get('access_token'); var err = h.get('error_description'); var th = q.get('token_hash');
      history.replaceState(null, '', location.pathname);
      function show(id){ ['form','done','bad'].forEach(function(x){ document.getElementById(x).className = x===id ? '' : 'hidden'; }); }
-     if (!token || err) { if (err) document.getElementById('why').textContent = err.replace(/\\+/g,' ') + '.'; show('bad'); }
+     function fail(m){ if (m) document.getElementById('why').textContent = String(m).replace(/\\+/g,' ').replace(/\\.$/,'') + '.'; show('bad'); }
+     if (th) {
+       // New-style link: swap the one-time token for a short session first.
+       document.getElementById('form').className = 'hidden';
+       fetch('/v1/auth/verify-link', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ token_hash: th, type: 'recovery' }) })
+         .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+         .then(function(x){
+           var sess = x.ok && x.j && x.j.data && x.j.data.session;
+           if (sess && sess.access_token) { token = sess.access_token; show('form'); } else fail(x.j && x.j.error && x.j.error.message);
+         })
+         .catch(function(){ fail("Couldn't reach Warrantra. Check your connection and open the link again"); });
+     } else if (!token || err) fail(err);
      var pw = document.getElementById('pw'), pw2 = document.getElementById('pw2'), go = document.getElementById('go'), msg = document.getElementById('err');
      function check(){
        var v = pw.value, ok = { len: v.length >= ${PASSWORD_MIN}, letter: /[A-Za-z]/.test(v), digit: /\\d/.test(v) };
@@ -118,4 +138,25 @@ export function resetPasswordPage(_req: Request, res: Response) {
          .catch(function(){ msg.textContent = "Couldn't reach Warrantra. Check your connection and try again."; go.disabled = false; });
      });`,
   );
+}
+
+/**
+ * Android App Links: lets links on this domain under /auth/ open the app
+ * directly. Certificates: Play app signing, the upload key (sideloaded release
+ * builds) and the shared Android debug key (emulator builds).
+ */
+const ANDROID_CERTS = [
+  'FE:9E:6C:8A:D9:91:F4:87:FB:54:1F:6D:0E:E9:7E:CA:C7:76:15:98:97:11:78:B4:50:F0:96:34:FC:6B:F6:73',
+  '29:6F:30:4F:41:87:35:ED:87:74:8C:89:DE:98:D9:67:89:34:79:19:CE:A0:45:20:C5:B0:E3:B1:00:FA:6A:E7',
+  '38:C8:77:F9:04:F3:D7:C0:89:3D:2B:E5:41:9F:1D:B8:65:DD:95:EF:F3:2D:59:49:24:DB:04:FD:F0:95:D4:E4',
+];
+
+export function assetLinks(_req: Request, res: Response) {
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.json([
+    {
+      relation: ['delegate_permission/common.handle_all_urls'],
+      target: { namespace: 'android_app', package_name: 'com.warrantra.app', sha256_cert_fingerprints: ANDROID_CERTS },
+    },
+  ]);
 }

@@ -32,6 +32,10 @@ export const AuthController = {
     const scope = req.query.scope === 'global' ? 'global' : 'local';
     res.json(one(await auth.signOut(authOf(req).token, scope)));
   },
+  verifyLink: async (req: Request, res: Response) => {
+    const b = parseOrThrow(V.VerifyLinkBody, req.body, 'body');
+    res.json(one(await auth.verifyEmailLink(b.token_hash, b.type)));
+  },
   resendConfirmation: async (req: Request, res: Response) => {
     res.json(one(await auth.resendConfirmation(parseOrThrow(V.EmailBody, req.body, 'body').email)));
   },

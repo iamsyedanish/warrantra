@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { accessLog, errorHandler, notFoundHandler, requestId } from './middleware/common.js';
 import { adminRoutes, publicRoutes, userRoutes, webhookRoutes } from './routes/index.js';
+import { assetLinks, emailConfirmedPage, resetPasswordPage } from './pages/auth-pages.js';
 
 export function createApp(): Express {
   const app = express();
@@ -34,6 +35,11 @@ export function createApp(): Express {
     const { error } = await serviceClient().from('system_settings').select('key').limit(1);
     res.status(error ? 503 : 200).json({ ok: !error });
   });
+
+  // Email links (they open the app on Android; otherwise these pages) and App Links.
+  app.get('/.well-known/assetlinks.json', assetLinks);
+  app.get('/auth/confirmed', emailConfirmedPage);
+  app.get('/auth/reset-password', resetPasswordPage);
 
   app.use('/v1', webhookRoutes());
   app.use('/v1', publicRoutes());

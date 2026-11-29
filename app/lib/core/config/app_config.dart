@@ -5,7 +5,7 @@ class AppConfig {
 
   static const apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://warrantra-api-production.up.railway.app',
+    defaultValue: 'https://api.warrantra.com',
   );
 
   /// Native Google sign-in (leave empty until Google is enabled in Supabase Auth).

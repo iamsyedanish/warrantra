@@ -41,6 +41,7 @@ export const IdTokenBody = z.strictObject({
   intent: z.enum(['sign_in', 'sign_up']).optional(),
 });
 export const RefreshBody = z.strictObject({ refresh_token: z.string().min(10).max(4096) });
+export const VerifyLinkBody = z.strictObject({ token_hash: z.string().min(10).max(512), type: z.enum(['signup', 'email', 'recovery']) });
 export const EmailBody = z.strictObject({ email: z.string().email().max(320) });
 export const PasswordUpdateBody = z.strictObject({ password: z.string().min(PASSWORD_MIN, `Use at least ${PASSWORD_MIN} characters`).max(PASSWORD_MAX, `Use at most ${PASSWORD_MAX} characters`) }).superRefine((b, ctx) => {
   for (const message of passwordProblems(b.password)) ctx.addIssue({ code: 'custom', path: ['password'], message });

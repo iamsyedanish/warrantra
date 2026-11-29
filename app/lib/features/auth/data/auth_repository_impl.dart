@@ -167,6 +167,15 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> sendPasswordReset(String email) => _api.post<Json>('/auth/password-reset', body: {'email': email.trim()}, auth: false);
 
   @override
+  Future<void> verifyEmailLink(String tokenHash, String type) async {
+    final data = await _api.post<Json>('/auth/verify-link', body: {'token_hash': tokenHash, 'type': type}, auth: false);
+    await _saveSession(data['session'] as Json?);
+  }
+
+  @override
+  Future<void> setPassword(String password) => _api.post<Json>('/auth/password', body: {'password': password});
+
+  @override
   Future<void> resendConfirmation(String email) =>
       _api.post<Json>('/auth/resend-confirmation', body: {'email': email.trim()}, auth: false);
 

@@ -33,6 +33,10 @@ class FakeAuth implements AuthRepository {
   @override
   Future<void> resendConfirmation(String email) async => calls.add('resend:$email');
   @override
+  Future<void> verifyEmailLink(String tokenHash, String type) async => calls.add('verify:$type');
+  @override
+  Future<void> setPassword(String password) async => calls.add('setPassword');
+  @override
   Future<List<String>> identities() async => ['email'];
   @override
   Future<void> linkProvider(SocialProvider provider, {required String accountEmail}) async => calls.add('link:${provider.name}');
