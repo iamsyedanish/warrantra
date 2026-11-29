@@ -27,6 +27,7 @@ import '../domain/settings.dart';
 import 'settings_providers.dart';
 import 'settings_screen.dart';
 import '../../guide/guide_spotlight.dart';
+import '../../../core/widgets/loaders.dart';
 
 // ---------------------------------------------------------------------------
 // Export
@@ -261,7 +262,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         ],
         if (step == 2) ...[
           const SizedBox(height: 20),
-          const Center(child: CircularProgressIndicator()),
+          const Center(child: WOrbitLoader(size: 84, icon: PhosphorIconsFill.trash)),
           const SizedBox(height: 16),
           Text("We're deleting your account", textAlign: TextAlign.center, style: context.t.titleLarge),
           const SizedBox(height: 6),
@@ -626,21 +627,21 @@ class DigestScreen extends ConsumerWidget {
               children: [
                 const SizedBox(height: 14),
                 Row(children: [
-                  count('${month.length}', 'this month'),
+                  count('${month.length}', 'next 30 days'),
                   const SizedBox(width: 8),
-                  count('${later.length}', 'next 90 days'),
+                  count('${later.length}', 'in 31–90 days'),
                   const SizedBox(width: 8),
                   count('${a.missing.length}', a.missing.length == 1 ? 'gap to fill' : 'gaps to fill'),
                 ]),
               ],
             ),
             const SizedBox(height: 22),
-            const WSectionHeader('This month'),
+            const WSectionHeader('Next 30 days'),
             if (month.isEmpty)
               const WNote('Nothing due in the next 30 days.', icon: PhosphorIconsRegular.checkCircle)
             else
               WGroup(children: month.map(row).toList()),
-            if (later.isNotEmpty) ...[const SizedBox(height: 10), const WSectionHeader('Next 90 days'), WGroup(children: later.map(row).toList())],
+            if (later.isNotEmpty) ...[const SizedBox(height: 10), const WSectionHeader('In 31–90 days'), WGroup(children: later.map(row).toList())],
             if (a.missing.isNotEmpty) ...[
               const SizedBox(height: 10),
               const WSectionHeader('Gaps to fill'),

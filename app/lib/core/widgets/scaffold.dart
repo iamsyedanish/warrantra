@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'shimmer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -138,12 +140,8 @@ class AsyncBody<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return value.when(
       data: data,
-      loading: () =>
-          loading ??
-          const Padding(
-            padding: EdgeInsets.all(48),
-            child: Center(child: CircularProgressIndicator()),
-          ),
+      // Shimmering placeholders instead of a spinner.
+      loading: () => loading ?? const WSkeletonList(),
       error: (e, _) => ErrorView(failure: e is Failure ? e : Failure.unknown, onRetry: onRetry),
     );
   }
@@ -165,10 +163,15 @@ class ErrorView extends StatelessWidget {
 }
 
 /// Feedback helpers.
-void showToast(BuildContext context, String message) {
+/// [actionLabel] adds a button (like "Undo") that runs [onAction].
+void showToast(BuildContext context, String message, {String? actionLabel, VoidCallback? onAction}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+    ..showSnackBar(SnackBar(
+      content: Text(message),
+      action: actionLabel == null || onAction == null ? null : SnackBarAction(label: actionLabel, onPressed: onAction),
+      duration: Duration(seconds: actionLabel == null ? 4 : 6),
+    ));
 }
 
 void showFailure(BuildContext context, Object error) {

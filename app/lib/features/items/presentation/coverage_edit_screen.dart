@@ -12,6 +12,7 @@ import '../../../core/widgets/scaffold.dart';
 import '../domain/items.dart';
 import 'item_ui.dart';
 import 'items_providers.dart';
+import '../../../core/widgets/shimmer.dart';
 
 /// Add or edit one coverage record (manufacturer, retailer, extended, card benefit…).
 class CoverageEditScreen extends ConsumerWidget {
@@ -23,7 +24,7 @@ class CoverageEditScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final d = ref.watch(itemDetailProvider(itemId));
     return d.when(
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => const WLoadingPage(),
       error: (e, _) => WScreen(title: 'Coverage', children: [AsyncBody<void>(value: AsyncError(e, StackTrace.empty), data: (_) => const SizedBox())]),
       data: (item) {
         final w = warrantyId == null ? null : item.warranties.where((x) => x.id == warrantyId).firstOrNull;

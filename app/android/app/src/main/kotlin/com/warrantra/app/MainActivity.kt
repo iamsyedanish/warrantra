@@ -9,7 +9,7 @@ import io.flutter.embedding.android.FlutterActivity
 class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The server sends reminders on this channel (android.notification.channel_id).
+        // The server sends reminders and household activity on these channels (android.notification.channel_id).
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 "deadlines",
@@ -18,7 +18,16 @@ class MainActivity : FlutterActivity() {
             ).apply {
                 description = "Return windows, registrations, coverage endings and follow-ups"
             }
-            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+            val household = NotificationChannel(
+                "household",
+                "Household activity",
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply {
+                description = "When someone joins or leaves, or shared items change"
+            }
+            val manager = getSystemService(NotificationManager::class.java)
+            manager.createNotificationChannel(channel)
+            manager.createNotificationChannel(household)
         }
     }
 }

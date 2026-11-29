@@ -14,6 +14,7 @@ import '../features/guide/guide_content.dart';
 import '../features/guide/guide_sheet.dart';
 import '../features/guide/guide_spotlight.dart';
 import '../core/storage/secure_store.dart' show sharedPrefsProvider;
+import '../features/household/presentation/household_providers.dart';
 
 /// Bottom tabs (Home, Items, Vault, Settings) with the center Add button.
 class AppShell extends ConsumerStatefulWidget {
@@ -56,7 +57,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
               Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
               if (body != null && body.isNotEmpty) ...[const SizedBox(height: 2), Text(body)],
             ]),
-            action: itemId.isEmpty ? null : SnackBarAction(label: 'View', onPressed: () => _openFromNotification(m.data)),
+            action: itemId.isEmpty && m.data['type'] != 'household' ? null : SnackBarAction(label: 'View', onPressed: () => _openFromNotification(m.data)),
           ));
       }));
     });
@@ -85,7 +86,19 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
     if (!mounted) return;
     ref.invalidate(actionCenterProvider);
     final itemId = data['item_id']?.toString() ?? '';
-    if (itemId.isEmpty) {
+    final type = data['type']?.toString() ?? '';
+    if (type.startsWith('household')) {
+      // Household activity: the shared item it was about, else the household.
+      ref.invalidate(workspacesProvider);
+      ref.invalidate(workspaceProvider);
+      if (itemId.isNotEmpty) {
+        context.push('/items/$itemId');
+      } else if (type == 'household') {
+        context.push('/household');
+      } else {
+        context.go('/home');
+      }
+    } else if (itemId.isEmpty) {
       context.go('/home');
     } else {
       context.push('/items/$itemId');

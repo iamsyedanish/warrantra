@@ -17,6 +17,7 @@ import '../../items/presentation/item_ui.dart';
 import '../../items/presentation/items_providers.dart';
 import '../domain/claims.dart';
 import 'claims_providers.dart';
+import '../../../core/widgets/shimmer.dart';
 
 /// Four steps: issue → coverage → evidence → review the facts. Then the pack.
 class ClaimWizardScreen extends ConsumerWidget {
@@ -26,7 +27,7 @@ class ClaimWizardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final d = ref.watch(itemDetailProvider(itemId));
     return d.when(
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => const WLoadingPage(),
       error: (e, _) => WScreen(title: 'Claim pack', children: [AsyncBody<void>(value: AsyncError(e, StackTrace.empty), data: (_) => const SizedBox())]),
       data: (item) => _Wizard(item: item),
     );

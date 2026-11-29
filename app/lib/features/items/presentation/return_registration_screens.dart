@@ -13,11 +13,12 @@ import '../../../core/widgets/scaffold.dart';
 import '../domain/items.dart';
 import 'item_ui.dart';
 import 'items_providers.dart';
+import '../../../core/widgets/shimmer.dart';
 
 Widget _loadItem(WidgetRef ref, String itemId, String title, Widget Function(ItemDetail) build) {
   final d = ref.watch(itemDetailProvider(itemId));
   return d.when(
-    loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+    loading: () => const WLoadingPage(),
     error: (e, _) => WScreen(title: title, children: [AsyncBody<void>(value: AsyncError(e, StackTrace.empty), data: (_) => const SizedBox(), onRetry: () => ref.invalidate(itemDetailProvider(itemId)))]),
     data: build,
   );
@@ -92,6 +93,7 @@ class _ReturnTrackState extends ConsumerState<_ReturnTrack> {
     final s = widget.item.summary;
     final idx = _steps.contains(r.state) ? _steps.indexOf(r.state) : 0;
     final days = daysUntil(r.deadline);
+    final closed = r.state == 'not_started' && days != null && days < 0;
     final finished = r.state == 'refunded';
     final ended = ['rejected', 'cancelled'].contains(r.state);
     return WScreen(
@@ -122,8 +124,8 @@ class _ReturnTrackState extends ConsumerState<_ReturnTrack> {
       bottom: finished || ended
           ? WButton.secondary('View outcomes', onPressed: () => context.push('/outcomes'))
           : Column(mainAxisSize: MainAxisSize.min, children: [
-              WButton(_ctas[r.state] ?? 'Next', loading: busy, onPressed: _advance),
-              if (r.state == 'not_started' && r.retailer != null) ...[
+              WButton(closed ? 'I started it in time' : _ctas[r.state] ?? 'Next', loading: busy, onPressed: _advance),
+              if (r.state == 'not_started' && !closed && r.retailer != null) ...[
                 const SizedBox(height: 6),
                 WButton.ghost('Find ${r.retailer} returns',
                     onPressed: () => launchUrl(Uri.parse('https://www.google.com/search?q=${Uri.encodeQueryComponent('${r.retailer} start a return')}'), mode: LaunchMode.externalApplication)),
@@ -142,8 +144,19 @@ class _ReturnTrackState extends ConsumerState<_ReturnTrack> {
         ] else if (r.state == 'not_started') ...[
           if (days != null) WTag(days < 0 ? 'Window closed' : '${daysLeftLabel(days)} · inclusive', kind: days <= 3 ? WTagKind.urgent : WTagKind.neutral),
           const SizedBox(height: 6),
-          Text(r.deadline == null ? 'Deadline unknown' : '${returnMeaning(r.deadlineBasis)} ${fmtDayShort(r.deadline)}', style: context.t.headlineSmall),
+          Text(
+              r.deadline == null
+                  ? 'Deadline unknown'
+                  : closed
+                      ? 'Closed on ${fmtDayShort(r.deadline)}'
+                      : '${returnMeaning(r.deadlineBasis)} ${fmtDayShort(r.deadline)}',
+              style: context.t.headlineSmall),
           Text([if (r.retailer != null) r.retailer!, if (r.windowDays != null) '${r.windowDays}-day window from ${returnAnchorLabel(r.anchor)}'].join(' · '), style: TextStyle(color: c.textMuted)),
+          if (closed) ...[
+            const SizedBox(height: 6),
+            Text('If you started the return before it closed, mark it below. Otherwise the store may still help: check their terms or ask.',
+                style: TextStyle(color: c.textMuted, height: 1.4)),
+          ],
         ] else ...[
           const WTag('In progress', kind: WTagKind.accent),
           const SizedBox(height: 6),
@@ -160,7 +173,7 @@ class _ReturnTrackState extends ConsumerState<_ReturnTrack> {
                   Icon(i <= idx ? PhosphorIconsFill.checkCircle : i == idx + 1 ? PhosphorIconsRegular.circleDashed : PhosphorIconsRegular.circle,
                       color: i <= idx ? c.accent : c.textSubtle, size: 20),
                   const SizedBox(width: 12),
-                  Expanded(child: Text(label, style: TextStyle(color: i <= idx ? c.text : c.textMuted))),
+                  Expanded(child: Text(i == 0 && closed ? 'Window closed' : label, style: TextStyle(color: i <= idx ? c.text : c.textMuted))),
                 ]),
               ),
           ]),

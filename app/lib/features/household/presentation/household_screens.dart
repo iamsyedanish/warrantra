@@ -77,17 +77,22 @@ class HouseholdScreen extends ConsumerWidget {
           data: (all) {
             final ws = all.where((w) => w.kind == kind).toList();
             if (ws.isEmpty) {
-              final allowed = me?.plan.workspaces ?? false;
+              // Households come with Pro; property portfolios are a separate
+              // Business pilot that Pro alone doesn't unlock (the server checks).
+              final business = kind == 'business';
+              final allowed = business ? me?.plan.code == 'business_pilot' : (me?.plan.workspaces ?? false);
               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 WEmpty(
                   icon: kind == 'business' ? PhosphorIconsRegular.buildings : PhosphorIconsRegular.usersThree,
                   title: kind == 'business' ? 'Track assets across properties' : 'Share a household vault',
                   message: kind == 'business'
-                      ? 'A pilot for landlords and property operators: assets by location, service history and evidence.'
+                      ? 'A pilot for landlords and property operators: assets by location, service history and evidence. It is a separate Business pilot, not part of Pro.'
                       : 'Move items into a shared vault so household members see their receipts and coverage. Items you keep private stay private.',
-                  action: WButton(allowed ? 'Create ${kind == 'business' ? 'portfolio' : 'household'}' : 'Available with Pro', expand: false, onPressed: () async {
+                  action: WButton(
+                      allowed ? 'Create ${business ? 'portfolio' : 'household'}' : (business ? 'Ask to join the pilot' : 'Available with Pro'),
+                      expand: false, onPressed: () async {
                     if (!allowed) {
-                      context.push('/settings/paywall');
+                      context.push(business ? '/settings/support' : '/settings/paywall');
                       return;
                     }
                     final name = await _ask(context, 'Name it', 'Name', hint: kind == 'business' ? 'e.g. Rivera Rentals' : 'e.g. Rivera home');

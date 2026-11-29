@@ -263,6 +263,12 @@ class _ReminderPrefsState extends ConsumerState<ReminderPrefsScreen>
               p.preferences['monthly_digest'] is Map &&
                   (p.preferences['monthly_digest'] as Map)['enabled'] == true,
             );
+            // Household activity alerts are on unless turned off.
+            final household = shown<bool>(
+              'household',
+              !(p.preferences['household'] is Map &&
+                  (p.preferences['household'] as Map)['enabled'] == false),
+            );
             final allowed =
                 _permission == 'granted' || _permission == 'provisional';
 
@@ -511,6 +517,37 @@ class _ReminderPrefsState extends ConsumerState<ReminderPrefsScreen>
                         onChanged: (v) => save('digest', v, {
                           'notification_preferences': {
                             'monthly_digest': {'enabled': v},
+                          },
+                        }),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                WCard(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      IconTile(PhosphorIconsRegular.usersThree, size: 36, emphasis: household),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Household activity', style: TextStyle(fontWeight: FontWeight.w600, color: c.text)),
+                            const SizedBox(height: 2),
+                            Text(
+                              'When someone joins or leaves, or shares, stops sharing or changes a shared item.',
+                              style: TextStyle(fontSize: 13, height: 1.35, color: c.textMuted),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Switch(
+                        value: household,
+                        onChanged: (v) => save('household', v, {
+                          'notification_preferences': {
+                            'household': {'enabled': v},
                           },
                         }),
                       ),

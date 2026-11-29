@@ -26,6 +26,7 @@ import '../domain/vault.dart';
 import 'vault_providers.dart';
 import '../../guide/guide_spotlight.dart';
 import '../../guide/guide_sheet.dart';
+import '../../../core/widgets/shimmer.dart';
 
 const _types = <(String?, String)>[(null, 'All'), ('receipt', 'Receipts'), ('warranty_card', 'Warranties'), ('manual', 'Manuals'), ('product_photo', 'Photos'), ('claim_evidence', 'Claim evidence'), ('other', 'Other')];
 String typeLabel(String t) => switch (t) {
@@ -249,7 +250,7 @@ class DocViewerScreen extends ConsumerWidget {
     final c = context.w;
     final doc = ref.watch(vaultDocProvider(id));
     return doc.when(
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => const WLoadingPage(),
       error: (e, _) => WScreen(title: 'Document', children: [AsyncBody<void>(value: AsyncError(e, StackTrace.empty), data: (_) => const SizedBox(), onRetry: () => ref.invalidate(vaultDocProvider(id)))]),
       data: (d) {
         final impact = ref.watch(docImpactProvider(id)).value;
@@ -350,7 +351,7 @@ class _Preview extends ConsumerWidget {
         color: c.surface,
         constraints: const BoxConstraints(minHeight: 200, maxHeight: 520),
         child: url.when(
-          loading: () => const SizedBox(height: 240, child: Center(child: CircularProgressIndicator())),
+          loading: () => const SizedBox(height: 240, child: WShimmer(child: WBone(height: 240, radius: 14))),
           error: (_, _) => const SizedBox(height: 120, child: Center(child: Text('Preview unavailable'))),
           data: (u) => InteractiveViewer(child: Image.network(u, fit: BoxFit.contain, errorBuilder: (_, _, _) => const SizedBox(height: 120, child: Center(child: Text('Preview unavailable'))))),
         ),
