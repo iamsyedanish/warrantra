@@ -2,6 +2,7 @@
  * Request validators. Strict objects reject unknown keys (including any attempt
  * to send user_id or other ownership fields).
  */
+import { tidyStoreName } from '../lib/text.js';
 import { z } from 'zod';
 import { isValidIsoDate, isValidTimeZone } from '../lib/dates.js';
 
@@ -15,6 +16,7 @@ export const Country = z.enum(['US', 'CA', 'GB']);
 export const Uuid = z.string().uuid();
 const Url = z.string().url().max(2048).refine((u) => /^https?:\/\//i.test(u), 'Only http(s) URLs');
 const Text = (max: number) => z.string().trim().max(max);
+const StoreName = (max: number) => Text(max).transform((v) => tidyStoreName(v));
 
 // ---------------------------------------------------------------------------
 // Auth & profile
@@ -191,7 +193,7 @@ export const PurchaseLineInput = z.strictObject({
 });
 
 export const PurchaseInput = z.strictObject({
-  retailer: Text(200).nullable().optional(),
+  retailer: StoreName(200).nullable().optional(),
   order_number: Text(120).nullable().optional(),
   purchase_date: IsoDate.nullable().optional(),
   delivery_date: IsoDate.nullable().optional(),
@@ -214,7 +216,7 @@ export const PurchaseInput = z.strictObject({
 /** Manual quick-add: one item, optional receipt and coverage. */
 export const QuickAddItemInput = z.strictObject({
   ...ItemCore,
-  retailer_name: Text(200).nullable().optional(),
+  retailer_name: StoreName(200).nullable().optional(),
   order_number: Text(120).nullable().optional(),
   purchase_date: IsoDate.nullable().optional(),
   delivery_date: IsoDate.nullable().optional(),

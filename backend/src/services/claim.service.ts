@@ -328,6 +328,18 @@ export async function recordOutcome(db: Db, userId: string, body: z.infer<typeof
   if (body.claim_id) {
     const status = { refund_received: 'resolved', repair_completed: 'resolved', replacement_received: 'resolved', denied: 'denied', withdrawn: 'withdrawn' }[body.outcome_type];
     await db.from('claims').update({ status }).eq('id', body.claim_id);
+    // A return claim's outcome is also the return's outcome: close the window so
+    // its reminders stop and the item no longer shows an open return.
+    const claim = check(await db.from('claims').select('return_window_id').eq('id', body.claim_id).maybeSingle()) as Row | null;
+    const returnState = { refund_received: 'refunded', denied: 'rejected', withdrawn: 'cancelled' }[body.outcome_type as string];
+    if (claim?.return_window_id && returnState) {
+      await db.from('return_windows').update({
+        return_state: returnState,
+        ...(returnState === 'refunded'
+          ? { refunded_at: body.outcome_date ?? new Date().toISOString(), refund_amount: body.amount ?? null, refund_currency: body.amount ? body.currency : null }
+          : {}),
+      }).eq('id', claim.return_window_id);
+    }
   }
   await track(userId, 'outcome_recorded', { outcome_type: body.outcome_type, evidence_level: body.evidence_level });
   await audit({ actorType: 'user', actorId: userId, action: 'outcome.recorded', targetType: 'outcome', targetId: String(row.id) });
