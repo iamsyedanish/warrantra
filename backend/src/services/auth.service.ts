@@ -134,6 +134,26 @@ export async function signOut(accessToken: string, scope: 'local' | 'global' = '
   return { signed_out: true, clear_local_cache: true };
 }
 
+/**
+ * Email links carry a one-time token_hash (see the Supabase email templates).
+ * The app (or the web page, on a computer) sends it here: a sign-up link
+ * confirms the email and signs in; a recovery link signs in so a new password
+ * can be set.
+ */
+export async function verifyEmailLink(tokenHash: string, type: 'signup' | 'email' | 'recovery') {
+  const { data, error } = await freshAnonClient().auth.verifyOtp({ token_hash: tokenHash, type });
+  if (error) {
+    const msg = String(error.message ?? '');
+    if (/expired|invalid|not found/i.test(msg) || (error as { status?: number }).status === 403) {
+      throw new AppError(410, 'link_expired', type === 'recovery'
+        ? 'This reset link has expired or was already used. Request a new one.'
+        : 'This link has expired or was already used. Sign in, or send a new link.');
+    }
+    authError(error);
+  }
+  return { user_id: data.user?.id ?? null, email: data.user?.email ?? null, type, session: sessionView(data.session) };
+}
+
 /** Sends the sign-up confirmation email again. Same answer whether or not the address exists. */
 export async function resendConfirmation(email: string) {
   await freshAnonClient().auth.resend({ type: 'signup', email, options: { emailRedirectTo: env().AUTH_REDIRECT_URL } });

@@ -381,6 +381,37 @@
         }
       }
     },
+    "/v1/auth/verify-link": {
+      "post": {
+        "operationId": "AuthController_verifyLink",
+        "tags": [
+          "auth"
+        ],
+        "summary": "Verify Link",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK — `{ \"data\": ... }`"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "202": {
+            "description": "Accepted (queued)"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/auth/resend-confirmation": {
       "post": {
         "operationId": "AuthController_resendConfirmation",

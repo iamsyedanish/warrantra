@@ -59,6 +59,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final status = ref.read(sessionProvider);
       final loc = state.matchedLocation;
+      // Email links (api.warrantra.com/auth/…) open straight into their screen.
+      if (loc.startsWith('/auth/')) return null;
       if (status == SessionStatus.unknown) return loc == '/splash' ? null : '/splash';
       final signedIn = status == SessionStatus.signedIn;
       if (!signedIn) {
@@ -75,6 +77,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/signin', builder: (_, _) => const SignInScreen()),
       GoRoute(path: '/signup', builder: (_, _) => const SignUpScreen()),
       GoRoute(path: '/forgot', builder: (_, _) => const ForgotPasswordScreen()),
+      GoRoute(path: '/auth/confirmed', builder: (_, s) => EmailLinkScreen(tokenHash: q(s, 'token_hash'), type: q(s, 'type') ?? 'signup')),
+      GoRoute(path: '/auth/reset-password', builder: (_, s) => EmailLinkScreen(tokenHash: q(s, 'token_hash'), type: 'recovery')),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [

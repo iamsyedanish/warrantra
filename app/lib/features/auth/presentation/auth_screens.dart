@@ -1051,6 +1051,147 @@ class _CheckEmailState extends ConsumerState<CheckEmailView> {
   }
 }
 
+// ---------------------------------------------------------------------------- email links
+/// Opened by the links in Warrantra's emails (api.warrantra.com/auth/…).
+/// A sign-up link confirms the email and signs in; a reset link signs in and
+/// asks for a new password.
+class EmailLinkScreen extends ConsumerStatefulWidget {
+  const EmailLinkScreen({super.key, required this.tokenHash, required this.type});
+  final String? tokenHash;
+  final String type; // signup | email | recovery
+  @override
+  ConsumerState<EmailLinkScreen> createState() => _EmailLinkState();
+}
+
+class _EmailLinkState extends ConsumerState<EmailLinkScreen> {
+  String? _error;
+  bool _verified = false;
+  bool _busy = false;
+  bool _show = false;
+  bool _done = false;
+  final _password = TextEditingController();
+  final _repeat = TextEditingController();
+
+  bool get _reset => widget.type == 'recovery';
+
+  @override
+  void initState() {
+    super.initState();
+    _verify();
+  }
+
+  @override
+  void dispose() {
+    _password.dispose();
+    _repeat.dispose();
+    super.dispose();
+  }
+
+  Future<void> _verify() async {
+    final t = widget.tokenHash;
+    if (t == null || t.isEmpty) {
+      setState(() => _error = 'This link is incomplete. Open it again from the email.');
+      return;
+    }
+    setState(() => _error = null);
+    try {
+      await ref.read(authRepositoryProvider).verifyEmailLink(t, widget.type);
+      if (mounted) setState(() => _verified = true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = e is Failure && e.message.isNotEmpty ? e.message : "This link didn't work. Request a new one from the app.");
+    }
+  }
+
+  Future<void> _savePassword() async {
+    final problems = passwordProblems(_password.text);
+    if (problems.isNotEmpty) return showToast(context, '${problems.first}.');
+    if (_password.text != _repeat.text) return showToast(context, "The passwords don't match.");
+    setState(() => _busy = true);
+    try {
+      await ref.read(authRepositoryProvider).setPassword(_password.text);
+      if (mounted) setState(() => _done = true);
+    } catch (e) {
+      if (mounted) showFailure(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _continue() => ref.read(sessionProvider.notifier).markSignedIn();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.w;
+    if (_error != null) {
+      return WScreen(showBack: false, children: [
+        const SizedBox(height: 40),
+        WEmpty(
+          icon: PhosphorIconsRegular.linkBreak,
+          title: "This link didn't work",
+          message: _error!,
+        ),
+        const SizedBox(height: 8),
+        WButton(_reset ? 'Request a new link' : 'Go to sign in', onPressed: () => context.go(_reset ? '/forgot' : '/signin')),
+      ]);
+    }
+    if (!_verified) {
+      return WScreen(showBack: false, children: [
+        const SizedBox(height: 120),
+        const Center(child: CircularProgressIndicator()),
+        const SizedBox(height: 16),
+        Center(child: Text(_reset ? 'Opening your reset link…' : 'Confirming your email…', style: TextStyle(color: c.textMuted))),
+      ]);
+    }
+    if (!_reset || _done) {
+      return WScreen(showBack: false, children: [
+        const SizedBox(height: 40),
+        WEmpty(
+          icon: PhosphorIconsRegular.checkCircle,
+          title: _done ? 'Password changed' : 'Your email is confirmed',
+          message: _done ? "You're signed in with your new password." : "You're signed in and ready to go.",
+        ),
+        const SizedBox(height: 8),
+        WButton('Continue', onPressed: _continue),
+      ]);
+    }
+    final rules = PasswordRules(_password.text);
+    final eye = IconButton(
+      tooltip: _show ? 'Hide password' : 'Show password',
+      icon: Icon(_show ? PhosphorIconsRegular.eyeSlash : PhosphorIconsRegular.eye, size: 20, color: c.textMuted),
+      onPressed: () => setState(() => _show = !_show),
+    );
+    final matches = _password.text == _repeat.text;
+    return WScreen(showBack: false, children: [
+      const WHeading('Set a new password', subtitle: "Choose a password you don't use anywhere else."),
+      AutofillGroup(
+        child: Column(children: [
+          WField(
+            label: 'New password',
+            controller: _password,
+            obscure: !_show,
+            suffix: eye,
+            onChanged: (_) => setState(() {}),
+            autofillHints: const [AutofillHints.newPassword],
+          ),
+        ]),
+      ),
+      _Rules(rules: rules),
+      const SizedBox(height: 10),
+      WField(
+        label: 'Repeat new password',
+        controller: _repeat,
+        obscure: !_show,
+        onChanged: (_) => setState(() {}),
+        error: _repeat.text.isNotEmpty && !matches ? "Passwords don't match" : null,
+        helper: _repeat.text.isNotEmpty && matches && rules.all ? '✓ Passwords match' : null,
+      ),
+      const SizedBox(height: 6),
+      WButton('Save new password', loading: _busy, onPressed: _busy ? null : _savePassword),
+    ]);
+  }
+}
+
 // ---------------------------------------------------------------------------- forgot password
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});

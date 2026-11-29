@@ -27,6 +27,7 @@ export function publicRoutes(): Router {
   r.post('/auth/id-token', limits.auth, wrap(AuthController.signInWithIdToken));
   r.post('/auth/refresh', limits.auth, wrap(AuthController.refresh));
   r.post('/auth/password-reset', limits.auth, wrap(AuthController.passwordReset));
+  r.post('/auth/verify-link', limits.auth, wrap(AuthController.verifyLink));
   r.post('/auth/resend-confirmation', limits.publicForms, wrap(AuthController.resendConfirmation));
   // Account deletion route outside the app (Google Play requirement).
   r.post('/public/account-deletion', limits.publicForms, wrap(PublicController.webDeletionStart));
