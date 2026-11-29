@@ -262,7 +262,7 @@ export const TrackLineBody = z.strictObject({ ...ItemCore, name: Text(200).min(1
 export const BeginUploadBody = z.strictObject({
   file_type: z.enum(['receipt', 'product_photo', 'warranty_card', 'manual', 'registration', 'claim_evidence', 'service_record', 'other']),
   filename: Text(255).min(1),
-  mime_type: z.enum(['image/jpeg', 'image/png', 'image/heic', 'image/heif', 'application/pdf']),
+  mime_type: z.enum(['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf']),
   byte_size: z.number().int().positive(),
 });
 export const AttachmentPatch = z.strictObject({

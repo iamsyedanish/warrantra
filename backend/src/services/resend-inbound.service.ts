@@ -130,7 +130,7 @@ export async function fetchResendAttachments(emailId: string): Promise<{ files: 
       tooLarge++;
       continue;
     }
-    if (!/^(image\/(jpeg|png|heic|heif)|application\/pdf)$/i.test(a.content_type ?? '')) continue;
+    if (!/^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/i.test(a.content_type ?? '')) continue;
     const res = await fetch(a.download_url, { signal: AbortSignal.timeout(30_000) });
     if (!res.ok) continue;
     const bytes = Buffer.from(await res.arrayBuffer());
