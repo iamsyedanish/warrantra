@@ -4,6 +4,7 @@
  * merges into an existing account by email alone (see guard_identity_linking).
  */
 import { env } from '../config/env.js';
+import { logger } from '../lib/logger.js';
 import { AppError, badRequest, check, unauthorized } from '../lib/errors.js';
 import { freshAnonClient, serviceClient, type Db } from '../lib/supabase.js';
 import { audit } from './ops.service.js';
@@ -44,12 +45,13 @@ function authError(err: { message?: string; status?: number; code?: string } | n
   throw new AppError(502, 'auth_provider_error', 'Authentication service error');
 }
 
-export async function signUp(input: { email: string; password: string; display_name?: string; acquisition_channel?: string; referral_code?: string }) {
+export async function signUp(input: { email: string; password: string; display_name?: string; acquisition_channel?: string; referral_code?: string; locale?: 'en' | 'fr' | 'de' }) {
   const client = freshAnonClient();
   const { data, error } = await client.auth.signUp({
     email: input.email,
     password: input.password,
-    options: { emailRedirectTo: env().AUTH_REDIRECT_URL },
+    // locale picks the language of Supabase's confirmation and reset emails (template conditions on .Data.locale).
+    options: { emailRedirectTo: env().AUTH_REDIRECT_URL, data: { locale: input.locale ?? 'en' } },
   });
   if (error) {
     if (/already registered|exists/i.test(error.message)) {
@@ -65,6 +67,7 @@ export async function signUp(input: { email: string; password: string; display_n
         display_name: input.display_name ?? null,
         acquisition_channel: input.acquisition_channel ?? null,
         referral_code: input.referral_code ?? null,
+        locale: input.locale ?? 'en',
       })
       .eq('id', data.user.id);
     await audit({ actorType: 'user', actorId: data.user.id, action: 'account.signup', targetType: 'user', targetId: data.user.id });
@@ -198,4 +201,13 @@ export async function recordAiConsent(userId: string, granted: boolean, version:
   );
   await audit({ actorType: 'user', actorId: userId, action: granted ? 'consent.ai_granted' : 'consent.ai_withdrawn', metadata: { version } });
   return { ai_processing_consent: granted, consent_version: granted ? version : null };
+}
+
+/** Keeps the language of Supabase's auth emails in step with the app language. Best effort. */
+export async function setAuthLocale(userId: string, locale: 'en' | 'fr' | 'de') {
+  const { data } = await serviceClient().auth.admin.getUserById(userId);
+  const meta = (data.user?.user_metadata ?? {}) as Record<string, unknown>;
+  if (meta.locale === locale) return;
+  const { error } = await serviceClient().auth.admin.updateUserById(userId, { user_metadata: { ...meta, locale } });
+  if (error) logger.warn({ err: error.message }, 'auth locale not updated');
 }

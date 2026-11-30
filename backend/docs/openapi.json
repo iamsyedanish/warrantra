@@ -105,6 +105,14 @@
                   "referral_code": {
                     "type": "string",
                     "maxLength": 64
+                  },
+                  "locale": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "fr",
+                      "de"
+                    ]
                   }
                 },
                 "required": [
@@ -1085,7 +1093,9 @@
                     "enum": [
                       "USD",
                       "CAD",
-                      "GBP"
+                      "GBP",
+                      "EUR",
+                      "CHF"
                     ]
                   },
                   "country_code": {
@@ -1093,7 +1103,21 @@
                     "enum": [
                       "US",
                       "CA",
-                      "GB"
+                      "GB",
+                      "FR",
+                      "DE",
+                      "BE",
+                      "LU",
+                      "CH",
+                      "AT"
+                    ]
+                  },
+                  "locale": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "fr",
+                      "de"
                     ]
                   },
                   "timezone": {
@@ -2062,7 +2086,9 @@
                     "enum": [
                       "USD",
                       "CAD",
-                      "GBP"
+                      "GBP",
+                      "EUR",
+                      "CHF"
                     ]
                   },
                   "subtotal": {
@@ -2785,7 +2811,9 @@
                                               "enum": [
                                                 "USD",
                                                 "CAD",
-                                                "GBP"
+                                                "GBP",
+                                                "EUR",
+                                                "CHF"
                                               ]
                                             },
                                             {
@@ -3482,7 +3510,9 @@
                     "enum": [
                       "USD",
                       "CAD",
-                      "GBP"
+                      "GBP",
+                      "EUR",
+                      "CHF"
                     ]
                   },
                   "payment_card_id": {
@@ -3938,7 +3968,9 @@
                                 "enum": [
                                   "USD",
                                   "CAD",
-                                  "GBP"
+                                  "GBP",
+                                  "EUR",
+                                  "CHF"
                                 ]
                               },
                               {
@@ -4497,7 +4529,9 @@
                     "enum": [
                       "USD",
                       "CAD",
-                      "GBP"
+                      "GBP",
+                      "EUR",
+                      "CHF"
                     ]
                   },
                   "lifecycle_state": {
@@ -5227,7 +5261,9 @@
                         "enum": [
                           "USD",
                           "CAD",
-                          "GBP"
+                          "GBP",
+                          "EUR",
+                          "CHF"
                         ]
                       },
                       {
@@ -6058,7 +6094,9 @@
                         "enum": [
                           "USD",
                           "CAD",
-                          "GBP"
+                          "GBP",
+                          "EUR",
+                          "CHF"
                         ]
                       },
                       {
@@ -8356,7 +8394,9 @@
                         "enum": [
                           "USD",
                           "CAD",
-                          "GBP"
+                          "GBP",
+                          "EUR",
+                          "CHF"
                         ]
                       },
                       {
@@ -9881,7 +9921,9 @@
                         "enum": [
                           "USD",
                           "CAD",
-                          "GBP"
+                          "GBP",
+                          "EUR",
+                          "CHF"
                         ]
                       },
                       {
@@ -10405,7 +10447,9 @@
                     "enum": [
                       "USD",
                       "CAD",
-                      "GBP"
+                      "GBP",
+                      "EUR",
+                      "CHF"
                     ]
                   }
                 },

@@ -33,7 +33,7 @@ export const ReceiptExtraction = z.object({
   purchase_date: Field.describe('value must be YYYY-MM-DD only when unambiguous; otherwise null with raw text in evidence.'),
   delivery_date: Field,
   order_number: Field,
-  currency: Field.describe('ISO code (USD, CAD or GBP) only if shown or unambiguous from the document; otherwise null.'),
+  currency: Field.describe('ISO code (USD, CAD, GBP, EUR or CHF) only if shown or unambiguous from the document; otherwise null.'),
   subtotal: Field,
   tax: Field,
   shipping: Field,

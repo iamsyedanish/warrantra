@@ -3,7 +3,10 @@
  * user — never a saved record. Anything without evidence, malformed, or
  * implausible is nulled with a warning rather than "fixed" by guessing.
  */
-import { addDays, isValidIsoDate, parseCandidateDate } from '../../lib/dates.js';
+import { addDays, isValidIsoDate, parseCandidateDate, type CountryCode } from '../../lib/dates.js';
+
+type Cur = 'USD' | 'CAD' | 'GBP' | 'EUR' | 'CHF';
+const CURRENCIES: Cur[] = ['USD', 'CAD', 'GBP', 'EUR', 'CHF'];
 import type { ProductLabelExtraction, ReceiptExtraction } from './schema.js';
 
 export interface ReviewField<T> {
@@ -17,7 +20,7 @@ export interface ReviewDraft {
   purchase_date: ReviewField<string>;
   delivery_date: ReviewField<string>;
   order_number: ReviewField<string>;
-  currency: ReviewField<'USD' | 'CAD' | 'GBP'>;
+  currency: ReviewField<Cur>;
   subtotal: ReviewField<string>;
   tax: ReviewField<string>;
   shipping: ReviewField<string>;
@@ -40,6 +43,21 @@ export interface ReviewDraft {
 }
 
 const MONEY = /^\d{1,10}(\.\d{1,2})?$/;
+
+/**
+ * "1,249.98", "1.249,98", "1 249,98", "1'249.95", "€ 12,50", "CHF 49.–" → "1249.98" etc.
+ * The last "." or "," followed by one or two digits is the decimal mark; other
+ * separators are thousands. Returns null when nothing number-like is left.
+ */
+export function normalizeAmount(value: string | null | undefined): string | null {
+  if (!value) return null;
+  let s = value.replace(/(USD|CAD|GBP|EUR|CHF|SFr\.?|Fr\.)/gi, '').replace(/[$£€\s\u00a0\u202f'’]/g, '').replace(/[.,]-+$|[.,]–$/, '');
+  if (!s) return null;
+  const m = /[.,](\d{1,2})$/.exec(s);
+  if (m) s = s.slice(0, m.index).replace(/[.,]/g, '') + '.' + m[1];
+  else s = s.replace(/[.,]/g, '');
+  return s || null;
+}
 const clip = (s: string | null | undefined, n: number) => (s == null ? null : s.trim().slice(0, n) || null);
 
 function textField(f: { value: string | null; evidence: string | null }, max: number, warnings: string[], name: string): ReviewField<string> {
@@ -53,7 +71,7 @@ function textField(f: { value: string | null; evidence: string | null }, max: nu
 }
 
 function moneyField(f: { value: string | null; evidence: string | null }, warnings: string[], name: string): ReviewField<string> {
-  const raw = f.value?.replace(/[,\s$£]/g, '').replace(/^(USD|CAD|GBP)/i, '') ?? null;
+  const raw = normalizeAmount(f.value);
   if (!raw) return { value: null, evidence: null, status: 'missing' };
   if (!MONEY.test(raw) || !f.evidence) {
     warnings.push(`${name}: amount could not be verified, left blank`);
@@ -62,7 +80,7 @@ function moneyField(f: { value: string | null; evidence: string | null }, warnin
   return { value: Number(raw).toFixed(2), evidence: clip(f.evidence, 120), status: 'extracted' };
 }
 
-function dateField(f: { value: string | null; evidence: string | null }, locale: 'US' | 'CA' | 'GB', today: string,
+function dateField(f: { value: string | null; evidence: string | null }, locale: CountryCode, today: string,
                    warnings: string[], name: string): ReviewField<string> {
   if (!f.value) {
     if (f.evidence) warnings.push(`${name}: date format is ambiguous ("${clip(f.evidence, 40)}"), please confirm`);
@@ -81,12 +99,12 @@ function dateField(f: { value: string | null; evidence: string | null }, locale:
   return { value: parsed.value, evidence: clip(f.evidence, 120), status: 'extracted' };
 }
 
-export function validateReceiptCandidate(c: ReceiptExtraction, opts: { locale: 'US' | 'CA' | 'GB'; today: string; maxLines?: number }): ReviewDraft {
+export function validateReceiptCandidate(c: ReceiptExtraction, opts: { locale: CountryCode; today: string; maxLines?: number }): ReviewDraft {
   const warnings = (c.warnings ?? []).map((w) => w.slice(0, 200)).slice(0, 20);
   const currencyRaw = c.currency.value?.toUpperCase() ?? null;
-  const currency: ReviewField<'USD' | 'CAD' | 'GBP'> =
-    currencyRaw && ['USD', 'CAD', 'GBP'].includes(currencyRaw) && c.currency.evidence
-      ? { value: currencyRaw as 'USD' | 'CAD' | 'GBP', evidence: clip(c.currency.evidence, 60), status: 'extracted' }
+  const currency: ReviewField<Cur> =
+    currencyRaw && (CURRENCIES as string[]).includes(currencyRaw) && c.currency.evidence
+      ? { value: currencyRaw as Cur, evidence: clip(c.currency.evidence, 60), status: 'extracted' }
       : { value: null, evidence: null, status: currencyRaw ? 'rejected' : 'missing' };
   if (currencyRaw && currency.status === 'rejected') warnings.push(`currency ${currencyRaw} is not supported or not verified`);
 

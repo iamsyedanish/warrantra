@@ -6,6 +6,8 @@
  *   duplicate detection by Message-ID and file checksum. No message bodies kept.
  */
 import type { z } from 'zod';
+import { t, type MsgKey } from '../lib/i18n.js';
+import { langOfUser } from './locale.js';
 import { env } from '../config/env.js';
 import { AppError, check, notFound, unauthorized } from '../lib/errors.js';
 import { pepperedHash, safeEqual, sha256Hex } from '../lib/crypto.js';
@@ -209,27 +211,28 @@ export async function processInbound(job: { inbound_email_id: string; attachment
 }
 
 /** Why a forwarded email wasn't kept, for the push. Duplicates stay quiet. */
-const FORWARD_PROBLEMS: Record<string, string> = {
-  too_large: 'The attachment is over 10 MB.',
-  storage_full: 'Your storage is full. Free some space in the Vault or upgrade.',
-  daily_limit: 'You reached today’s limit of 30 forwarded emails.',
-  plan_feature_unavailable: 'Email forwarding is part of Pro.',
-  sender_not_authenticated: 'The sender couldn’t be verified, so it was ignored.',
-  no_supported_attachments: 'It had no PDF or photo attached.',
-  all_files_rejected: 'Its attachment couldn’t be used.',
+const FORWARD_PROBLEMS: Record<string, MsgKey> = {
+  too_large: 'forward_too_large',
+  storage_full: 'forward_storage_full',
+  daily_limit: 'forward_daily_limit',
+  plan_feature_unavailable: 'forward_plan',
+  sender_not_authenticated: 'forward_sender',
+  no_supported_attachments: 'forward_no_files',
+  all_files_rejected: 'forward_rejected',
 };
 
-/** Tells the person what happened to a forwarded email. Never throws. */
+/** Tells the person what happened to a forwarded email, in their language. Never throws. */
 export async function tellForwardResult(userId: string, accepted: number, reason: string | null, draftId?: string) {
+  const lang = await langOfUser(userId).catch(() => 'en' as const);
   if (accepted > 0) {
     return pushToUser(userId, {
-      title: 'Receipt received',
-      body: accepted === 1 ? 'Your forwarded receipt is in Drafts, ready to check.' : `${accepted} files from your forwarded email are in Drafts, ready to check.`,
+      title: t(lang, 'forward_ok_title'),
+      body: accepted === 1 ? t(lang, 'forward_ok_one') : t(lang, 'forward_ok_many', { n: accepted }),
       data: { type: 'forwarded', ...(draftId ? { draft_id: draftId } : {}) },
       channel: 'receipts',
     });
   }
   const why = reason ? FORWARD_PROBLEMS[reason] : undefined;
   if (!why) return 0;
-  return pushToUser(userId, { title: 'Forwarded email not saved', body: why, data: { type: 'forwarded' }, channel: 'receipts' });
+  return pushToUser(userId, { title: t(lang, 'forward_fail_title'), body: t(lang, why), data: { type: 'forwarded' }, channel: 'receipts' });
 }

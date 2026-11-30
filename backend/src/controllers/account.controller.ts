@@ -1,5 +1,6 @@
 /** Accounts, identity, profile, devices, entitlements, usage, consent, deletion. */
 import type { Request, Response } from 'express';
+import { langOf } from '../lib/i18n.js';
 import { authOf } from '../middleware/auth.js';
 import { check } from '../lib/errors.js';
 import { parseOrThrow } from '../lib/http.js';
@@ -82,7 +83,10 @@ export const MeController = {
       const current = (await Profiles(a.db).get(a.userId)).notification_preferences as Record<string, unknown>;
       patch.notification_preferences = { ...current, ...patch.notification_preferences } as typeof patch.notification_preferences;
     }
-    res.json(one(await Profiles(a.db).update(a.userId, patch)));
+    const row = await Profiles(a.db).update(a.userId, patch);
+    // Supabase's own emails (reset, email change) read the language from the user's metadata.
+    if (patch.locale) await auth.setAuthLocale(a.userId, patch.locale);
+    res.json(one(row));
   },
   aiConsent: async (req: Request, res: Response) => {
     const b = parseOrThrow(V.AiConsentBody, req.body, 'body');
@@ -187,7 +191,7 @@ export const MeController = {
 
 export const PublicController = {
   webDeletionStart: async (req: Request, res: Response) => {
-    res.status(202).json(one(await deletion.startWebDeletion(parseOrThrow(V.EmailBody, req.body, 'body').email)));
+    res.status(202).json(one(await deletion.startWebDeletion(parseOrThrow(V.EmailBody, req.body, 'body').email, langOf(req.headers['accept-language']))));
   },
   webDeletionVerify: async (req: Request, res: Response) => {
     res.json(one(await deletion.verifyWebDeletion(parseOrThrow(V.WebDeletionVerifyBody, req.body, 'body').token)));

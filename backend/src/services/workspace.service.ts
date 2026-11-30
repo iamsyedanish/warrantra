@@ -5,6 +5,8 @@
  * Authorization is enforced by RLS + triggers; this layer adds invitations.
  */
 import { logger } from '../lib/logger.js';
+import { t } from '../lib/i18n.js';
+import { langOfUser } from './locale.js';
 import type { z } from 'zod';
 import { env } from '../config/env.js';
 import { check, forbidden, notFound } from '../lib/errors.js';
@@ -71,14 +73,12 @@ export async function invite(db: Db, userId: string, workspaceId: string, body: 
   // they like (message, WhatsApp), so a mail failure doesn't lose the invite.
   let mailSent = true;
   try {
+    // In the inviter's language: they likely share one with the person they invite.
+    const lang = await langOfUser(userId);
     await sendMail({
       to: body.email,
-      subject: `You're invited to "${String(ws.name)}" on Warrantra`,
-      text:
-        `You've been invited to join "${String(ws.name)}" on Warrantra.\n\n` +
-        `To accept:\n1. Open the Warrantra app and sign in with this email address.\n` +
-        `2. Go to Settings → Household → Join with code.\n3. Paste this code:\n\n${token}\n\n` +
-        `The invitation expires in 7 days. If you weren't expecting it, you can ignore this email.`,
+      subject: t(lang, 'invite_subject', { household: String(ws.name) }),
+      text: t(lang, 'invite_text', { household: String(ws.name), code: token }),
     });
   } catch (err) {
     mailSent = false;

@@ -12,8 +12,9 @@ export const Money = z
   .union([z.number(), z.string()])
   .transform((v) => (typeof v === 'number' ? v.toFixed(2) : v.trim()))
   .refine((s) => /^\d{1,10}(\.\d{1,2})?$/.test(s), 'Expected a non-negative amount with at most 2 decimals');
-export const Currency = z.enum(['USD', 'CAD', 'GBP']);
-export const Country = z.enum(['US', 'CA', 'GB']);
+export const Currency = z.enum(['USD', 'CAD', 'GBP', 'EUR', 'CHF']);
+export const Country = z.enum(['US', 'CA', 'GB', 'FR', 'DE', 'BE', 'LU', 'CH', 'AT']);
+export const Locale = z.enum(['en', 'fr', 'de']);
 export const Uuid = z.string().uuid();
 const Url = z.string().url().max(2048).refine((u) => /^https?:\/\//i.test(u), 'Only http(s) URLs');
 const Text = (max: number) => z.string().trim().max(max);
@@ -28,6 +29,7 @@ export const SignUpBody = z.strictObject({
   display_name: Text(120).optional(),
   acquisition_channel: z.enum(['organic', 'paid_social', 'paid_search', 'creator', 'referral', 'partner', 'app_store_search', 'other']).optional(),
   referral_code: Text(64).optional(),
+  locale: Locale.optional(),
 }).superRefine((b, ctx) => {
   for (const message of passwordProblems(b.password, b.email)) ctx.addIssue({ code: 'custom', path: ['password'], message });
 });
@@ -55,6 +57,7 @@ export const ProfilePatch = z.strictObject({
   avatar_url: Url.nullable().optional(),
   default_currency: Currency.optional(),
   country_code: Country.optional(),
+  locale: Locale.optional(),
   timezone: z.string().refine(isValidTimeZone, 'Unknown IANA timezone').optional(),
   alert_local_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
   onboarding_completed: z.boolean().optional(),
