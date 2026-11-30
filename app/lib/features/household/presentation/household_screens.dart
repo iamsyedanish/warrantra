@@ -100,7 +100,7 @@ class HouseholdScreen extends ConsumerWidget {
                     if (name == null) return;
                     try {
                       await ref.read(householdRepositoryProvider).create(kind: kind, name: name);
-                      ref.invalidate(workspacesProvider);
+                      final _ = await ref.refresh(workspacesProvider.future);
                     } catch (e) {
                       if (context.mounted) showFailure(context, e);
                     }
@@ -138,8 +138,9 @@ class _WorkspaceView extends ConsumerWidget {
     Future<void> act(Future<void> Function() f, String done) async {
       try {
         await f();
-        ref.invalidate(workspaceProvider(id));
         ref.invalidate(workspacesProvider);
+        // Wait for the fresh copy so the list already matches the toast.
+        final _ = await ref.refresh(workspaceProvider(id).future);
         if (context.mounted) showToast(context, done);
       } catch (e) {
         if (context.mounted) showFailure(context, e);
@@ -173,7 +174,7 @@ class _WorkspaceView extends ConsumerWidget {
               trailing: canRemove(i)
                   ? IconButton(
                       icon: Icon(PhosphorIconsRegular.minusCircle, size: 20, color: c.textMuted),
-                      tooltip: 'Remove from household',
+                      tooltip: 'Remove from ${w.name}',
                       onPressed: () => remove(i),
                     )
                   : null,
@@ -185,17 +186,33 @@ class _WorkspaceView extends ConsumerWidget {
         }
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(w.name, style: context.t.headlineSmall),
-          Text('${w.items.length} shared item${w.items.length == 1 ? '' : 's'}${w.kind == 'business' ? ' · ${w.locations.length} locations' : ''}', style: TextStyle(color: c.textMuted)),
+          Text('${w.items.length} ${w.kind == 'business' ? '' : 'shared '}item${w.items.length == 1 ? '' : 's'}${w.kind == 'business' ? ' · ${w.locations.length} location${w.locations.length == 1 ? '' : 's'}' : ''}', style: TextStyle(color: c.textMuted)),
           if (shareItemId != null) ...[
             const SizedBox(height: 12),
             if (alreadyShared)
               Builder(builder: (_) {
                 final shared = w.items.firstWhere((i) => i.itemId == shareItemId);
                 return canRemove(shared)
-                    ? WButton.secondary('Stop sharing here', icon: PhosphorIconsRegular.minusCircle, onPressed: () => remove(shared))
+                    ? WButton.secondary(w.kind == 'business' ? 'Remove from ${w.name}' : 'Stop sharing here', icon: PhosphorIconsRegular.minusCircle, onPressed: () => remove(shared))
                     : const WButton('Already shared here', icon: PhosphorIconsRegular.shareNetwork, onPressed: null);
               })
-            else
+            else if (w.kind == 'business') ...[
+              // Pick the property it belongs to; it can also sit in the portfolio without one.
+              Text('Add this item to', style: TextStyle(color: c.textMuted)),
+              const SizedBox(height: 8),
+              for (final l in w.locations) ...[
+                WButton.secondary(l.name, icon: PhosphorIconsRegular.mapPin,
+                    onPressed: () => act(() => repo.shareItem(w.id, shareItemId!, locationId: l.id), 'Added to ${l.name}')),
+                const SizedBox(height: 8),
+              ],
+              WButton(w.locations.isEmpty ? 'Add to ${w.name}' : 'No specific location',
+                  icon: PhosphorIconsRegular.buildings, onPressed: () => act(() => repo.shareItem(w.id, shareItemId!), 'Added to ${w.name}')),
+              if (w.locations.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text('Add a location below to file items by property.', style: TextStyle(fontSize: 12.5, color: c.textSubtle)),
+                ),
+            ] else
               WButton('Share this item here', icon: PhosphorIconsRegular.shareNetwork, onPressed: () => act(() => repo.shareItem(w.id, shareItemId!), 'Shared with ${w.name}')),
           ],
           const WSectionHeader('Members'),
@@ -233,20 +250,38 @@ class _WorkspaceView extends ConsumerWidget {
               }
             })
           else
-            WButton.ghost('Leave', onPressed: () => act(() => repo.leave(w.id), 'You left ${w.name}')),
+            WButton.ghost('Leave', onPressed: () async {
+              final ok = await confirmDialog(context,
+                  title: 'Leave ${w.name}?',
+                  message: "You lose access to everything shared here. Items you shared stay here for the others; remove them first if you want them back to yourself. You'll need a new invitation to rejoin.",
+                  confirm: 'Leave',
+                  destructive: true);
+              if (ok) await act(() => repo.leave(w.id), 'You left ${w.name}');
+            }),
           if (w.kind == 'business') ...[
             WSectionHeader('Locations', action: 'Add', actionIcon: PhosphorIconsRegular.plus, onAction: () async {
               final n = await _ask(context, 'Add a location', 'Name', hint: 'e.g. 12 Oak St, Unit 2');
               if (n != null) await act(() => repo.addLocation(w.id, name: n), 'Location added');
             }),
+            if (w.locations.isEmpty) Text('No locations yet. Add each property or unit you manage.', style: TextStyle(color: c.textMuted)),
             for (final l in w.locations) ...[
-              Text(l.name, style: TextStyle(fontWeight: FontWeight.w500, color: c.text)),
+              Row(children: [
+                Icon(PhosphorIconsRegular.mapPin, size: 18, color: c.textMuted),
+                const SizedBox(width: 6),
+                Expanded(child: Text(l.name, style: TextStyle(fontWeight: FontWeight.w600, color: c.text))),
+                Text('${(byLoc[l.id] ?? const []).length} item${(byLoc[l.id] ?? const []).length == 1 ? '' : 's'}', style: TextStyle(fontSize: 12.5, color: c.textMuted)),
+              ]),
               for (final i in byLoc[l.id] ?? const <SharedItem>[]) sharedRow(i),
-              const SizedBox(height: 6),
+              const SizedBox(height: 10),
             ],
           ],
-          const WSectionHeader('Shared items'),
-          if (w.items.isEmpty) Text('Nothing shared yet. Open an item and choose "Share with household".', style: TextStyle(color: c.textMuted)),
+          WSectionHeader(w.kind == 'business' ? 'Not at a location' : 'Shared items'),
+          if (w.kind == 'business' ? (byLoc[null] ?? const []).isEmpty : w.items.isEmpty)
+            Text(
+                w.kind == 'business'
+                    ? (w.items.isEmpty ? 'Nothing added yet. Open an item and choose "Add to a property".' : 'Every item is filed under a location.')
+                    : 'Nothing shared yet. Open an item and choose "Share with household".',
+                style: TextStyle(color: c.textMuted)),
           for (final i in w.kind == 'business' ? (byLoc[null] ?? const <SharedItem>[]) : w.items) sharedRow(i),
           const SizedBox(height: 16),
         ]);

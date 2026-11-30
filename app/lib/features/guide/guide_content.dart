@@ -383,7 +383,7 @@ const guideTopics = <GuideTopic>[
       GuideStep('Need a hand? “Help & support” sends us a message.'),
     ],
     route: '/settings',
-    screens: [r'^/settings$', r'^/settings/(region|support|switch-account|delete-account)'],
+    screens: [r'^/settings$', r'^/settings/(region|support|delete-account)'],
     keywords: 'appearance dark light theme region currency support account settings',
   ),
 ];

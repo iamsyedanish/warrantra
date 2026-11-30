@@ -162,7 +162,7 @@ export async function startWebDeletion(email: string) {
   const token = randomToken(32);
   const emailHash = pepperedHash(normalizeEmail(email));
   await svc.from('web_deletion_requests').insert({ email_hash: emailHash, token_hash: pepperedHash(token) });
-  const link = `${env().PUBLIC_BASE_URL}/account-deletion/verify?token=${encodeURIComponent(token)}`;
+  const link = `${env().WEB_BASE_URL}/account-deletion/verify?token=${encodeURIComponent(token)}`;
   // Always send/acknowledge the same way to avoid revealing whether an account exists.
   await sendMail({
     to: email,

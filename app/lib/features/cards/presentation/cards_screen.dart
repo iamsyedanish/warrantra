@@ -62,6 +62,12 @@ class _CardsScreenState extends ConsumerState<CardsScreen> {
               caret: false,
               trailing: TextButton(
                 onPressed: () async {
+                  final ok = await confirmDialog(context,
+                      title: 'Remove ${k.nickname}?',
+                      message: "Purchases tagged with this card keep their records but lose the card's label.",
+                      confirm: 'Remove',
+                      destructive: true);
+                  if (!ok) return;
                   await ref.read(cardsRepositoryProvider).remove(k.id);
                   ref.invalidate(paymentCardsProvider);
                 },

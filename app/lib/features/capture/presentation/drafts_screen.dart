@@ -63,7 +63,14 @@ class _DraftsScreenState extends ConsumerState<DraftsScreen> {
                 onTap: () => openDraft(context, ref, d),
                 trailing: IconButton(
                   icon: const Icon(PhosphorIconsRegular.x, size: 18),
+                  tooltip: 'Discard draft',
                   onPressed: () async {
+                    final ok = await confirmDialog(context,
+                        title: 'Discard this draft?',
+                        message: "It won't be saved to your items. Its file stays in your Vault.",
+                        confirm: 'Discard',
+                        destructive: true);
+                    if (!ok) return;
                     await ref.read(captureRepositoryProvider).discardDraft(d.id);
                     ref.invalidate(captureDraftsProvider);
                   },

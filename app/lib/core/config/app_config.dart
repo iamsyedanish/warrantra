@@ -25,7 +25,7 @@ class AppConfig {
   static const aiConsentVersion = 'v1';
 
   static const supportEmail = 'support@warrantra.com';
-  static const webDeletionUrl = 'https://warrantra.com/delete';
+  static const webDeletionUrl = 'https://api.warrantra.com/account-deletion';
   static const privacyUrl = 'https://warrantra.com/privacy';
   static const termsUrl = 'https://warrantra.com/terms';
 

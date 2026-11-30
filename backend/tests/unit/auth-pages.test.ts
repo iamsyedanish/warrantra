@@ -1,6 +1,6 @@
 import './setup-env.js';
 import { describe, expect, it } from 'vitest';
-import { emailConfirmedPage, resetPasswordPage } from '../../src/pages/auth-pages.js';
+import { accountDeletionPage, accountDeletionVerifyPage, emailConfirmedPage, resetPasswordPage } from '../../src/pages/auth-pages.js';
 
 function render(fn: (req: any, res: any) => void) {
   const headers: Record<string, string> = {};
@@ -12,7 +12,7 @@ function render(fn: (req: any, res: any) => void) {
 
 describe('email link pages', () => {
   it('only run their own script, never framed or cached', () => {
-    for (const fn of [emailConfirmedPage, resetPasswordPage]) {
+    for (const fn of [emailConfirmedPage, resetPasswordPage, accountDeletionPage, accountDeletionVerifyPage]) {
       const { headers, body } = render(fn);
       const nonce = /'nonce-([^']+)'/.exec(headers['Content-Security-Policy'])![1];
       expect(headers['Content-Security-Policy']).toContain("frame-ancestors 'none'");
@@ -25,5 +25,11 @@ describe('email link pages', () => {
     const { body } = render(resetPasswordPage);
     expect(body).toContain("fetch('/v1/auth/password'");
     expect(body).toContain('Repeat new password');
+  });
+  it('account deletion needs a tap on the emailed link, never just opening it', () => {
+    expect(render(accountDeletionPage).body).toContain("post('/v1/public/account-deletion'");
+    const v = render(accountDeletionVerifyPage).body;
+    expect(v).toContain("go.addEventListener('click'");
+    expect(v).toContain("post('/v1/public/account-deletion/verify'");
   });
 });

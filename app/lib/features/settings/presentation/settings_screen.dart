@@ -11,7 +11,6 @@ import '../../guide/guide_sheet.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/utils/format.dart';
-import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/display.dart';
 import '../../../core/widgets/scaffold.dart';
 import '../../live/live_updates.dart';
@@ -240,7 +239,6 @@ class SettingsScreen extends ConsumerWidget {
                     WGroup(
                       children: [
                         WListRow(icon: PhosphorIconsRegular.key, title: 'Sign-in methods', onTap: () => context.push('/settings/sign-in-methods')),
-                        WListRow(icon: PhosphorIconsRegular.userSwitch, title: 'Switch account', onTap: () => context.push('/settings/switch-account')),
                         WListRow(
                           icon: PhosphorIconsRegular.signOut,
                           title: 'Sign out',
@@ -249,7 +247,7 @@ class SettingsScreen extends ConsumerWidget {
                             final ok = await confirmDialog(
                               context,
                               title: 'Sign out?',
-                              message: 'Cached items, documents and drafts are cleared from this phone. Your data stays in your account.',
+                              message: 'Cached items, documents and drafts are cleared from this phone, and its reminders stop until you sign back in. Your data stays in your account, and you can sign in with another one.',
                               confirm: 'Sign out',
                             );
                             if (ok && context.mounted) await signOutEverywhere(context, ref);
@@ -297,57 +295,6 @@ class DateFormatName {
     'November',
     'December',
   ][DateTime.now().month - 1];
-}
-
-class SwitchAccountScreen extends ConsumerWidget {
-  const SwitchAccountScreen({super.key});
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.w;
-    final me = ref.watch(meProvider).value;
-    Widget point(IconData i, String t) => Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(i, color: c.accent, size: 20),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(t, style: TextStyle(color: c.textMuted, height: 1.45)),
-          ),
-        ],
-      ),
-    );
-    return WScreen(
-      title: 'Switch account',
-      bottom: WButton('Sign out and switch', onPressed: () => signOutEverywhere(context, ref)),
-      children: [
-        if (me != null)
-          WCard(
-            child: Row(
-              children: [
-                WAvatar(me.profile.name),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(me.profile.email, style: TextStyle(color: c.text)),
-                      Text('This phone', style: TextStyle(fontSize: 12.5, color: c.textMuted)),
-                    ],
-                  ),
-                ),
-                const WTag('Current', kind: WTagKind.accent),
-              ],
-            ),
-          ),
-        const SizedBox(height: 16),
-        point(PhosphorIconsRegular.broom, 'We sign you out and clear cached items, documents and drafts from this phone before the next account loads.'),
-        point(PhosphorIconsRegular.gitMerge, 'Accounts are never merged automatically, even if they use the same email.'),
-        point(PhosphorIconsRegular.bell, 'Reminders for this account stop on this phone until you sign back in.'),
-      ],
-    );
-  }
 }
 
 /// Three preview cards (System / Light / Dark), each a tiny screen drawn in that theme.

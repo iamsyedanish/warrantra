@@ -12,6 +12,8 @@ const EnvSchema = z.object({
   PORT: z.coerce.number().int().positive().default(8080),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
   PUBLIC_BASE_URL: z.string().url().default('http://localhost:8080'),
+  // Where people-facing pages live (email links, account deletion).
+  WEB_BASE_URL: z.string().url().default('https://api.warrantra.com'),
   CORS_ORIGINS: z.string().default(''),
   TRUST_PROXY: bool('false'),
 
