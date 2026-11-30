@@ -217,7 +217,7 @@ class _WorkspaceView extends ConsumerWidget {
               title: 'Remove ${l.name}?',
               message: count == 0
                   ? 'The location is removed from ${w.name}.'
-                  : 'Its $count item${count == 1 ? '' : 's'} stay in ${w.name} under "Not at a location". Nothing is deleted.',
+                  : '${count == 1 ? 'Its item stays' : 'Its $count items stay'} in ${w.name} under "Not at a location". Nothing is deleted.',
               confirm: 'Remove',
               destructive: true);
           if (ok) await act(() => repo.updateLocation(w.id, l.id, archived: true), '${l.name} removed');

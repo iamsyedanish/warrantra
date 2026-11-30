@@ -101,16 +101,16 @@ class _SplashScreenState extends State<SplashScreen>
                           children: [
                             // Logo with an expanding ring.
                             SizedBox(
-                              width: 96,
-                              height: 96,
+                              width: 132,
+                              height: 132,
                               child: Stack(
                                 alignment: Alignment.center,
                                 children: [
                                   Opacity(
                                     opacity: (1 - pulse) * 0.5 * logo,
                                     child: Container(
-                                      width: 72 + pulse * 30,
-                                      height: 72 + pulse * 30,
+                                      width: 100 + pulse * 32,
+                                      height: 100 + pulse * 32,
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         border: Border.all(
@@ -124,7 +124,7 @@ class _SplashScreenState extends State<SplashScreen>
                                     scale: 0.6 + 0.4 * logo,
                                     child: Opacity(
                                       opacity: logo,
-                                      child: const WLogo(size: 76),
+                                      child: const WLogo(size: 108),
                                     ),
                                   ),
                                 ],
@@ -428,7 +428,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 8, 0),
               child: Row(children: [
-                const WLogo(size: 26),
+                const WLogo(size: 34),
                 const SizedBox(width: 8),
                 Text('Warrantra', style: TextStyle(fontWeight: FontWeight.w600, color: c.text)),
                 const Spacer(),
@@ -678,7 +678,7 @@ class _SignInState extends ConsumerState<SignInScreen> {
       showBack: false,
       children: [
         const SizedBox(height: 20),
-        const Align(alignment: Alignment.centerLeft, child: WLogo(size: 48)),
+        const Align(alignment: Alignment.centerLeft, child: WLogo(size: 76)),
         const WHeading('Sign in', subtitle: 'Your purchases and documents stay private to your account.', large: true),
         // Apple sign-in is native on iOS only; Google needs its client ID in env/dev.json.
         if (_appleAvailable) ...[
