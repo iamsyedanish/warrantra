@@ -15,7 +15,6 @@ import { requireAdmin } from '../middleware/admin.js';
 import { requireAuth, requireRecentAuth } from '../middleware/auth.js';
 import { limits, noStore } from '../middleware/common.js';
 import { replaySafe } from '../middleware/replay-safe.js';
-import { emailConfirmedPage, resetPasswordPage } from '../pages/auth-pages.js';
 
 const wrap = (fn: (req: any, res: any) => Promise<unknown>): RequestHandler => h(fn);
 
@@ -35,9 +34,6 @@ export function publicRoutes(): Router {
   r.post('/public/support', limits.publicForms, wrap(SupportController.openPublic));
   r.get('/public/retention-schedule', wrap(PublicController.retention));
   r.get('/public/plans', wrap(PublicController.plans));
-  // Pages that confirmation and password-reset emails open.
-  r.get('/public/email-confirmed', emailConfirmedPage);
-  r.get('/public/reset-password', resetPasswordPage);
   return r;
 }
 

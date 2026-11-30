@@ -48,6 +48,12 @@ class HouseholdRepositoryImpl implements HouseholdRepository {
   Future<void> unshareItem(String id, String itemId) => _api.delete<dynamic>('/workspaces/$id/items/$itemId');
   @override
   Future<void> addLocation(String id, {required String name, String kind = 'property'}) => _api.post<dynamic>('/workspaces/$id/locations', body: {'name': name, 'kind': kind});
+  @override
+  Future<void> updateWorkspace(String id, {String? name, bool? archived}) =>
+      _api.patch<dynamic>('/workspaces/$id', body: {'name': ?name, 'archived': ?archived});
+  @override
+  Future<void> updateLocation(String id, String locationId, {String? name, bool? archived}) =>
+      _api.patch<dynamic>('/workspaces/$id/locations/$locationId', body: {'name': ?name, 'archived': ?archived});
 
   @override
   Future<ForwardingAddress?> forwardingAddress() async {

@@ -661,7 +661,7 @@ class _SignInState extends ConsumerState<SignInScreen> {
       // Closing the Google account picker isn't an error.
       if (!mounted) return;
       if (e is Failure && e.code == 'email_not_confirmed') {
-        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CheckEmailView(email: _email.text.trim())));
+        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CheckEmailView(email: _email.text.trim(), justSent: false)));
         return;
       }
       if (!(e is Failure && e.code == 'cancelled')) showFailure(context, e);
@@ -968,23 +968,25 @@ class _Rules extends StatelessWidget {
 /// "Confirm your email" after sign-up (or a sign-in with an unconfirmed email):
 /// resend the link, with a short wait between sends.
 class CheckEmailView extends ConsumerStatefulWidget {
-  const CheckEmailView({super.key, required this.email, this.onChangeEmail});
+  const CheckEmailView({super.key, required this.email, this.onChangeEmail, this.justSent = true});
   final String email;
   final VoidCallback? onChangeEmail;
+  /// False when reached from sign-in: nothing was sent just now, so no wait.
+  final bool justSent;
   @override
   ConsumerState<CheckEmailView> createState() => _CheckEmailState();
 }
 
 class _CheckEmailState extends ConsumerState<CheckEmailView> {
   static const _wait = 60;
-  int _left = _wait; // the first email was just sent
+  late int _left = widget.justSent ? _wait : 0;
   bool _busy = false;
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _tick();
+    if (_left > 0) _tick();
   }
 
   void _tick() {
@@ -1026,7 +1028,9 @@ class _CheckEmailState extends ConsumerState<CheckEmailView> {
         WEmpty(
           icon: PhosphorIconsRegular.envelopeSimple,
           title: 'Confirm your email',
-          message: 'We sent a link to ${widget.email}. Open it on any device, then come back and sign in.',
+          message: widget.justSent
+              ? 'We sent a link to ${widget.email}. Open it on any device, then come back and sign in.'
+              : '${widget.email} isn\'t confirmed yet. Open the link we emailed you, or send a new one.',
         ),
         const SizedBox(height: 8),
         WButton('Go to sign in', onPressed: () => context.go('/signin')),

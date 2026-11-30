@@ -56,6 +56,10 @@ abstract interface class HouseholdRepository {
   Future<void> shareItem(String id, String itemId, {String? locationId});
   Future<void> unshareItem(String id, String itemId);
   Future<void> addLocation(String id, {required String name, String kind = 'property'});
+  /// Rename or archive a household or portfolio. Archiving hides it; nothing is deleted.
+  Future<void> updateWorkspace(String id, {String? name, bool? archived});
+  /// Rename or remove (archive) a location. Its items stay, unfiled.
+  Future<void> updateLocation(String id, String locationId, {String? name, bool? archived});
   Future<ForwardingAddress?> forwardingAddress();
   Future<ForwardingAddress> rotateAddress();
   Future<void> disableAddress();

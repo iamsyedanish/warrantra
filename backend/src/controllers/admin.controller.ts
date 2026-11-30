@@ -101,13 +101,18 @@ export const AdminController = {
   },
   grantPromotional: async (req: Request, res: Response) => {
     if (!hasRank(req.admin!.role, 'operator')) throw forbidden('admin_role_insufficient');
-    const b = parseOrThrow(z.strictObject({ days: z.number().int().min(1).max(366), reason: z.string().min(3).max(300) }), req.body, 'body');
+    const b = parseOrThrow(z.strictObject({
+      days: z.number().int().min(1).max(366),
+      reason: z.string().min(3).max(300),
+      // Business pilot unlocks property portfolios; there is no store product for it.
+      entitlement: z.enum(['pro', 'business_pilot']).default('pro'),
+    }), req.body, 'body');
     const until = new Date(Date.now() + b.days * 86_400_000).toISOString();
     const row = check(await svc().from('entitlements').upsert({
-      user_id: id(req), entitlement_key: 'pro', environment: 'PRODUCTION', state: 'active', renewal_intent: 'will_not_renew',
+      user_id: id(req), entitlement_key: b.entitlement, environment: 'PRODUCTION', state: 'active', renewal_intent: 'will_not_renew',
       valid_from: new Date().toISOString(), valid_until: until, store: 'promotional', reconciliation_source: 'admin', last_reconciled_at: new Date().toISOString(),
     }, { onConflict: 'user_id,entitlement_key,environment' }).select('*').single());
-    await act(req, 'admin.promotional_granted', 'user', id(req), { days: b.days, reason: b.reason });
+    await act(req, 'admin.promotional_granted', 'user', id(req), { days: b.days, reason: b.reason, entitlement: b.entitlement });
     res.json(one(row));
   },
 

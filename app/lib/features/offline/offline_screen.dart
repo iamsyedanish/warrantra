@@ -34,6 +34,24 @@ class OfflineScreen extends ConsumerStatefulWidget {
 }
 
 class _OfflineScreenState extends ConsumerState<OfflineScreen> {
+  // Any save, including the automatic ones, refreshes the file count when it ends.
+  late final _status = ref.read(offlineSyncProvider).status;
+  void _onStatus() {
+    if (_status.value == null && mounted) ref.invalidate(_offlineUsageProvider);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _status.addListener(_onStatus);
+  }
+
+  @override
+  void dispose() {
+    _status.removeListener(_onStatus);
+    super.dispose();
+  }
+
   OfflineStore get _store => ref.read(offlineStoreProvider);
   OfflineSync get _sync => ref.read(offlineSyncProvider);
 
@@ -180,7 +198,8 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
                   const SizedBox(height: 10),
                   const LinearProgressIndicator(minHeight: 3),
                 ],
-                if (usage != null) ...[
+                // While saving the count is out of date; the status line says what's happening.
+                if (usage != null && busy == null) ...[
                   const SizedBox(height: 8),
                   Text(
                     '${usage.files} ${usage.files == 1 ? 'file' : 'files'} · ${fmtBytes(usage.bytes)} on this phone',
