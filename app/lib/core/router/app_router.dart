@@ -131,7 +131,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       r('/settings/annual', (_) => const AnnualScreen()),
       r('/settings/digest', (_) => const DigestScreen()),
       r('/settings/support', (_) => const SupportScreen()),
-      r('/settings/switch-account', (_) => const SwitchAccountScreen()),
       r('/settings/email-forwarding', (_) => const EmailForwardingScreen()),
       // P1/P2
       r('/household', (s) => HouseholdScreen(shareItemId: q(s, 'share'))),
