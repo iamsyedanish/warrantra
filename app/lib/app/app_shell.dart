@@ -27,6 +27,7 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver {
   final _subs = <StreamSubscription<Object?>>[];
+  bool _introducing = false;
 
   @override
   void initState() {
@@ -34,8 +35,6 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       guideTourRequests.addListener(_runTour);
-      _maybeIntroduceGuide();
-      await registerDevice(ref);
       final push = PushService.instance;
       // A tapped reminder opens its item (or the Action Center): from the
       // background via the stream, from closed via the launch tap.
@@ -63,6 +62,15 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
                 : SnackBarAction(label: 'View', onPressed: () => _openFromNotification(m.data)),
           ));
       }));
+      // Pip's welcome (and the tour, if chosen) first: registering can show
+      // Android's notification prompt, which would land on top of Pip.
+      _introducing = true;
+      try {
+        await _maybeIntroduceGuide();
+      } finally {
+        _introducing = false;
+      }
+      if (mounted) await registerDevice(ref);
     });
   }
 
@@ -74,7 +82,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
     if (!mounted) return;
     await prefs.setBool(guideIntroSeenKey, true);
     if (!mounted) return;
-    if (await showGuideIntro(context)) _runTour();
+    if (await showGuideIntro(context)) await _runTour();
   }
 
   Future<void> _runTour() async {
@@ -118,7 +126,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Picks up a permission granted in system settings, or the first saved item.
-    if (state == AppLifecycleState.resumed) registerDevice(ref);
+    if (state == AppLifecycleState.resumed && !_introducing) registerDevice(ref);
   }
 
   @override

@@ -439,12 +439,13 @@ class _ItemMenu extends ConsumerWidget {
         }
       },
       itemBuilder: (ctx) => [
-        const PopupMenuItem(value: 'edit', child: Text('Edit details')),
-        const PopupMenuItem(value: 'lifecycle', child: Text('Returned, sold or gifted…')),
-        const PopupMenuItem(value: 'share', child: Text('Share with household')),
-        if (business) const PopupMenuItem(value: 'property', child: Text('Add to a property')),
-        PopupMenuItem(value: 'archive', child: Text(s.archived ? 'Unarchive' : 'Archive')),
-        PopupMenuItem(value: 'delete', child: Text('Delete item', style: TextStyle(color: ctx.w.danger))),
+        wMenuItem(ctx, 'edit', PhosphorIconsRegular.pencilSimple, 'Edit details'),
+        wMenuItem(ctx, 'lifecycle', PhosphorIconsRegular.arrowUUpLeft, 'Returned, sold or gifted…'),
+        wMenuItem(ctx, 'share', PhosphorIconsRegular.usersThree, 'Share with household'),
+        if (business) wMenuItem(ctx, 'property', PhosphorIconsRegular.buildings, 'Add to a property'),
+        wMenuItem(ctx, 'archive', PhosphorIconsRegular.archive, s.archived ? 'Unarchive' : 'Archive'),
+        const PopupMenuDivider(),
+        wMenuItem(ctx, 'delete', PhosphorIconsRegular.trash, 'Delete item', danger: true),
       ],
     );
   }

@@ -61,6 +61,18 @@ class AppTheme {
         backgroundColor: c.surface, surfaceTintColor: Colors.transparent, showDragHandle: true, dragHandleColor: c.textSubtle,
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       ),
+      // "⋯" menus: the app's surface, rounded, with a hairline border instead of Material's tinted grey.
+      popupMenuTheme: PopupMenuThemeData(
+        color: c.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 8,
+        shadowColor: c.shadow,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: c.divider)),
+        textStyle: TextStyle(fontFamily: 'Inter', fontSize: 15, color: c.text),
+        labelTextStyle: WidgetStatePropertyAll(TextStyle(fontFamily: 'Inter', fontSize: 15, fontWeight: FontWeight.w500, color: c.text)),
+        menuPadding: const EdgeInsets.symmetric(vertical: 6),
+        position: PopupMenuPosition.under,
+      ),
       dialogTheme: DialogThemeData(
         backgroundColor: c.surface, surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(WRadius.lg)),

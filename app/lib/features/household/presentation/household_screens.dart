@@ -18,8 +18,8 @@ import '../domain/household.dart';
 import 'household_providers.dart';
 import '../../guide/guide_spotlight.dart';
 
-Future<String?> _ask(BuildContext context, String title, String label, {String? hint, TextInputType? type, String? Function(String)? validate}) {
-  final c = TextEditingController();
+Future<String?> _ask(BuildContext context, String title, String label, {String? hint, TextInputType? type, String? Function(String)? validate, String? initial}) {
+  final c = TextEditingController(text: initial);
   String? error;
   // Stay open with an inline error on empty input instead of closing silently.
   return showWSheet<String>(context, builder: (ctx) => StatefulBuilder(
@@ -184,8 +184,60 @@ class _WorkspaceView extends ConsumerWidget {
         for (final i in w.items) {
           byLoc.putIfAbsent(i.locationId, () => []).add(i);
         }
+        final business = w.kind == 'business';
+        Future<void> renamePortfolio() async {
+          final n = await _ask(context, 'Rename portfolio', 'Name', initial: w.name);
+          if (n != null && n != w.name) await act(() => repo.updateWorkspace(w.id, name: n), 'Renamed to $n');
+        }
+
+        Future<void> deletePortfolio() async {
+          final ok = await confirmDialog(context,
+              title: 'Delete ${w.name}?',
+              message: "The portfolio, its locations and member access go away. Everyone's items stay in their own accounts with their receipts and coverage.",
+              confirm: 'Delete portfolio',
+              destructive: true);
+          if (!ok) return;
+          try {
+            await repo.updateWorkspace(w.id, archived: true);
+            final _ = await ref.refresh(workspacesProvider.future);
+            if (context.mounted) showToast(context, '${w.name} deleted');
+          } catch (e) {
+            if (context.mounted) showFailure(context, e);
+          }
+        }
+
+        Future<void> renameLocation(Location l) async {
+          final n = await _ask(context, 'Rename location', 'Name', initial: l.name);
+          if (n != null && n != l.name) await act(() => repo.updateLocation(w.id, l.id, name: n), 'Renamed to $n');
+        }
+
+        Future<void> removeLocation(Location l) async {
+          final count = (byLoc[l.id] ?? const []).length;
+          final ok = await confirmDialog(context,
+              title: 'Remove ${l.name}?',
+              message: count == 0
+                  ? 'The location is removed from ${w.name}.'
+                  : 'Its $count item${count == 1 ? '' : 's'} stay in ${w.name} under "Not at a location". Nothing is deleted.',
+              confirm: 'Remove',
+              destructive: true);
+          if (ok) await act(() => repo.updateLocation(w.id, l.id, archived: true), '${l.name} removed');
+        }
+
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(w.name, style: context.t.headlineSmall),
+          Row(children: [
+            Expanded(child: Text(w.name, style: context.t.headlineSmall)),
+            if (business && isAdmin)
+              PopupMenuButton<String>(
+                tooltip: 'Portfolio options',
+                icon: Icon(PhosphorIconsRegular.dotsThreeVertical, color: c.text),
+                onSelected: (v) => v == 'rename' ? renamePortfolio() : deletePortfolio(),
+                itemBuilder: (ctx) => [
+                  wMenuItem(ctx, 'rename', PhosphorIconsRegular.pencilSimple, 'Rename portfolio'),
+                  const PopupMenuDivider(),
+                  wMenuItem(ctx, 'delete', PhosphorIconsRegular.trash, 'Delete portfolio', danger: true),
+                ],
+              ),
+          ]),
           Text('${w.items.length} ${w.kind == 'business' ? '' : 'shared '}item${w.items.length == 1 ? '' : 's'}${w.kind == 'business' ? ' · ${w.locations.length} location${w.locations.length == 1 ? '' : 's'}' : ''}', style: TextStyle(color: c.textMuted)),
           if (shareItemId != null) ...[
             const SizedBox(height: 12),
@@ -270,6 +322,17 @@ class _WorkspaceView extends ConsumerWidget {
                 const SizedBox(width: 6),
                 Expanded(child: Text(l.name, style: TextStyle(fontWeight: FontWeight.w600, color: c.text))),
                 Text('${(byLoc[l.id] ?? const []).length} item${(byLoc[l.id] ?? const []).length == 1 ? '' : 's'}', style: TextStyle(fontSize: 12.5, color: c.textMuted)),
+                if (isAdmin)
+                  PopupMenuButton<String>(
+                    tooltip: 'Location options',
+                    padding: EdgeInsets.zero,
+                    icon: Icon(PhosphorIconsRegular.dotsThree, size: 20, color: c.textMuted),
+                    onSelected: (v) => v == 'rename' ? renameLocation(l) : removeLocation(l),
+                    itemBuilder: (ctx) => [
+                      wMenuItem(ctx, 'rename', PhosphorIconsRegular.pencilSimple, 'Rename'),
+                      wMenuItem(ctx, 'remove', PhosphorIconsRegular.minusCircle, 'Remove location', danger: true),
+                    ],
+                  ),
               ]),
               for (final i in byLoc[l.id] ?? const <SharedItem>[]) sharedRow(i),
               const SizedBox(height: 10),

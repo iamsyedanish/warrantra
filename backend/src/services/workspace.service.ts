@@ -143,8 +143,12 @@ export const createLocation = async (db: Db, userId: string, workspaceId: string
   await track(userId, 'portfolio_location_created', {});
   return row;
 };
-export const updateLocation = (db: Db, id: string, patch: Partial<z.infer<typeof LocationBody>> & { archived?: boolean }) =>
-  Locations(db).update(id, patch, undefined, 'location_not_found');
+export async function updateLocation(db: Db, id: string, patch: Partial<z.infer<typeof LocationBody>> & { archived?: boolean }) {
+  const row = await Locations(db).update(id, patch, undefined, 'location_not_found');
+  // A removed location's items stay in the portfolio, just not filed anywhere.
+  if (patch.archived) check(await db.from('workspace_items').update({ location_id: null }).eq('location_id', id));
+  return row;
+}
 
 export async function assign(db: Db, userId: string, workspaceId: string, body: z.infer<typeof AssignBody>) {
   // Close the current assignment, then open a new one (full assignment history kept).

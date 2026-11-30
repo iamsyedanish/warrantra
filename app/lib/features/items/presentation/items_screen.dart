@@ -27,13 +27,21 @@ const _statusFilters = <(String?, String)>[
   ('expired_coverage', 'Expired'),
 ];
 
-const _sorts = <(String, String)>[
-  ('coverage_urgency', 'Most urgent'),
-  ('created_at', 'Recently added'),
-  ('purchase_date', 'Purchase date'),
-  ('value', 'Price'),
-  ('name', 'Name'),
+const _sorts = <(String, String, String)>[
+  ('coverage_urgency', 'Most urgent', 'Deadlines closest first'),
+  ('created_at', 'Recently added', 'Newest in Warrantra first'),
+  ('purchase_date', 'Purchase date', 'Newest purchase first'),
+  ('value', 'Price', 'Most expensive first'),
+  ('name', 'Name', 'A to Z'),
 ];
+
+const _sortIcons = <String, IconData>{
+  'coverage_urgency': PhosphorIconsRegular.hourglassMedium,
+  'created_at': PhosphorIconsRegular.clockCounterClockwise,
+  'purchase_date': PhosphorIconsRegular.calendarBlank,
+  'value': PhosphorIconsRegular.currencyCircleDollar,
+  'name': PhosphorIconsRegular.sortAscending,
+};
 
 class ItemsScreen extends ConsumerStatefulWidget {
   const ItemsScreen({super.key});
@@ -60,6 +68,54 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
 
   void _setQuery(ItemQuery q) => ref.read(itemsQueryProvider.notifier).set(q);
 
+  Future<void> _openSort(ItemQuery q) async {
+    final picked = await showWSheet<String>(context, builder: (ctx) {
+      final c = ctx.w;
+      return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('Sort items', style: ctx.t.titleLarge),
+        const SizedBox(height: 8),
+        for (final (v, l, sub) in _sorts)
+          WListRow(
+            icon: _sortIcons[v],
+            title: l,
+            subtitle: sub,
+            caret: false,
+            titleColor: v == q.sort ? c.accent : null,
+            trailing: v == q.sort ? Icon(PhosphorIconsBold.check, size: 20, color: c.accent) : null,
+            onTap: () => Navigator.pop(ctx, v),
+          ),
+      ]);
+    });
+    if (picked != null && picked != q.sort) _setQuery(q.copyWith(sort: picked));
+  }
+
+  Future<void> _openFilters(ItemQuery start) async {
+    var q = start;
+    await showWSheet<void>(context, builder: (ctx) => StatefulBuilder(builder: (ctx, setSheet) {
+      void apply(ItemQuery next) {
+        setSheet(() => q = next);
+        _setQuery(next);
+      }
+
+      Widget toggle(IconData icon, String title, String sub, bool on, ItemQuery Function() flip) => WListRow(
+            icon: icon,
+            title: title,
+            subtitle: sub,
+            caret: false,
+            trailing: Switch(value: on, onChanged: (_) => apply(flip())),
+            onTap: () => apply(flip()),
+          );
+      return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('Show', style: ctx.t.titleLarge),
+        const SizedBox(height: 8),
+        toggle(PhosphorIconsRegular.archive, 'Archived items', 'Items you put away. Their reminders are paused.', q.archived == 'true',
+            () => q.copyWith(archived: q.archived == 'true' ? 'false' : 'true')),
+        toggle(PhosphorIconsRegular.arrowUUpLeft, 'Returned, sold or gifted', "Things you no longer own, kept for your records.", q.lifecycle != 'owned',
+            () => q.copyWith(lifecycle: q.lifecycle == 'owned' ? 'any' : 'owned')),
+      ]);
+    }));
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.w;
@@ -73,26 +129,21 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
             padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
             child: Row(children: [
               Expanded(child: Text('My items', style: context.t.headlineMedium)),
-              GuideTarget(id: 'items.sort', child: PopupMenuButton<String>(
+              GuideTarget(id: 'items.sort', child: IconButton(
                 tooltip: 'Sort',
                 icon: Icon(PhosphorIconsRegular.sortAscending, color: c.text),
-                initialValue: q.sort,
-                onSelected: (s) => _setQuery(q.copyWith(sort: s)),
-                itemBuilder: (_) => [for (final (v, l) in _sorts) PopupMenuItem(value: v, child: Text(l))],
+                onPressed: () => _openSort(q),
               )),
-              PopupMenuButton<String>(
+              IconButton(
                 tooltip: 'Show',
-                icon: Icon(PhosphorIconsRegular.funnel, color: c.text),
-                onSelected: (v) => switch (v) {
-                  'archived' => _setQuery(q.copyWith(archived: q.archived == 'true' ? 'false' : 'true')),
-                  'past' => _setQuery(q.copyWith(lifecycle: q.lifecycle == 'owned' ? 'any' : 'owned')),
-                  _ => context.push('/portfolio'),
-                },
-                itemBuilder: (_) => [
-                  CheckedPopupMenuItem(value: 'archived', checked: q.archived == 'true', child: const Text('Archived items')),
-                  CheckedPopupMenuItem(value: 'past', checked: q.lifecycle != 'owned', child: const Text('Include returned, sold, gifted')),
-                  const PopupMenuItem(value: 'portfolio', child: Text('Portfolio summary')),
-                ],
+                onPressed: () => _openFilters(q),
+                icon: Badge(
+                  // A dot while anything beyond the default list is showing.
+                  isLabelVisible: q.archived == 'true' || q.lifecycle != 'owned',
+                  smallSize: 8,
+                  backgroundColor: c.accent,
+                  child: Icon(PhosphorIconsRegular.funnel, color: c.text),
+                ),
               ),
               const GuideButton(size: 34),
             ]),
