@@ -6,7 +6,7 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { accessLog, errorHandler, notFoundHandler, requestId } from './middleware/common.js';
 import { adminRoutes, publicRoutes, userRoutes, webhookRoutes } from './routes/index.js';
-import { assetLinks, emailConfirmedPage, logoImage, resetPasswordPage } from './pages/auth-pages.js';
+import { accountDeletionPage, accountDeletionVerifyPage, assetLinks, emailConfirmedPage, logoImage, resetPasswordPage } from './pages/auth-pages.js';
 
 export function createApp(): Express {
   const app = express();
@@ -41,6 +41,9 @@ export function createApp(): Express {
   app.get('/brand/logo.png', logoImage);
   app.get('/auth/confirmed', emailConfirmedPage);
   app.get('/auth/reset-password', resetPasswordPage);
+  // Delete an account without the app (Google Play's data deletion URL).
+  app.get('/account-deletion', accountDeletionPage);
+  app.get('/account-deletion/verify', accountDeletionVerifyPage);
 
   app.use('/v1', webhookRoutes());
   app.use('/v1', publicRoutes());

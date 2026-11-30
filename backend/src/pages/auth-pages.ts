@@ -47,6 +47,7 @@ function page(res: Response, title: string, body: string, script = '') {
   li { color:var(--muted); padding:2px 0; } li.ok { color:var(--ok); } li::before { content:"○ "; } li.ok::before { content:"✓ "; }
   .err { color:var(--bad); font-size:14px; margin-top:10px; min-height:1em; }
   .hidden { display:none; }
+  a { color:var(--accent); }
 </style></head>
 <body><main><div class="brand"><img class="logo" src="/brand/logo.png" alt="">Warrantra</div>${body}</main>
 ${script ? `<script nonce="${nonce}">${script}</script>` : ''}
@@ -167,4 +168,67 @@ export function logoImage(_req: Request, res: Response) {
   res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
   res.setHeader('Cache-Control', 'public, max-age=604800');
   res.type('png').send(LOGO_PNG);
+}
+
+const fetchJson = `function post(path, body){ return fetch(path, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) })
+       .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); }); }`;
+
+/** Delete an account without the app (Google Play requirement). Step 1: ask for the email. */
+export function accountDeletionPage(_req: Request, res: Response) {
+  page(
+    res,
+    'Delete your account',
+    `<div id="form"><h1>Delete your Warrantra account</h1>
+       <p>Enter the email you use for Warrantra. We'll send a link to confirm it's you.</p>
+       <p>Deleting removes your purchases, documents, reminders and claims. Some billing and legal records are kept as our retention schedule requires.</p>
+       <label for="email">Email</label><input id="email" type="email" autocomplete="email">
+       <div class="err" id="err"></div>
+       <button id="go">Send confirmation link</button></div>
+     <div id="sent" class="hidden"><h1>Check your email</h1>
+       <p>If an account uses that email, a confirmation link is on its way. It works for 24 hours.</p>
+       <p>Deleting your account does not cancel a Google Play or App Store subscription. Cancel it in your store account settings.</p></div>`,
+    `${fetchJson}
+     var go = document.getElementById('go'), msg = document.getElementById('err'), em = document.getElementById('email');
+     go.addEventListener('click', function(){
+       var v = em.value.trim();
+       if (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(v)) { msg.textContent = 'Enter a valid email address.'; return; }
+       go.disabled = true; msg.textContent = '';
+       post('/v1/public/account-deletion', { email: v }).then(function(x){
+         if (x.ok) { document.getElementById('form').className='hidden'; document.getElementById('sent').className=''; return; }
+         msg.textContent = (x.j && x.j.error && x.j.error.message) || 'Something went wrong. Try again.'; go.disabled = false;
+       }).catch(function(){ msg.textContent = "Couldn't reach Warrantra. Check your connection and try again."; go.disabled = false; });
+     });`,
+  );
+}
+
+/** Step 2: the emailed link. Deleting needs a tap, so link scanners can't trigger it. */
+export function accountDeletionVerifyPage(_req: Request, res: Response) {
+  page(
+    res,
+    'Confirm account deletion',
+    `<div id="form"><h1>Delete your account?</h1>
+       <p>This permanently deletes your Warrantra account and everything in it. It can't be undone.</p>
+       <div class="err" id="err"></div>
+       <button id="go">Delete my account</button></div>
+     <div id="done" class="hidden"><h1>Your account is being deleted</h1>
+       <p id="donemsg">We've started deleting your account and its data.</p>
+       <p>Deleting your account does not cancel a Google Play or App Store subscription. Cancel it in your store account settings.</p></div>
+     <div id="bad" class="hidden"><h1>This link didn't work</h1>
+       <p id="why">It may have expired or already been used.</p>
+       <p><a href="/account-deletion">Request a new link</a></p></div>`,
+    `${fetchJson}
+     var token = new URLSearchParams(location.search).get('token');
+     history.replaceState(null, '', location.pathname);
+     function show(id){ ['form','done','bad'].forEach(function(x){ document.getElementById(x).className = x===id ? '' : 'hidden'; }); }
+     if (!token) show('bad');
+     var go = document.getElementById('go'), msg = document.getElementById('err');
+     go.addEventListener('click', function(){
+       go.disabled = true; msg.textContent = '';
+       post('/v1/public/account-deletion/verify', { token: token }).then(function(x){
+         if (x.ok) { if (x.j && x.j.data && x.j.data.message) document.getElementById('donemsg').textContent = x.j.data.message; show('done'); return; }
+         if (x.j && x.j.error && x.j.error.code === 'deletion_link_invalid') { show('bad'); return; }
+         msg.textContent = (x.j && x.j.error && x.j.error.message) || 'Something went wrong. Try again.'; go.disabled = false;
+       }).catch(function(){ msg.textContent = "Couldn't reach Warrantra. Check your connection and try again."; go.disabled = false; });
+     });`,
+  );
 }
