@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -17,6 +17,8 @@ import 'item_ui.dart';
 import 'items_providers.dart';
 import '../../guide/guide_spotlight.dart';
 import '../../guide/guide_sheet.dart';
+import 'package:warrantra/core/l10n/text.dart';
+import 'package:warrantra/core/l10n/l10n.dart';
 
 const _statusFilters = <(String?, String)>[
   (null, 'All'),
@@ -130,12 +132,12 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
             child: Row(children: [
               Expanded(child: Text('My items', style: context.t.headlineMedium)),
               GuideTarget(id: 'items.sort', child: IconButton(
-                tooltip: 'Sort',
+                tooltip: tr('Sort'),
                 icon: Icon(PhosphorIconsRegular.sortAscending, color: c.text),
                 onPressed: () => _openSort(q),
               )),
               IconButton(
-                tooltip: 'Show',
+                tooltip: tr('Show'),
                 onPressed: () => _openFilters(q),
                 icon: Badge(
                   // A dot while anything beyond the default list is showing.

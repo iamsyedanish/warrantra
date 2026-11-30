@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -18,6 +18,7 @@ import '../domain/billing.dart';
 import 'pro_unlocked.dart';
 import 'settings_providers.dart';
 import '../../guide/guide_spotlight.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 bool get _isIOS => defaultTargetPlatform == TargetPlatform.iOS;
 

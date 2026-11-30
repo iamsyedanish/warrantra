@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +17,8 @@ import '../../../core/errors/failure.dart';
 import '../domain/household.dart';
 import 'household_providers.dart';
 import '../../guide/guide_spotlight.dart';
+import 'package:warrantra/core/l10n/text.dart';
+import 'package:warrantra/core/l10n/l10n.dart';
 
 Future<String?> _ask(BuildContext context, String title, String label, {String? hint, TextInputType? type, String? Function(String)? validate, String? initial}) {
   final c = TextEditingController(text: initial);
@@ -174,7 +176,7 @@ class _WorkspaceView extends ConsumerWidget {
               trailing: canRemove(i)
                   ? IconButton(
                       icon: Icon(PhosphorIconsRegular.minusCircle, size: 20, color: c.textMuted),
-                      tooltip: 'Remove from ${w.name}',
+                      tooltip: tr('Remove from ${w.name}'),
                       onPressed: () => remove(i),
                     )
                   : null,
@@ -228,7 +230,7 @@ class _WorkspaceView extends ConsumerWidget {
             Expanded(child: Text(w.name, style: context.t.headlineSmall)),
             if (business && isAdmin)
               PopupMenuButton<String>(
-                tooltip: 'Portfolio options',
+                tooltip: tr('Portfolio options'),
                 icon: Icon(PhosphorIconsRegular.dotsThreeVertical, color: c.text),
                 onSelected: (v) => v == 'rename' ? renamePortfolio() : deletePortfolio(),
                 itemBuilder: (ctx) => [
@@ -324,7 +326,7 @@ class _WorkspaceView extends ConsumerWidget {
                 Text('${(byLoc[l.id] ?? const []).length} item${(byLoc[l.id] ?? const []).length == 1 ? '' : 's'}', style: TextStyle(fontSize: 12.5, color: c.textMuted)),
                 if (isAdmin)
                   PopupMenuButton<String>(
-                    tooltip: 'Location options',
+                    tooltip: tr('Location options'),
                     padding: EdgeInsets.zero,
                     icon: Icon(PhosphorIconsRegular.dotsThree, size: 20, color: c.textMuted),
                     onSelected: (v) => v == 'rename' ? renameLocation(l) : removeLocation(l),

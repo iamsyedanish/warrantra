@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -14,6 +14,7 @@ import '../../items/presentation/items_providers.dart';
 import '../domain/maintenance.dart';
 import 'maintenance_providers.dart';
 import '../../offline/offline_screen.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 class MaintenanceScreen extends ConsumerWidget {
   const MaintenanceScreen({super.key, this.itemId});

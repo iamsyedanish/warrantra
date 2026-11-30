@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -20,6 +20,7 @@ import '../../auth/presentation/session_controller.dart';
 import '../../claims/presentation/claims_providers.dart';
 import 'settings_providers.dart';
 import '../../guide/guide_spotlight.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 final _versionProvider = FutureProvider<String>((ref) async {
   final p = await PackageInfo.fromPlatform();
@@ -139,7 +140,7 @@ class SettingsScreen extends ConsumerWidget {
                       children: [
                         WListRow(
                           icon: PhosphorIconsRegular.globe,
-                          title: 'Region & currency',
+                          title: 'Language & region',
                           subtitle: '${m.profile.country} · ${m.profile.currency}',
                           onTap: () => context.push('/settings/region'),
                         ),

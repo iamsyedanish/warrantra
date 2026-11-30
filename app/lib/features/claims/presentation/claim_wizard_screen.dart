@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -18,6 +18,7 @@ import '../../items/presentation/items_providers.dart';
 import '../domain/claims.dart';
 import 'claims_providers.dart';
 import '../../../core/widgets/shimmer.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 /// Four steps: issue → coverage → evidence → review the facts. Then the pack.
 class ClaimWizardScreen extends ConsumerWidget {

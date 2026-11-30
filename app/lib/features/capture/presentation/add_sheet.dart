@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -18,6 +18,7 @@ import 'capture_screens.dart' show PendingScan;
 import 'upload_flow.dart';
 import '../../guide/guide_spotlight.dart';
 import '../../../core/widgets/loaders.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 enum CaptureMode { scanReceipt, upload, manual, productLabel }
 

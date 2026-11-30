@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import '../l10n/l10n.dart';
 
 /// Calendar dates are `YYYY-MM-DD` strings on the wire (no time, no timezone).
 DateTime? parseDate(Object? v) {
@@ -13,7 +14,7 @@ String? isoDate(DateTime? d) => d == null ? null : DateFormat('yyyy-MM-dd').form
 /// "Nov 29, 1:12 PM" in the phone's time zone.
 String fmtDateTime(Object? v, {String empty = '—'}) {
   final d = v is DateTime ? v : (v == null ? null : DateTime.tryParse(v.toString()));
-  return d == null ? empty : DateFormat('MMM d, h:mm a').format(d.toLocal());
+  return d == null ? empty : DateFormat.MMMd().add_jm().format(d.toLocal());
 }
 
 String fmtDate(Object? v, {String empty = '—'}) {
@@ -23,12 +24,12 @@ String fmtDate(Object? v, {String empty = '—'}) {
 
 String fmtDayShort(Object? v) {
   final d = v is DateTime ? v : parseDate(v);
-  return d == null ? '' : DateFormat('EEE, MMM d').format(d);
+  return d == null ? '' : DateFormat.MMMEd().format(d);
 }
 
 String fmtMonth(DateTime d) => DateFormat('MMM').format(d).toUpperCase();
 
-String fmtToday() => DateFormat('EEEE, MMMM d').format(DateTime.now());
+String fmtToday() => DateFormat.MMMMEEEEd().format(DateTime.now());
 
 /// Whole days from today (local calendar) to [v]; negative when past.
 int? daysUntil(Object? v) {
@@ -60,14 +61,24 @@ String fmtMoney(Object? amount, {String currency = 'USD'}) {
   if (amount == null || amount.toString().isEmpty) return '—';
   final n = num.tryParse(amount.toString());
   if (n == null) return amount.toString();
-  final symbol = switch (currency) { 'GBP' => '£', 'CAD' => 'CA\$', _ => '\$' };
-  return NumberFormat.currency(symbol: symbol, decimalDigits: 2).format(n);
+  // Symbol and separators follow the app language: €1,249.98 · 1 249,98 € · 1.249,98 €.
+  return NumberFormat.simpleCurrency(name: currency, decimalDigits: 2).format(n);
 }
 
 /// Validates a user-typed amount and normalises it to "123.45" (or null).
+/// Accepts "1,249.98", "1.249,98", "1 249,98", "1'249.95" and currency signs:
+/// the last "." or "," followed by one or two digits is the decimal mark.
 String? normalizeMoney(String input) {
-  final s = input.replaceAll(RegExp(r'[,\s$£]'), '');
+  var s = input.replaceAll(RegExp(r"[\s\u00a0\u202f'’$£€]|CHF|EUR|USD|CAD|GBP", caseSensitive: false), '');
   if (s.isEmpty) return null;
+  final m = RegExp(r'[.,](\d{1,2})$').firstMatch(s);
+  if (m == null) {
+    // No decimals. The language's own decimal mark can't be a thousands separator
+    // here ("12.345" in English, "12,345" in French/German is a typo, not 12345).
+    final decimalMark = L10n.lang == AppLang.en ? '.' : ',';
+    if (s.contains(decimalMark)) return null;
+  }
+  s = m != null ? '${s.substring(0, m.start).replaceAll(RegExp('[.,]'), '')}.${m.group(1)}' : s.replaceAll(RegExp('[.,]'), '');
   if (!RegExp(r'^\d{1,10}(\.\d{1,2})?$').hasMatch(s)) return null;
   final parts = s.split('.');
   return '${parts[0]}.${(parts.length > 1 ? parts[1] : '').padRight(2, '0')}';
@@ -90,7 +101,7 @@ DateTime durationEndDate(DateTime start, int months) {
 /// Forms must block on this instead of silently dropping the value.
 bool isBadMoney(String input) => input.trim().isNotEmpty && normalizeMoney(input) == null;
 
-const badMoneyMessage = 'Use numbers only, like 749.99';
+const badMoneyMessage = 'Use numbers only, like 749.99 or 749,99';
 
 String fmtBytes(num? bytes) {
   if (bytes == null) return '—';

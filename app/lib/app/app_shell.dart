@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -16,6 +16,10 @@ import '../features/guide/guide_spotlight.dart';
 import '../core/storage/secure_store.dart' show sharedPrefsProvider;
 import '../features/household/presentation/household_providers.dart';
 import '../features/capture/presentation/capture_providers.dart';
+import 'package:warrantra/core/l10n/text.dart';
+import '../core/l10n/l10n.dart';
+import '../core/l10n/language.dart';
+import '../features/account/presentation/account_providers.dart';
 
 /// Bottom tabs (Home, Items, Vault, Settings) with the center Add button.
 class AppShell extends ConsumerStatefulWidget {
@@ -35,6 +39,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       guideTourRequests.addListener(_runTour);
+      unawaited(_syncLanguage());
       final push = PushService.instance;
       // A tapped reminder opens its item (or the Action Center): from the
       // background via the stream, from closed via the launch tap.
@@ -121,6 +126,27 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
     } else {
       context.push('/items/$itemId');
     }
+  }
+
+  /// Saves the app language on the account, so emails and notifications use it.
+  Future<void> _syncLanguage() async {
+    try {
+      final me = await ref.read(meProvider.future);
+      final code = L10n.lang.code;
+      if (me.profile.locale != code) {
+        await ref.read(accountRepositoryProvider).updateProfile({'locale': code});
+        ref.invalidate(meProvider);
+      }
+    } catch (_) {
+      // Retried on the next start; nothing depends on it right now.
+    }
+  }
+
+  @override
+  void didChangeLocales(List<Locale>? locales) {
+    // The phone's language changed; follow it if the app is set to.
+    ref.read(languageProvider.notifier).refreshSystem();
+    unawaited(_syncLanguage());
   }
 
   @override

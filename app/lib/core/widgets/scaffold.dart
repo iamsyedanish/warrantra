@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import 'shimmer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +9,7 @@ import '../errors/failure.dart';
 import '../theme/tokens.dart';
 import 'buttons.dart';
 import 'display.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 /// Standard pushed screen: back/close button, title, optional actions,
 /// scrollable body and a pinned bottom action area.

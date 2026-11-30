@@ -1,5 +1,5 @@
 import 'package:app_settings/app_settings.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -7,6 +7,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../app/device_registration.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/push/push_service.dart';
+import '../../../core/l10n/language.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/display.dart';
@@ -14,6 +16,7 @@ import '../../../core/widgets/scaffold.dart';
 import '../../account/domain/account.dart';
 import '../../account/presentation/account_providers.dart';
 import '../../guide/guide_spotlight.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 /// Settings that change instantly on screen and save in the background.
 /// If the save fails, the old value comes back with a message.
@@ -595,12 +598,33 @@ class _RegionState extends ConsumerState<RegionScreen> with _InstantSave {
     ('US', '🇺🇸', 'United States', 'USD'),
     ('CA', '🇨🇦', 'Canada', 'CAD'),
     ('GB', '🇬🇧', 'United Kingdom', 'GBP'),
+    ('FR', '🇫🇷', 'France', 'EUR'),
+    ('DE', '🇩🇪', 'Germany', 'EUR'),
+    ('AT', '🇦🇹', 'Austria', 'EUR'),
+    ('BE', '🇧🇪', 'Belgium', 'EUR'),
+    ('LU', '🇱🇺', 'Luxembourg', 'EUR'),
+    ('CH', '🇨🇭', 'Switzerland', 'CHF'),
   ];
   static const _currencies = [
     ('USD', r'$', 'US dollar'),
     ('CAD', r'$', 'Canadian dollar'),
     ('GBP', '£', 'British pound'),
+    ('EUR', '€', 'Euro'),
+    ('CHF', 'Fr', 'Swiss franc'),
   ];
+  static const _languages = [
+    ('system', '📱', 'Same as phone'),
+    ('en', 'EN', 'English'),
+    ('fr', 'FR', 'Français'),
+    ('de', 'DE', 'Deutsch'),
+  ];
+
+  void _setLanguage(String choice) {
+    final ctl = ref.read(languageProvider.notifier);
+    ctl.set(choice);
+    // Emails and notifications follow the language actually shown.
+    save('locale', ref.read(appLangProvider).code, {'locale': ref.read(appLangProvider).code});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -636,7 +660,7 @@ class _RegionState extends ConsumerState<RegionScreen> with _InstantSave {
           height: 40,
           alignment: Alignment.center,
           decoration: BoxDecoration(color: c.accentSoft, borderRadius: BorderRadius.circular(12)),
-          child: Text(text, style: TextStyle(fontSize: text.length > 1 ? 20 : 18, fontWeight: FontWeight.w600, color: c.accentSoftText)),
+          child: Text(text, style: TextStyle(fontSize: text.runes.first > 0x2000 ? 20 : (text.length > 1 ? 14 : 18), fontWeight: FontWeight.w600, color: c.accentSoftText)),
         );
     List<Widget> rows(List<Widget> items) => [
           for (var i = 0; i < items.length; i++) ...[
@@ -645,8 +669,9 @@ class _RegionState extends ConsumerState<RegionScreen> with _InstantSave {
           ],
         ];
 
+    final langChoice = ref.watch(languageProvider).choice;
     return WScreen(
-      title: 'Region & currency',
+      title: 'Language & region',
       children: [
         AsyncBody<Me>(
           value: me,
@@ -666,6 +691,24 @@ class _RegionState extends ConsumerState<RegionScreen> with _InstantSave {
                     const SizedBox(height: 6),
                     Text('New purchases default to $currency. Reminders follow ${m.profile.timezone}.', style: WHeroCard.muted()),
                   ],
+                ),
+                const SizedBox(height: 22),
+                const WSectionHeader('Language'),
+                WCard(
+                  child: Column(
+                    children: rows([
+                      for (final (code, mark, name) in _languages)
+                        choice(
+                          lead: badge(mark),
+                          title: name,
+                          sub: code == 'system' ? 'Follows your phone’s language' : (code == 'en' ? 'English' : code == 'fr' ? 'French' : 'German'),
+                          selected: code == langChoice,
+                          onTap: () {
+                            if (code != langChoice) _setLanguage(code);
+                          },
+                        ),
+                    ]),
+                  ),
                 ),
                 const SizedBox(height: 22),
                 const WSectionHeader('Country'),

@@ -14,6 +14,7 @@ class Profile {
     required this.onboardingCompleted,
     this.aiSuspendedUntil,
     this.aiSuspensionReason,
+    this.locale = 'en',
   });
   final String id;
   final String email;
@@ -28,6 +29,8 @@ class Profile {
   final bool onboardingCompleted;
   final DateTime? aiSuspendedUntil;
   final String? aiSuspensionReason;
+  /// App language saved on the account (emails and notifications use it).
+  final String locale;
 
   String get name => displayName.isNotEmpty ? displayName : email.split('@').first;
   bool get aiSuspended => aiSuspendedUntil != null && aiSuspendedUntil!.isAfter(DateTime.now());

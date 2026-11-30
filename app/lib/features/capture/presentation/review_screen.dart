@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -18,6 +18,7 @@ import '../../items/presentation/items_providers.dart';
 import '../domain/capture.dart';
 import 'capture_providers.dart';
 import '../../../core/widgets/shimmer.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 /// Step 1 of 2: check every extracted field, choose the lines to track.
 class ReviewScreen extends ConsumerWidget {

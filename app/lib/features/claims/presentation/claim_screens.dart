@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -21,6 +21,8 @@ import 'claim_wizard_screen.dart';
 import 'claims_providers.dart';
 import '../../guide/guide_spotlight.dart';
 import '../../../core/widgets/shimmer.dart';
+import 'package:warrantra/core/l10n/text.dart';
+import 'package:warrantra/core/l10n/l10n.dart';
 
 Widget _loadClaim(WidgetRef ref, String id, String title, Widget Function(Claim) build) {
   final c = ref.watch(claimProvider(id));
@@ -201,7 +203,7 @@ class ClaimDetailScreen extends ConsumerWidget {
             );
         return WScreen(
           title: 'Claim',
-          actions: [WIconButton(PhosphorIconsRegular.pencilSimple, tooltip: 'Update', onPressed: () => _edit(context, ref, cl))],
+          actions: [WIconButton(PhosphorIconsRegular.pencilSimple, tooltip: tr('Update'), onPressed: () => _edit(context, ref, cl))],
           bottom: Column(mainAxisSize: MainAxisSize.min, children: [
             if (cl.outcome == null && cl.sent) ...[WButton('Record outcome', onPressed: () => context.push('/outcomes/new?claim=${cl.id}')), const SizedBox(height: 8)],
             if (!cl.snapshotReviewed)
@@ -272,7 +274,7 @@ class ClaimsListScreen extends ConsumerWidget {
     final claims = ref.watch(claimsProvider);
     return WScreen(
       title: 'Claims',
-      actions: [WIconButton(PhosphorIconsRegular.chartBar, tooltip: 'Outcomes', onPressed: () => context.push('/outcomes'))],
+      actions: [WIconButton(PhosphorIconsRegular.chartBar, tooltip: tr('Outcomes'), onPressed: () => context.push('/outcomes'))],
       children: [
         AsyncBody<List<Claim>>(
           value: claims,
@@ -492,7 +494,7 @@ class _OutcomeFormScreenState extends ConsumerState<OutcomeFormScreen> {
               title: docName(proof!.$2, 'claim_evidence'),
               subtitle: 'Attached',
               caret: false,
-              trailing: IconButton(icon: const Icon(PhosphorIconsRegular.x, size: 18), tooltip: 'Remove', onPressed: () => setState(() => proof = null)),
+              trailing: IconButton(icon: const Icon(PhosphorIconsRegular.x, size: 18), tooltip: tr('Remove'), onPressed: () => setState(() => proof = null)),
             )
           else
             WButton.secondary('Attach the document', icon: PhosphorIconsRegular.paperclip, onPressed: _attachProof),

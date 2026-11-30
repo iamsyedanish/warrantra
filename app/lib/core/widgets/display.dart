@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../theme/tokens.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 enum WTagKind { accent, neutral, outline, urgent, danger }
 
