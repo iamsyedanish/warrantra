@@ -28,3 +28,23 @@ describe('European receipts', () => {
     expect(V.ProfilePatch.safeParse({ locale: 'es' }).success).toBe(false);
   });
 });
+
+import { renderClaimText } from '../../src/services/claim.service.js';
+describe('claim pack language', () => {
+  const claim = { claim_kind: 'warranty_repair', item_label: 'Bosch Serie 6', issue_description: 'Startet nicht', issue_started_on: '2026-11-02' };
+  const facts = { product: { name: 'Bosch Serie 6', brand: 'Bosch' }, purchase: { retailer: 'MediaMarkt', price: '649.00', currency: 'EUR' },
+    coverage: { coverage_type: 'manufacturer', term_kind: 'duration', date_certainty: 'estimated' } };
+  it('is written in German for a German account', () => {
+    const t = renderClaimText(claim, facts, [{ filename: 'beleg.pdf', file_type: 'receipt' }], 'de');
+    expect(t).toContain('Subject: Anfrage zur Garantieleistung — Bosch Serie 6');
+    expect(t).toContain('PRODUKT');
+    expect(t).toContain('Art: Hersteller');
+    expect(t).toContain('1. Beleg: beleg.pdf');
+    expect(t).not.toContain('Not recorded');
+  });
+  it('is written in French for a French account', () => {
+    const t = renderClaimText(claim, facts, [], 'fr');
+    expect(t).toContain('PROBLÈME');
+    expect(t).toContain('Aucune pièce jointe');
+  });
+});

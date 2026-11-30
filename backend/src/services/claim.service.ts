@@ -5,6 +5,8 @@
  * defects, rights, proof, dates or eligibility.
  */
 import PDFKit from 'pdfkit';
+import type { Lang } from '../lib/i18n.js';
+import { langOfUser } from './locale.js';
 import { PDFDocument } from 'pdf-lib';
 import type { z } from 'zod';
 import { env } from '../config/env.js';
@@ -24,6 +26,64 @@ export const TEMPLATE_VERSION = 'claim-template-v1';
 const DISCLAIMER =
   'Prepared by the customer using Warrantra. Warrantra is not an insurer, lawyer or manufacturer, does not submit claims, ' +
   'and does not determine eligibility or legal rights. Facts above were reviewed by the customer; items marked "estimated" or "unknown" were not verified.';
+
+/** The claim pack in the customer's language (it goes to a shop or maker in their country). */
+const PACK: Record<Lang, Record<string, string>> = {
+  en: {
+    subjectReturn: 'Return request', subjectWarranty: 'Warranty service request', notRecorded: 'Not recorded',
+    PRODUCT: 'PRODUCT', product: 'Product', brand: 'Brand', model: 'Model number', serial: 'Serial number',
+    PURCHASE: 'PURCHASE', retailer: 'Retailer', order: 'Order number', purchaseDate: 'Purchase date', deliveryDate: 'Delivery date',
+    price: 'Price paid', estimatedAllocation: ' (estimated allocation from a multi-item receipt)',
+    SENT: 'SENT TO', provider: 'Provider', contact: 'Contact',
+    COVERAGE: 'COVERAGE (as recorded by the customer)', type: 'Type', term: 'Term', start: 'Start', end: 'End', certainty: 'Date certainty',
+    policy: 'Policy number', conditions: 'Conditions',
+    ISSUE: 'ISSUE', startedOn: 'Started on', description: "Description (customer's words)",
+    EVIDENCE: 'EVIDENCE INCLUDED', none: 'None attached',
+    REQUEST: 'REQUEST', ask: 'Please let me know whether this product is eligible for service under the applicable terms, and what the next steps are.',
+    disclaimer: DISCLAIMER, title: 'Claim information', generated: 'Generated',
+  },
+  fr: {
+    subjectReturn: 'Demande de retour', subjectWarranty: 'Demande d’intervention sous garantie', notRecorded: 'Non renseigné',
+    PRODUCT: 'PRODUIT', product: 'Produit', brand: 'Marque', model: 'Référence du modèle', serial: 'Numéro de série',
+    PURCHASE: 'ACHAT', retailer: 'Vendeur', order: 'Numéro de commande', purchaseDate: 'Date d’achat', deliveryDate: 'Date de livraison',
+    price: 'Prix payé', estimatedAllocation: ' (part estimée d’un reçu à plusieurs articles)',
+    SENT: 'DESTINATAIRE', provider: 'Fournisseur', contact: 'Contact',
+    COVERAGE: 'GARANTIE (telle que déclarée par le client)', type: 'Type', term: 'Durée', start: 'Début', end: 'Fin', certainty: 'Fiabilité des dates',
+    policy: 'Numéro de contrat', conditions: 'Conditions',
+    ISSUE: 'PROBLÈME', startedOn: 'Depuis le', description: 'Description (mots du client)',
+    EVIDENCE: 'PIÈCES JOINTES', none: 'Aucune pièce jointe',
+    REQUEST: 'DEMANDE', ask: 'Merci de m’indiquer si ce produit peut être pris en charge selon les conditions applicables, et quelles sont les prochaines étapes.',
+    disclaimer: 'Préparé par le client avec Warrantra. Warrantra n’est ni un assureur, ni un avocat, ni un fabricant, ne dépose pas de réclamation et ne décide ni de l’éligibilité ni des droits. Les faits ci-dessus ont été vérifiés par le client ; les éléments marqués « estimé » ou « inconnu » n’ont pas été vérifiés.',
+    title: 'Informations de réclamation', generated: 'Généré le',
+  },
+  de: {
+    subjectReturn: 'Rückgabeanfrage', subjectWarranty: 'Anfrage zur Garantieleistung', notRecorded: 'Nicht erfasst',
+    PRODUCT: 'PRODUKT', product: 'Produkt', brand: 'Marke', model: 'Modellnummer', serial: 'Seriennummer',
+    PURCHASE: 'KAUF', retailer: 'Händler', order: 'Bestellnummer', purchaseDate: 'Kaufdatum', deliveryDate: 'Lieferdatum',
+    price: 'Bezahlter Preis', estimatedAllocation: ' (geschätzter Anteil eines Belegs mit mehreren Artikeln)',
+    SENT: 'EMPFÄNGER', provider: 'Anbieter', contact: 'Kontakt',
+    COVERAGE: 'GARANTIE (laut Angaben des Kunden)', type: 'Art', term: 'Laufzeit', start: 'Beginn', end: 'Ende', certainty: 'Datumssicherheit',
+    policy: 'Vertragsnummer', conditions: 'Bedingungen',
+    ISSUE: 'PROBLEM', startedOn: 'Seit', description: 'Beschreibung (Worte des Kunden)',
+    EVIDENCE: 'BEIGEFÜGTE NACHWEISE', none: 'Keine Anhänge',
+    REQUEST: 'ANFRAGE', ask: 'Bitte teilen Sie mir mit, ob dieses Produkt nach den geltenden Bedingungen für eine Leistung in Frage kommt und wie es weitergeht.',
+    disclaimer: 'Vom Kunden mit Warrantra erstellt. Warrantra ist weder Versicherer noch Anwalt noch Hersteller, reicht keine Ansprüche ein und entscheidet weder über Anspruchsberechtigung noch über Rechte. Die obigen Angaben wurden vom Kunden geprüft; als „geschätzt“ oder „unbekannt“ markierte Angaben wurden nicht überprüft.',
+    title: 'Angaben zur Reklamation', generated: 'Erstellt am',
+  },
+};
+
+/** Stored codes ("manufacturer", "estimated") worded for the pack. */
+const CODES: Record<Lang, Record<string, string>> = {
+  en: {},
+  fr: { manufacturer: 'fabricant', retailer: 'vendeur', extended: 'extension', protection_plan: 'extension de garantie', card_benefit: 'avantage carte',
+        duration: 'durée', fixed_date: 'date fixe', lifetime: 'à vie', conditional: 'sous conditions', unknown: 'inconnue',
+        verified: 'vérifiée', confirmed: 'confirmée', estimated: 'estimée', receipt: 'reçu', warranty: 'garantie', manual: 'mode d’emploi',
+        invoice: 'facture', photo: 'photo', claim_evidence: 'preuve', other: 'autre' },
+  de: { manufacturer: 'Hersteller', retailer: 'Händler', extended: 'verlängert', protection_plan: 'Schutzversicherung', card_benefit: 'Kartenvorteil',
+        duration: 'Dauer', fixed_date: 'festes Datum', lifetime: 'lebenslang', conditional: 'bedingt', unknown: 'unbekannt',
+        verified: 'geprüft', confirmed: 'bestätigt', estimated: 'geschätzt', receipt: 'Beleg', warranty: 'Garantie', manual: 'Anleitung',
+        invoice: 'Rechnung', photo: 'Foto', claim_evidence: 'Nachweis', other: 'Sonstiges' },
+};
 
 export async function createClaim(db: Db, userId: string, body: z.infer<typeof ClaimCreateBody>) {
   const item = check(await db.from('items').select('id, name, brand, brand_id').eq('id', body.item_id).maybeSingle()) as Row | null;
@@ -91,28 +151,29 @@ function reviewedFacts(claim: Row): Record<string, any> {
   return snap.reviewed as Record<string, any>;
 }
 
-const val = (v: unknown) => (v === null || v === undefined || v === '' ? 'Not recorded' : String(v));
-
-/** Deterministic factual template (no AI). */
-export function renderClaimText(claim: Row, facts: Record<string, any>, evidence: Array<{ filename: string; file_type: string; caption?: string | null }>): string {
+/** Deterministic factual template (no AI), in [lang]. */
+export function renderClaimText(claim: Row, facts: Record<string, any>, evidence: Array<{ filename: string; file_type: string; caption?: string | null }>, lang: Lang = 'en'): string {
+  const L = PACK[lang];
+  const val = (v: unknown) => (v === null || v === undefined || v === '' ? L.notRecorded : String(v));
+  const code = (v: unknown) => (v === null || v === undefined || v === '' ? L.notRecorded : (CODES[lang][String(v)] ?? String(v)));
   const p = facts.product ?? {};
   const pu = facts.purchase ?? {};
   const c = facts.coverage ?? null;
   const lines = [
-    `Subject: ${claim.claim_kind === 'return_refund' ? 'Return request' : 'Warranty service request'} — ${val(p.name ?? claim.item_label)}`,
+    `Subject: ${claim.claim_kind === 'return_refund' ? L.subjectReturn : L.subjectWarranty} — ${val(p.name ?? claim.item_label)}`,
     '',
-    'PRODUCT',
-    `  Product: ${val(p.name ?? claim.item_label)}`,
-    `  Brand: ${val(p.brand)}`,
-    `  Model number: ${val(p.model_number)}`,
-    `  Serial number: ${val(p.serial_number)}`,
+    L.PRODUCT,
+    `  ${L.product}: ${val(p.name ?? claim.item_label)}`,
+    `  ${L.brand}: ${val(p.brand)}`,
+    `  ${L.model}: ${val(p.model_number)}`,
+    `  ${L.serial}: ${val(p.serial_number)}`,
     '',
-    'PURCHASE',
-    `  Retailer: ${val(pu.retailer)}`,
-    `  Order number: ${val(pu.order_number)}`,
-    `  Purchase date: ${val(pu.purchase_date)}`,
-    `  Delivery date: ${val(pu.delivery_date)}`,
-    `  Price paid: ${pu.price ? `${pu.price} ${val(pu.currency)}${pu.price_is_estimated ? ' (estimated allocation from a multi-item receipt)' : ''}` : 'Not recorded'}`,
+    L.PURCHASE,
+    `  ${L.retailer}: ${val(pu.retailer)}`,
+    `  ${L.order}: ${val(pu.order_number)}`,
+    `  ${L.purchaseDate}: ${val(pu.purchase_date)}`,
+    `  ${L.deliveryDate}: ${val(pu.delivery_date)}`,
+    `  ${L.price}: ${pu.price ? `${pu.price} ${val(pu.currency)}${pu.price_is_estimated ? L.estimatedAllocation : ''}` : L.notRecorded}`,
     '',
   ];
   // Who the customer is sending this to, as entered for this claim.
@@ -120,39 +181,40 @@ export function renderClaimText(claim: Row, facts: Record<string, any>, evidence
   const contactBits = ['phone', 'email', 'url', 'address'].map((k) => contact[k]).filter((v) => typeof v === 'string' && v.trim());
   if (claim.provider_name || contactBits.length) {
     lines.push(
-      'SENT TO',
-      `  Provider: ${val(claim.provider_name)}`,
-      `  Contact: ${contactBits.length ? contactBits.join(' · ') : 'Not recorded'}`,
+      L.SENT,
+      `  ${L.provider}: ${val(claim.provider_name)}`,
+      `  ${L.contact}: ${contactBits.length ? contactBits.join(' · ') : L.notRecorded}`,
       '',
     );
   }
   if (c) {
     lines.push(
-      'COVERAGE (as recorded by the customer)',
-      `  Type: ${val(c.coverage_type)}  Provider: ${val(c.provider_name ?? claim.provider_name)}`,
-      `  Term: ${val(c.term_kind)}  Start: ${val(c.start_date)}  End: ${val(c.end_date)}  Date certainty: ${val(c.date_certainty)}`,
-      `  Policy number: ${val(c.policy_number)}`,
-      c.conditional_terms ? `  Conditions: ${c.conditional_terms}` : '',
+      L.COVERAGE,
+      `  ${L.type}: ${code(c.coverage_type)}  ${L.provider}: ${val(c.provider_name ?? claim.provider_name)}`,
+      `  ${L.term}: ${code(c.term_kind)}  ${L.start}: ${val(c.start_date)}  ${L.end}: ${val(c.end_date)}  ${L.certainty}: ${code(c.date_certainty)}`,
+      `  ${L.policy}: ${val(c.policy_number)}`,
+      c.conditional_terms ? `  ${L.conditions}: ${c.conditional_terms}` : '',
       '',
     );
   }
   lines.push(
-    'ISSUE',
-    `  Started on: ${val(claim.issue_started_on)}`,
-    `  Description (customer's words): ${val(claim.issue_description)}`,
+    L.ISSUE,
+    `  ${L.startedOn}: ${val(claim.issue_started_on)}`,
+    `  ${L.description}: ${val(claim.issue_description)}`,
     '',
-    'EVIDENCE INCLUDED',
-    ...(evidence.length ? evidence.map((e, i) => `  ${i + 1}. ${e.file_type}: ${e.filename}${e.caption ? ` — ${e.caption}` : ''}`) : ['  None attached']),
+    L.EVIDENCE,
+    ...(evidence.length ? evidence.map((e, i) => `  ${i + 1}. ${code(e.file_type)}: ${e.filename}${e.caption ? ` — ${e.caption}` : ''}`) : [`  ${L.none}`]),
     '',
-    'REQUEST',
-    '  Please let me know whether this product is eligible for service under the applicable terms, and what the next steps are.',
+    L.REQUEST,
+    `  ${L.ask}`,
     '',
-    DISCLAIMER,
+    L.disclaimer,
   );
-  return lines.filter((l) => l !== '').join('\n').replace(/\n(PRODUCT|PURCHASE|COVERAGE|ISSUE|EVIDENCE|REQUEST)/g, '\n\n$1');
+  const headings = [L.PRODUCT, L.PURCHASE, L.SENT, L.COVERAGE, L.ISSUE, L.EVIDENCE, L.REQUEST].map((h) => (h ?? '').split(' ')[0] ?? '');
+  return lines.filter((l) => l !== '').join('\n').replace(new RegExp(`\\n(${headings.join('|')})`, 'g'), '\n\n$1');
 }
 
-function textToPdf(text: string, title: string): Promise<Buffer> {
+function textToPdf(text: string, title: string, lang: Lang = 'en'): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const doc = new PDFKit({ size: 'LETTER', margin: 54, info: { Title: title, Producer: 'Warrantra' } });
     const chunks: Buffer[] = [];
@@ -160,11 +222,11 @@ function textToPdf(text: string, title: string): Promise<Buffer> {
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', reject);
     doc.fontSize(16).text(title);
-    doc.moveDown(0.5).fontSize(10).fillColor('#444').text(`Generated ${new Date().toISOString().slice(0, 10)} · ${TEMPLATE_VERSION}`);
+    doc.moveDown(0.5).fontSize(10).fillColor('#444').text(`${PACK[lang].generated} ${new Date().toISOString().slice(0, 10)} · ${TEMPLATE_VERSION}`);
     doc.moveDown().fillColor('#000').fontSize(11);
     for (const line of text.split('\n')) {
       // Section headings: an ALL-CAPS label, optionally followed by a note in brackets.
-      if (/^[A-Z][A-Z ]{2,}(\s\([^)]*\))?$/.test(line.trim())) doc.moveDown(0.4).font('Helvetica-Bold').text(line.trim()).font('Helvetica');
+      if (/^\p{Lu}[\p{Lu} ]{2,}(\s\([^)]*\))?$/u.test(line.trim())) doc.moveDown(0.4).font('Helvetica-Bold').text(line.trim()).font('Helvetica');
       else doc.text(line);
     }
     doc.end();
@@ -182,9 +244,10 @@ export async function generatePack(db: Db, userId: string, claimId: string, form
     .select('caption, sort_order, include_in_pack, attachments(id, storage_path, file_type, original_filename, verified_mime_type, processing_state)')
     .eq('claim_id', claimId).eq('include_in_pack', true).order('sort_order')) as unknown as Array<Row & { attachments: Row }>;
   const evidence = links.filter((l) => l.attachments?.processing_state === 'ready');
+  const lang = await langOfUser(userId);
   const text = renderClaimText(claim, facts, evidence.map((l) => ({
     filename: String(l.attachments.original_filename ?? 'document'), file_type: String(l.attachments.file_type), caption: l.caption as string | null,
-  })));
+  })), lang);
 
   let bytes: Buffer;
   let contentType: string;
@@ -192,7 +255,7 @@ export async function generatePack(db: Db, userId: string, claimId: string, form
     bytes = Buffer.from(text, 'utf8');
     contentType = 'text/plain';
   } else {
-    let pdf = await textToPdf(text, `Claim information — ${claim.item_label}`);
+    let pdf = await textToPdf(text, `${PACK[lang].title} — ${claim.item_label}`, lang);
     if (level === 'assembled' && evidence.length) {
       // Assembled evidence package: append chosen originals (PDF pages / JPEG / PNG).
       const out = await PDFDocument.load(pdf);
@@ -265,8 +328,9 @@ export async function aiDraft(db: Db, userId: string, claimId: string, idempoten
     throw unprocessable('content_not_allowed', 'The issue description cannot be used for an AI draft. You can still export the factual template.');
   }
 
+  const language = { en: 'English', fr: 'French', de: 'German' }[await langOfUser(userId)];
   const prompt = `<facts>\n${JSON.stringify(facts).slice(0, 12_000)}\n</facts>\n<issue>\n${String(claim.issue_description).slice(0, 5000)}\n</issue>\n` +
-    `Claim type: ${claim.claim_kind}. Provider: ${claim.provider_name ?? '[provider name]'}.`;
+    `<language>${language}</language>\nClaim type: ${claim.claim_kind}. Provider: ${claim.provider_name ?? '[provider name]'}.`;
   try {
     const { text, usage } = await generateText({ system: CLAIM_DRAFT_SYSTEM, prompt, maxTokens: env().AI_CLAIM_DRAFT_MAX_TOKENS });
     if (!isClaimLetter(text)) {

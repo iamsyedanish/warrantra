@@ -22,6 +22,17 @@ void main() {
     expect(tr('Coverage ends in 27 days'), 'Garantie endet in 27 Tagen');
   });
 
+  test('capitals, joined parts and short templates', () {
+    L10n.lang = AppLang.fr;
+    expect(tr('RECENT PURCHASES'), 'ACHATS RÉCENTS');
+    expect(tr('Sony TV · Request the return by this date'), 'Sony TV · Demandez le retour avant cette date');
+    expect(tr('3 of 5'), '3 sur 5');
+    expect(tr('6 of 500 items · 1.2 MB of 1.00 GB'), '6 articles sur 500 · 1.2 MB sur 1.00 GB');
+    expect(tr('Lord of the Rings'), 'Lord of the Rings');
+    expect(tr('Defaults to EUR'), 'Par défaut en EUR');
+    expect(tr('1 thing needs your attention'), '1 chose demande votre attention');
+  });
+
   test('names people typed are left alone', () {
     L10n.lang = AppLang.fr;
     expect(tr('Sony WH-1000XM6 Headphones'), 'Sony WH-1000XM6 Headphones');
