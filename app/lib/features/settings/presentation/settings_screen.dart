@@ -320,7 +320,13 @@ class SwitchAccountScreen extends ConsumerWidget {
     );
     return WScreen(
       title: 'Switch account',
-      bottom: WButton('Sign out and switch', onPressed: () => signOutEverywhere(context, ref)),
+      bottom: WButton('Sign out and switch', onPressed: () async {
+        final ok = await confirmDialog(context,
+            title: 'Sign out and switch?',
+            message: 'Cached items, documents and drafts are cleared from this phone, and reminders for this account stop here until you sign back in.',
+            confirm: 'Sign out');
+        if (ok && context.mounted) await signOutEverywhere(context, ref);
+      }),
       children: [
         if (me != null)
           WCard(

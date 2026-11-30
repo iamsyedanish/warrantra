@@ -72,7 +72,7 @@ class PlanScreen extends ConsumerWidget {
             final lapsed = !p.isPro && p.state == 'expired';
             final status = p.isPro
                 ? (p.willNotRenew
-                    ? 'Renewal off. Pro access continues until ${fmtDate(p.validUntil)}. Then Free limits apply; nothing is deleted.'
+                    ? 'Renewal off. ${p.code == 'business_pilot' ? 'Business pilot' : 'Pro'} access continues until ${fmtDate(p.validUntil)}. Then Free limits apply; nothing is deleted.'
                     : 'Renews ${fmtDate(p.validUntil)} · confirmed by our server')
                 : lapsed
                     ? 'Pro ended ${fmtDate(p.validUntil)}. Your items, files, export and reminders stay. Adding past ${u.itemsLimit} items and AI reads are paused.'

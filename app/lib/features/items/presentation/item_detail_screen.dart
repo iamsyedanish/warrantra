@@ -384,6 +384,8 @@ class _ItemMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = item.summary;
+    // Property portfolios are a Business pilot feature; Pro alone doesn't include them.
+    final business = ref.watch(meProvider).value?.plan.code == 'business_pilot';
     return PopupMenuButton<String>(
       icon: Icon(PhosphorIconsRegular.dotsThreeVertical, color: context.w.text),
       onSelected: (v) async {
@@ -414,6 +416,8 @@ class _ItemMenu extends ConsumerWidget {
             }
           case 'share':
             context.push('/household?share=${s.id}');
+          case 'property':
+            context.push('/portfolio?share=${s.id}');
           case 'delete':
             final ok = await confirmDialog(context,
                 title: 'Delete ${s.name}?',
@@ -438,6 +442,7 @@ class _ItemMenu extends ConsumerWidget {
         const PopupMenuItem(value: 'edit', child: Text('Edit details')),
         const PopupMenuItem(value: 'lifecycle', child: Text('Returned, sold or gifted…')),
         const PopupMenuItem(value: 'share', child: Text('Share with household')),
+        if (business) const PopupMenuItem(value: 'property', child: Text('Add to a property')),
         PopupMenuItem(value: 'archive', child: Text(s.archived ? 'Unarchive' : 'Archive')),
         PopupMenuItem(value: 'delete', child: Text('Delete item', style: TextStyle(color: ctx.w.danger))),
       ],

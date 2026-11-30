@@ -87,7 +87,7 @@ class HomeScreen extends ConsumerWidget {
           ),
         ));
     if (me.plan.isPro && me.plan.willNotRenew && me.plan.validUntil != null) {
-      add('Pro until ${fmtDate(me.plan.validUntil)}', 'Renewal is off. After that, Free limits apply; nothing is deleted.', () => context.push('/settings/plan'));
+      add('${me.plan.code == 'business_pilot' ? 'Business pilot' : 'Pro'} until ${fmtDate(me.plan.validUntil)}', 'Renewal is off. After that, Free limits apply; nothing is deleted.', () => context.push('/settings/plan'));
     } else if (!me.plan.isPro && me.usage.additionsPaused) {
       add("You've reached ${me.usage.itemsLimit} items on Free", 'Everything stays viewable, exportable and reminded. Go Pro to add more.', () => context.push('/settings/paywall'));
     }
