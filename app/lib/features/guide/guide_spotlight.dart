@@ -1,11 +1,12 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/buttons.dart';
 import 'guide_avatar.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 /// Marks a real part of the UI so the guide can spotlight it by [id].
 class GuideTarget extends StatefulWidget {

@@ -1,10 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import 'plan_screens.dart' show proBenefits;
+import 'package:warrantra/core/l10n/text.dart';
 
 const _night = Color(0xFF0D0A22);
 const _deep = Color(0xFF241A5E);

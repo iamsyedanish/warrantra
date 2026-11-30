@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -14,6 +14,7 @@ import 'guide_avatar.dart';
 import 'guide_content.dart';
 import 'guide_illustration.dart';
 import 'guide_spotlight.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 /// Bumped to ask the app shell to run the spotlight tour.
 final guideTourRequests = ValueNotifier<int>(0);

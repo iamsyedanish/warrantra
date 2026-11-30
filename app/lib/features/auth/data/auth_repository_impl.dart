@@ -11,6 +11,7 @@ import '../../../core/errors/failure.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/storage/secure_store.dart';
 import '../domain/auth_repository.dart';
+import '../../../core/l10n/l10n.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this._api, this._store);
@@ -34,7 +35,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<SignUpResult> signUp({required String email, required String password, String? displayName}) async {
     final data = await _api.post<Json>('/auth/sign-up',
-        body: {'email': email.trim(), 'password': password, if (displayName != null && displayName.isNotEmpty) 'display_name': displayName},
+        body: {'email': email.trim(), 'password': password, if (displayName != null && displayName.isNotEmpty) 'display_name': displayName, 'locale': L10n.lang.code},
         auth: false);
     final session = data['session'] as Json?;
     await _saveSession(session);

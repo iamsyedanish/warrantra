@@ -6,6 +6,7 @@
  * AI failure never blocks manual entry; failed actions release their allowance.
  */
 import { PDFDocument } from 'pdf-lib';
+import type { CountryCode } from '../lib/dates.js';
 import sharp from 'sharp';
 import type { z } from 'zod';
 import { env } from '../config/env.js';
@@ -208,7 +209,7 @@ export async function processScanJob(payload: { scan_job_id: string; ocr_text: s
 
     const draft = isReceipt
       ? validateReceiptCandidate(output as ReceiptExtraction, {
-          locale: profile.country_code as 'US' | 'CA' | 'GB',
+          locale: profile.country_code as CountryCode,
           today: todayIn(String(profile.timezone)),
         })
       : await withCoverageSuggestion(validateLabelCandidate(output as ProductLabelExtraction), String(profile.country_code));

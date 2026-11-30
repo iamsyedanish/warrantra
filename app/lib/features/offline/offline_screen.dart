@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -18,6 +18,7 @@ import '../account/presentation/account_providers.dart';
 import '../../core/router/app_router.dart';
 import 'offline_sync.dart';
 import '../guide/guide_spotlight.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 final _offlineUsageProvider = FutureProvider.autoDispose((ref) => ref.watch(offlineStoreProvider).usage());
 

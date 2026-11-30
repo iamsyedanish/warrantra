@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -13,6 +13,8 @@ import '../domain/items.dart';
 import 'item_ui.dart';
 import 'items_providers.dart';
 import '../../../core/widgets/shimmer.dart';
+import 'package:warrantra/core/l10n/text.dart';
+import 'package:warrantra/core/l10n/l10n.dart';
 
 /// Add or edit one coverage record (manufacturer, retailer, extended, card benefit…).
 class CoverageEditScreen extends ConsumerWidget {
@@ -146,7 +148,7 @@ class _CoverageFormState extends ConsumerState<_CoverageForm> {
     return WScreen(
       title: w == null ? 'Add coverage' : 'Edit coverage',
       close: true,
-      actions: [if (w != null) WIconButton(PhosphorIconsRegular.trash, tooltip: 'Remove', onPressed: _delete)],
+      actions: [if (w != null) WIconButton(PhosphorIconsRegular.trash, tooltip: tr('Remove'), onPressed: _delete)],
       bottom: WButton('Save coverage', loading: saving, onPressed: _save),
       children: [
         Text(widget.item.summary.name, style: TextStyle(color: c.textMuted)),

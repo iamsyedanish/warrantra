@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -10,6 +10,7 @@ import '../../../core/widgets/scaffold.dart';
 import '../domain/cards.dart';
 import 'cards_providers.dart';
 import '../../offline/offline_screen.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 class CardsScreen extends ConsumerStatefulWidget {
   const CardsScreen({super.key});

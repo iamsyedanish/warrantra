@@ -8,6 +8,7 @@
  * A website route (outside the app) verifies email ownership with a token.
  */
 import { env } from '../config/env.js';
+import { t, type Lang } from '../lib/i18n.js';
 import { AppError, check, conflict, notFound } from '../lib/errors.js';
 import { normalizeEmail, pepperedHash, randomToken } from '../lib/crypto.js';
 import { logger } from '../lib/logger.js';
@@ -157,7 +158,7 @@ export async function runDeletion(deletionRequestId: string) {
 // ---------------------------------------------------------------------------
 // Website deletion route (outside the app)
 // ---------------------------------------------------------------------------
-export async function startWebDeletion(email: string) {
+export async function startWebDeletion(email: string, lang: Lang = 'en') {
   const svc = serviceClient();
   const token = randomToken(32);
   const emailHash = pepperedHash(normalizeEmail(email));
@@ -166,8 +167,8 @@ export async function startWebDeletion(email: string) {
   // Always send/acknowledge the same way to avoid revealing whether an account exists.
   await sendMail({
     to: email,
-    subject: 'Confirm your Warrantra account deletion request',
-    text: `We received a request to delete the Warrantra account for this email.\n\nTo continue, open this link within 24 hours:\n${link}\n\n${STORE_NOTICE}\n\nIf you did not request this, ignore this email.`,
+    subject: t(lang, 'deletion_subject'),
+    text: t(lang, 'deletion_text', { link, notice: t(lang, 'store_notice') }),
   });
   return { accepted: true, message: 'If an account exists for this email, we sent instructions to confirm deletion.' };
 }

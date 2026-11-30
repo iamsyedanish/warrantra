@@ -1,9 +1,10 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../core/theme/tokens.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 /// A small drawn picture of a Warrantra screen with one part outlined and a
 /// pointing hand on it. Drawn from the app's own colours, so it follows light

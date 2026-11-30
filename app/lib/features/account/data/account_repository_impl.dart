@@ -71,6 +71,7 @@ Me meFromJson(Json j) {
       onboardingCompleted: p.b('onboarding_completed'),
       aiSuspendedUntil: p.s('ai_suspended_until') == null ? null : DateTime.tryParse(p.str('ai_suspended_until')),
       aiSuspensionReason: p.s('ai_suspension_reason'),
+      locale: p.str('locale', 'en'),
     ),
     plan: PlanInfo(
       code: ent.str('plan_code', 'free'),

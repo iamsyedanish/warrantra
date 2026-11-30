@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -16,6 +16,8 @@ import '../../account/presentation/account_providers.dart';
 import '../../vault/presentation/vault_providers.dart';
 import 'capture_providers.dart';
 import '../../guide/guide_spotlight.dart';
+import 'package:warrantra/core/l10n/text.dart';
+import 'package:warrantra/core/l10n/l10n.dart';
 
 /// Drafts from the share sheet, uploads and email forwards, waiting for review.
 class DraftsScreen extends ConsumerStatefulWidget {
@@ -63,7 +65,7 @@ class _DraftsScreenState extends ConsumerState<DraftsScreen> {
                 onTap: () => openDraft(context, ref, d),
                 trailing: IconButton(
                   icon: const Icon(PhosphorIconsRegular.x, size: 18),
-                  tooltip: 'Discard draft',
+                  tooltip: tr('Discard draft'),
                   onPressed: () async {
                     final ok = await confirmDialog(context,
                         title: 'Discard this draft?',

@@ -152,7 +152,7 @@ describe('billing reconciliation (Google Play)', () => {
 
   it('reads USD price and tells purchases from renewals', () => {
     expect(usdPrice(sub().lineItems![0]!)).toBe(79.99);
-    expect(usdPrice({ productId: 'x', autoRenewingPlan: { recurringPrice: { currencyCode: 'EUR', units: '7' } } })).toBeNull();
+    expect(usdPrice({ productId: 'x', autoRenewingPlan: { recurringPrice: { currencyCode: 'JPY', units: '7' } } })).toBeNull();
     expect(orderKind('GPA.1111-2222-3333-44444')).toBe('purchase');
     expect(orderKind('GPA.1111-2222-3333-44444..2')).toBe('renewal');
   });
@@ -166,7 +166,7 @@ describe('AI candidate validation (missing = null, never guessed)', () => {
       purchase_date: f('2026-08-05', 'Aug 5, 2026'),
       delivery_date: f(null, '03/04/2026'),
       order_number: f('BBY01-123', null),
-      currency: f('EUR'),
+      currency: f('JPY'),
       subtotal: f('1,299.99', 'Subtotal 1,299.99'),
       tax: f('abc'),
       shipping: f(null), discount: f(null),

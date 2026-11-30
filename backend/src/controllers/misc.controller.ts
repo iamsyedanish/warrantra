@@ -1,5 +1,6 @@
 /** Support, analytics ingestion, partner consents, webhooks. */
 import type { Request, Response } from 'express';
+import { langOf } from '../lib/i18n.js';
 import { z } from 'zod';
 import { authOf } from '../middleware/auth.js';
 import { check, forbidden } from '../lib/errors.js';
@@ -19,7 +20,7 @@ export const SupportController = {
     res.status(201).json(one(await support.openTicket(authOf(req).userId, parseOrThrow(V.SupportTicketBody, req.body, 'body'))));
   },
   openPublic: async (req: Request, res: Response) => {
-    res.status(201).json(one(await support.openPublicTicket(parseOrThrow(V.PublicSupportBody, req.body, 'body'))));
+    res.status(201).json(one(await support.openPublicTicket(parseOrThrow(V.PublicSupportBody, req.body, 'body'), langOf(req.headers['accept-language']))));
   },
   mine: async (req: Request, res: Response) => res.json(list(await support.myTickets(authOf(req).db) as unknown[])),
   thread: async (req: Request, res: Response) => res.json(one(await support.ticketThread(authOf(req).db, id(req)))),

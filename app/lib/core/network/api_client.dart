@@ -9,6 +9,7 @@ import '../errors/failure.dart';
 import '../offline/offline_store.dart';
 import '../offline/outbox.dart';
 import '../storage/secure_store.dart';
+import '../l10n/l10n.dart';
 
 typedef Json = Map<String, dynamic>;
 
@@ -26,6 +27,8 @@ class ApiClient {
               headers: {'Accept': 'application/json'},
             )) {
     _dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) async {
+      // The server words emails and messages in the app's language.
+      options.headers['Accept-Language'] = L10n.lang.code;
       if (options.extra['auth'] != false) {
         final token = await _store.accessToken();
         if (token != null) options.headers['Authorization'] = 'Bearer $token';

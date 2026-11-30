@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -11,6 +11,7 @@ import '../../../core/widgets/inputs.dart';
 import '../../../core/widgets/scaffold.dart';
 import '../../items/presentation/items_providers.dart';
 import 'review_screen.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 /// Step 2 of 2: everything starts unknown; the user picks what they were told.
 class CoverageSetupScreen extends ConsumerStatefulWidget {

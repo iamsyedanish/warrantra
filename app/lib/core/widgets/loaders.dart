@@ -1,9 +1,10 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../theme/tokens.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 /// A branded spinner: an icon in a soft tile with an arc orbiting around it.
 class WOrbitLoader extends StatefulWidget {

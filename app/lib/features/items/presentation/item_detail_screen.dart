@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -15,6 +15,8 @@ import 'item_ui.dart';
 import 'items_providers.dart';
 import '../../guide/guide_spotlight.dart';
 import '../../offline/offline_screen.dart';
+import 'package:warrantra/core/l10n/text.dart';
+import 'package:warrantra/core/l10n/l10n.dart';
 
 class ItemDetailScreen extends ConsumerWidget {
   const ItemDetailScreen({super.key, required this.itemId});
@@ -30,7 +32,7 @@ class ItemDetailScreen extends ConsumerWidget {
     return WScreen(
       actions: [
         if (detail.hasValue && mine) ...[
-          WIconButton(PhosphorIconsRegular.pencilSimple, tooltip: 'Edit', onPressed: () => context.push('/items/$itemId/edit')),
+          WIconButton(PhosphorIconsRegular.pencilSimple, tooltip: tr('Edit'), onPressed: () => context.push('/items/$itemId/edit')),
           _ItemMenu(item: detail.value!),
         ],
       ],

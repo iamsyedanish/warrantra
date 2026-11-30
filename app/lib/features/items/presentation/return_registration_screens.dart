@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -14,6 +14,7 @@ import '../domain/items.dart';
 import 'item_ui.dart';
 import 'items_providers.dart';
 import '../../../core/widgets/shimmer.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 Widget _loadItem(WidgetRef ref, String itemId, String title, Widget Function(ItemDetail) build) {
   final d = ref.watch(itemDetailProvider(itemId));

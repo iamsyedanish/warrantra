@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -17,6 +17,7 @@ import '../domain/action_center.dart';
 import 'home_providers.dart';
 import '../../guide/guide_spotlight.dart';
 import '../../guide/guide_sheet.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});

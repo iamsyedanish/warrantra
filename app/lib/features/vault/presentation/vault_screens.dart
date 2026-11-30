@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_filex/open_filex.dart';
@@ -27,6 +27,8 @@ import 'vault_providers.dart';
 import '../../guide/guide_spotlight.dart';
 import '../../guide/guide_sheet.dart';
 import '../../../core/widgets/shimmer.dart';
+import 'package:warrantra/core/l10n/text.dart';
+import 'package:warrantra/core/l10n/l10n.dart';
 
 const _types = <(String?, String)>[(null, 'All'), ('receipt', 'Receipts'), ('warranty_card', 'Warranties'), ('manual', 'Manuals'), ('product_photo', 'Photos'), ('claim_evidence', 'Claim evidence'), ('other', 'Other')];
 String typeLabel(String t) => switch (t) {
@@ -255,7 +257,7 @@ class DocViewerScreen extends ConsumerWidget {
       data: (d) {
         final impact = ref.watch(docImpactProvider(id)).value;
         return WScreen(
-          actions: [if (!d.held) WIconButton(PhosphorIconsRegular.shareNetwork, tooltip: 'Share', onPressed: () => _share(context, ref, d))],
+          actions: [if (!d.held) WIconButton(PhosphorIconsRegular.shareNetwork, tooltip: tr('Share'), onPressed: () => _share(context, ref, d))],
           bottom: Row(children: [
             if (!d.held) ...[
               Expanded(child: WButton.secondary('Original', icon: PhosphorIconsRegular.downloadSimple, onPressed: () => _share(context, ref, d))),

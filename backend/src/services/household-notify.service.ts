@@ -8,6 +8,8 @@
  * failure never fails the change itself.
  */
 import { check } from '../lib/errors.js';
+import { t, type Lang } from '../lib/i18n.js';
+import { langsOf } from './locale.js';
 import { logger } from '../lib/logger.js';
 import { serviceClient } from '../lib/supabase.js';
 import { pushProvider } from './push/provider.js';
@@ -42,7 +44,7 @@ async function nameOf(userId: string): Promise<string> {
   const name = (p?.display_name as string | null)?.trim();
   if (name) return name;
   const email = (p?.email as string | null) ?? '';
-  return email.split('@')[0] || 'Someone';
+  return email.split('@')[0] || t('en', 'hh_someone');
 }
 
 async function itemName(itemId: string): Promise<string> {
@@ -65,16 +67,19 @@ async function wantAlerts(userIds: string[]): Promise<string[]> {
   return userIds.filter((u) => !off.has(u));
 }
 
-async function pushTo(userIds: string[], title: string, body: string, data: Record<string, string>): Promise<number> {
+/** The body is worded per recipient, in each person's app language. */
+async function pushTo(userIds: string[], title: string, body: (lang: Lang) => string, data: Record<string, string>): Promise<number> {
   const svc = serviceClient();
   const recipients = await wantAlerts(userIds);
   if (recipients.length === 0) return 0;
-  const devices = check(await svc.from('devices').select('id, push_token, permission_state').in('user_id', recipients).eq('token_state', 'active')) as Row[];
+  const langs = await langsOf(recipients);
+  const devices = check(await svc.from('devices').select('id, user_id, push_token, permission_state').in('user_id', recipients).eq('token_state', 'active')) as Row[];
   const provider = pushProvider();
   let sent = 0;
   for (const d of devices) {
     if (!d.push_token || !(d.permission_state === 'granted' || d.permission_state === 'provisional')) continue;
-    const r = await provider.send({ token: String(d.push_token), title, body, data, channel: 'household' });
+    const lang = langs.get(String(d.user_id)) ?? 'en';
+    const r = await provider.send({ token: String(d.push_token), title, body: body(lang), data, channel: 'household' });
     if (r.status === 'accepted') sent++;
     else if (r.status === 'invalid_token') await svc.from('devices').update({ token_state: 'stale' }).eq('id', d.id as string);
   }
@@ -99,7 +104,7 @@ export async function notifyHousehold(e: HouseholdEvent): Promise<number> {
     for (const l of links) {
       const wsId = String(l.workspace_id);
       const others = (await activeMembers(wsId)).filter((u) => u !== e.actorId);
-      const body = e.kind === 'item_updated' ? `${actor} updated ${item}.` : `${actor} updated the coverage for ${item}.`;
+      const body = (l: Lang) => t(l, e.kind === 'item_updated' ? 'hh_item_updated' : 'hh_coverage_updated', { actor, item });
       sent += await pushTo(others, await workspaceName(wsId), body, { type: 'household', workspace_id: wsId, item_id: e.itemId });
     }
     return sent;
@@ -117,21 +122,21 @@ async function notifyMembers(e: Extract<HouseholdEvent, { workspaceId: string }>
 
   switch (e.kind) {
     case 'joined':
-      return pushTo(others, household, `${actor} joined ${household}.`, data);
+      return pushTo(others, household, (l) => t(l, 'hh_joined', { actor, household }), data);
     case 'left':
-      return pushTo(others, household, `${actor} left ${household}.`, data);
+      return pushTo(others, household, (l) => t(l, 'hh_left', { actor, household }), data);
     case 'removed': {
       const subject = await nameOf(e.subjectId);
-      sent += await pushTo([e.subjectId], household, `${actor} removed you from ${household}.`, { type: 'household_removed' });
-      sent += await pushTo(others.filter((u) => u !== e.subjectId), household, `${actor} removed ${subject} from ${household}.`, data);
+      sent += await pushTo([e.subjectId], household, (l) => t(l, 'hh_removed_you', { actor, household }), { type: 'household_removed' });
+      sent += await pushTo(others.filter((u) => u !== e.subjectId), household, (l) => t(l, 'hh_removed_other', { actor, subject, household }), data);
       return sent;
     }
     case 'role_changed':
-      return pushTo([e.subjectId], household, `${actor} changed what you can do in ${household}.`, data);
+      return pushTo([e.subjectId], household, (l) => t(l, 'hh_role_changed', { actor, household }), data);
     case 'shared':
     case 'unshared': {
       const item = await itemName(e.itemId);
-      const body = e.kind === 'shared' ? `${actor} shared ${item} with ${household}.` : `${actor} stopped sharing ${item} with ${household}.`;
+      const body = (l: Lang) => t(l, e.kind === 'shared' ? 'hh_shared' : 'hh_unshared', { actor, item, household });
       return pushTo(others, household, body, { ...data, ...(e.kind === 'shared' ? { item_id: e.itemId } : {}) });
     }
   }

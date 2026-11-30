@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../theme/tokens.dart';
+import 'package:warrantra/core/l10n/text.dart';
+import '../l10n/l10n.dart';
 
 /// Labeled text field with optional evidence/helper line (prototype review form).
 class WField extends StatelessWidget {
@@ -67,7 +69,7 @@ class WField extends StatelessWidget {
             textInputAction: textInputAction,
             autofillHints: autofillHints,
             style: TextStyle(fontSize: 15, color: c.text),
-            decoration: InputDecoration(hintText: hint, suffixIcon: suffix, errorText: error),
+            decoration: InputDecoration(hintText: hint == null ? null : tr(hint!), suffixIcon: suffix, errorText: error == null ? null : tr(error!)),
           ),
           if (helper != null) ...[const SizedBox(height: 4), Text(helper!, style: TextStyle(fontSize: 12, color: c.textSubtle))],
         ],

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -28,6 +28,7 @@ import 'settings_providers.dart';
 import 'settings_screen.dart';
 import '../../guide/guide_spotlight.dart';
 import '../../../core/widgets/loaders.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 // ---------------------------------------------------------------------------
 // Export

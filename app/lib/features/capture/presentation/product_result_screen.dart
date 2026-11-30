@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import '../../../core/errors/failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +13,7 @@ import '../domain/capture.dart';
 import 'capture_providers.dart';
 import 'manual_screen.dart';
 import '../../../core/widgets/shimmer.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 class ProductResultScreen extends ConsumerWidget {
   const ProductResultScreen({super.key, required this.scanId, this.attachmentId});

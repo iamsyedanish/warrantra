@@ -64,7 +64,10 @@ export function isValidTimeZone(tz: string): boolean {
  * Parse an extracted date candidate. Accepts ISO only; ambiguous locale formats
  * (e.g. 03/04/2026) are returned as null with `ambiguous: true` rather than guessed.
  */
-export function parseCandidateDate(raw: string | null | undefined, locale: 'US' | 'CA' | 'GB'): { value: string | null; ambiguous: boolean } {
+/** Countries the app supports (matches the country_code domain). */
+export type CountryCode = 'US' | 'CA' | 'GB' | 'FR' | 'DE' | 'BE' | 'LU' | 'CH' | 'AT';
+
+export function parseCandidateDate(raw: string | null | undefined, locale: CountryCode): { value: string | null; ambiguous: boolean } {
   if (!raw) return { value: null, ambiguous: false };
   const s = raw.trim();
   if (isValidIsoDate(s)) return { value: s, ambiguous: false };
@@ -81,10 +84,11 @@ export function parseCandidateDate(raw: string | null | undefined, locale: 'US' 
   const us = build(a, b);
   const intl = build(b, a);
   if (us && intl && us !== intl) {
-    // Both readings valid: use locale convention only for US; CA uses mixed conventions.
+    // Both readings valid: month-first only in the US; Europe and the UK write the
+    // day first; Canada mixes both, so it asks.
     if (locale === 'US') return { value: us, ambiguous: true };
-    if (locale === 'GB') return { value: intl, ambiguous: true };
-    return { value: null, ambiguous: true };
+    if (locale === 'CA') return { value: null, ambiguous: true };
+    return { value: intl, ambiguous: true };
   }
   return { value: us ?? intl, ambiguous: false };
 }

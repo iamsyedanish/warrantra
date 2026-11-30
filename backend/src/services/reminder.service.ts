@@ -8,6 +8,8 @@ import { check } from '../lib/errors.js';
 import { logger } from '../lib/logger.js';
 import { serviceClient, type Db } from '../lib/supabase.js';
 import type { CustomReminderBody } from '../validators/index.js';
+import { langOf, reminderText, t } from '../lib/i18n.js';
+import { langOfUser } from './locale.js';
 import { pushProvider } from './push/provider.js';
 
 type Row = Record<string, unknown>;
@@ -24,6 +26,17 @@ export async function dispatchDueReminders(batch = 100): Promise<{ claimed: numb
       const devices = check(await svc.from('devices').select('id, push_token, permission_state')
         .eq('user_id', r.user_id as string).eq('token_state', 'active')) as Row[];
       const reachable = devices.filter((d) => d.push_token && (d.permission_state === 'granted' || d.permission_state === 'provisional'));
+      // Worded in the person's app language; English uses the stored text.
+      const lang = await langOfUser(r.user_id as string);
+      let itemName: string | null = null;
+      if (lang !== 'en' && r.item_id) {
+        const it = check(await svc.from('items').select('name').eq('id', r.item_id as string).maybeSingle()) as Row | null;
+        itemName = (it?.name as string | null) ?? null;
+      }
+      const text = reminderText(lang, {
+        type: String(r.reminder_type), item: itemName, target: String(r.target_date),
+        daysLeft: Number(r.offset_days ?? 0), estimate: r.is_estimate === true, title: String(r.title), body: String(r.body),
+      });
 
       // Always record the in-app (Action Center) channel.
       await svc.from('notification_deliveries').upsert({
@@ -39,8 +52,8 @@ export async function dispatchDueReminders(batch = 100): Promise<{ claimed: numb
 
         const result = await provider.send({
           token: String(d.push_token),
-          title: String(r.title),
-          body: String(r.body),
+          title: text.title,
+          body: text.body,
           data: { reminder_id: String(r.id), reminder_type: String(r.reminder_type), item_id: r.item_id ? String(r.item_id) : '' },
         });
         const base = { ...key, user_id: r.user_id, device_id: d.id, provider: provider.name,
@@ -113,7 +126,7 @@ export async function markOpened(db: Db, deliveryId: string) {
 export async function queueMonthlyDigests(now = new Date()): Promise<number> {
   const svc = serviceClient();
   const month = now.toISOString().slice(0, 7);
-  const users = check(await svc.from('profiles').select('id, timezone, alert_local_time, notification_preferences')
+  const users = check(await svc.from('profiles').select('id, timezone, alert_local_time, notification_preferences, locale')
     .eq('account_state', 'active').filter('notification_preferences->monthly_digest->>enabled', 'eq', 'true')) as Row[];
   let queued = 0;
   for (const u of users) {
@@ -125,11 +138,12 @@ export async function queueMonthlyDigests(now = new Date()): Promise<number> {
     const n = actions.count ?? 0;
     const m = missing.count ?? 0;
     if (n === 0 && m === 0) continue;
+    const lang = langOf(u.locale as string | null);
     const { error } = await svc.from('reminders').insert({
       user_id: u.id, reminder_type: 'monthly_digest', offset_days: 0, target_date: now.toISOString().slice(0, 10),
       local_alert_time: u.alert_local_time, timezone: u.timezone, due_at: now.toISOString(),
-      title: 'Your monthly Warrantra summary',
-      body: `${n} upcoming ${n === 1 ? 'deadline' : 'deadlines'} this month${m ? `; ${m} ${m === 1 ? 'coverage needs' : 'coverages need'} details` : ''}.`,
+      title: t(lang, 'digest_title'),
+      body: `${n === 1 ? t(lang, 'digest_deadlines_one') : t(lang, 'digest_deadlines', { n })}${m ? `; ${m === 1 ? t(lang, 'digest_missing_one') : t(lang, 'digest_missing', { n: m })}` : ''}.`,
       dedupe_key: `digest:${month}`,
     });
     if (!error) queued++;

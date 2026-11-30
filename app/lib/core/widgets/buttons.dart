@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../theme/tokens.dart';
+import 'package:warrantra/core/l10n/text.dart';
 
 enum WButtonKind { primary, secondary, ghost, danger }
 
