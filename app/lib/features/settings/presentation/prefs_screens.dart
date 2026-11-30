@@ -10,7 +10,6 @@ import '../../../core/push/push_service.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/display.dart';
-import '../../../core/widgets/inputs.dart';
 import '../../../core/widgets/scaffold.dart';
 import '../../account/domain/account.dart';
 import '../../account/presentation/account_providers.dart';
@@ -592,10 +591,60 @@ class RegionScreen extends ConsumerStatefulWidget {
 }
 
 class _RegionState extends ConsumerState<RegionScreen> with _InstantSave {
+  static const _countries = [
+    ('US', '🇺🇸', 'United States', 'USD'),
+    ('CA', '🇨🇦', 'Canada', 'CAD'),
+    ('GB', '🇬🇧', 'United Kingdom', 'GBP'),
+  ];
+  static const _currencies = [
+    ('USD', r'$', 'US dollar'),
+    ('CAD', r'$', 'Canadian dollar'),
+    ('GBP', '£', 'British pound'),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final c = context.w;
     final me = ref.watch(meProvider);
+
+    // One selectable row: a leading badge, name and detail, and a tick when chosen.
+    Widget choice({required Widget lead, required String title, required String sub, required bool selected, required VoidCallback onTap}) => InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(children: [
+              lead,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: selected ? c.accent : c.text)),
+                  const SizedBox(height: 2),
+                  Text(sub, style: TextStyle(fontSize: 12.5, color: c.textMuted)),
+                ]),
+              ),
+              AnimatedOpacity(
+                opacity: selected ? 1 : 0,
+                duration: const Duration(milliseconds: 150),
+                child: Icon(PhosphorIconsFill.checkCircle, size: 22, color: c.accent),
+              ),
+            ]),
+          ),
+        );
+    Widget badge(String text) => Container(
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: c.accentSoft, borderRadius: BorderRadius.circular(12)),
+          child: Text(text, style: TextStyle(fontSize: text.length > 1 ? 20 : 18, fontWeight: FontWeight.w600, color: c.accentSoftText)),
+        );
+    List<Widget> rows(List<Widget> items) => [
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) Divider(height: 10, color: c.divider),
+            items[i],
+          ],
+        ];
+
     return WScreen(
       title: 'Region & currency',
       children: [
@@ -605,59 +654,79 @@ class _RegionState extends ConsumerState<RegionScreen> with _InstantSave {
           data: (m) {
             final country = shown<String>('country', m.profile.country);
             final currency = shown<String>('currency', m.profile.currency);
+            final countryName = _countries.where((x) => x.$1 == country).map((x) => x.$3).firstOrNull ?? country;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                WChoiceChips<String>(
-                  label: 'Country',
-                  options: const [
-                    ('US', 'United States'),
-                    ('CA', 'Canada'),
-                    ('GB', 'United Kingdom'),
+                WHeroCard(
+                  eyebrow: 'Region',
+                  title: countryName,
+                  icon: PhosphorIconsFill.globeHemisphereWest,
+                  children: [
+                    const SizedBox(height: 6),
+                    Text('New purchases default to $currency. Reminders follow ${m.profile.timezone}.', style: WHeroCard.muted()),
                   ],
-                  value: country,
-                  onChanged: (v) {
-                    if (v == country) return;
-                    const cur = {'US': 'USD', 'CA': 'CAD', 'GB': 'GBP'};
-                    save('country', v, {'country_code': v});
-                    // Moving country usually means a new default currency too.
-                    if (cur[v] != currency) {
-                      save('currency', cur[v], {'default_currency': cur[v]});
-                    }
-                  },
                 ),
-                if (country != 'US') ...[
-                  const SizedBox(height: 8),
-                  const WNote(
-                    'Warrantra launches in the US first. This country is waiting on its own policy and privacy review, so some features may change.',
-                    icon: PhosphorIconsRegular.hourglass,
+                const SizedBox(height: 22),
+                const WSectionHeader('Country'),
+                WCard(
+                  child: Column(
+                    children: rows([
+                      for (final (code, flag, name, cur) in _countries)
+                        choice(
+                          lead: badge(flag),
+                          title: name,
+                          sub: 'Defaults to $cur',
+                          selected: code == country,
+                          onTap: () {
+                            if (code == country) return;
+                            save('country', code, {'country_code': code});
+                            // A new country usually means a new default currency too.
+                            if (cur != currency) save('currency', cur, {'default_currency': cur});
+                          },
+                        ),
+                    ]),
                   ),
-                ],
-                const SizedBox(height: 14),
-                WChoiceChips<String>(
-                  label: 'Default currency for new purchases',
-                  options: const [
-                    ('USD', r'USD $'),
-                    ('CAD', r'CAD $'),
-                    ('GBP', 'GBP £'),
-                  ],
-                  value: currency,
-                  onChanged: (v) => v == currency
-                      ? null
-                      : save('currency', v, {'default_currency': v}),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  'Each purchase keeps the currency it was paid in. Amounts are never converted.',
-                  style: TextStyle(fontSize: 12.5, color: c.textSubtle),
+                const SizedBox(height: 22),
+                const WSectionHeader('Currency for new purchases'),
+                WCard(
+                  child: Column(
+                    children: rows([
+                      for (final (code, symbol, name) in _currencies)
+                        choice(
+                          lead: badge(symbol),
+                          title: code,
+                          sub: name,
+                          selected: code == currency,
+                          onTap: () {
+                            if (code != currency) save('currency', code, {'default_currency': code});
+                          },
+                        ),
+                    ]),
+                  ),
                 ),
-                const SizedBox(height: 14),
-                WKeyValue(
-                  'Time zone',
-                  m.profile.timezone,
-                  note: 'Used for reminder times. Follows your phone.',
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                  child: Text('Each purchase keeps the currency it was paid in. Amounts are never converted.',
+                      style: TextStyle(fontSize: 12.5, height: 1.4, color: c.textSubtle)),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 22),
+                const WSectionHeader('Time zone'),
+                WCard(
+                  child: Row(children: [
+                    const WTintIcon(PhosphorIconsRegular.clock, WTint.blue, size: 40),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(m.profile.timezone.replaceAll('_', ' '), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: c.text)),
+                        const SizedBox(height: 2),
+                        Text('Follows your phone. Reminder times use this zone.', style: TextStyle(fontSize: 12.5, color: c.textMuted)),
+                      ]),
+                    ),
+                  ]),
+                ),
+                const SizedBox(height: 18),
                 const WNote(
                   "Consumer rights differ by country. Warrantra tracks the dates you record and doesn't decide what your legal rights are.",
                   icon: PhosphorIconsRegular.scales,
