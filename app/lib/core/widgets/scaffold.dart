@@ -254,3 +254,18 @@ class ResponsiveFrame extends StatelessWidget {
     );
   }
 }
+
+/// A "⋯" menu entry with an icon, in the app's style.
+PopupMenuItem<T> wMenuItem<T>(BuildContext context, T value, IconData icon, String label, {bool danger = false}) {
+  final c = context.w;
+  final color = danger ? c.danger : c.text;
+  return PopupMenuItem<T>(
+    value: value,
+    height: 46,
+    child: Row(children: [
+      Icon(icon, size: 20, color: danger ? c.danger : c.textMuted),
+      const SizedBox(width: 12),
+      Flexible(child: Text(label, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: color))),
+    ]),
+  );
+}

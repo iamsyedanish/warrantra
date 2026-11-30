@@ -113,11 +113,11 @@ class _ReturnTrackState extends ConsumerState<_ReturnTrack> {
                 await _patch({'dismissed': true}, toast: "Hidden. You won't be reminded about this window.");
             }
           },
-          itemBuilder: (_) => const [
-            PopupMenuItem(value: 'edit', child: Text('Edit policy')),
-            PopupMenuItem(value: 'rejected', child: Text('Store rejected it')),
-            PopupMenuItem(value: 'cancelled', child: Text("I'm keeping it")),
-            PopupMenuItem(value: 'dismiss', child: Text('Stop reminding me')),
+          itemBuilder: (ctx) => [
+            wMenuItem(ctx, 'edit', PhosphorIconsRegular.pencilSimple, 'Edit policy'),
+            wMenuItem(ctx, 'rejected', PhosphorIconsRegular.storefront, 'Store rejected it'),
+            wMenuItem(ctx, 'cancelled', PhosphorIconsRegular.handHeart, "I'm keeping it"),
+            wMenuItem(ctx, 'dismiss', PhosphorIconsRegular.bellSlash, 'Stop reminding me'),
           ],
         ),
       ],
