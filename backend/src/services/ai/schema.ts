@@ -22,7 +22,7 @@ const Line = z.object({
 });
 
 const Mention = z.object({
-  text: z.string().describe('Short paraphrase of the term as written.'),
+  text: z.string().describe('The term as written on the document, in the document\'s own language. Shorten if long, but never translate.'),
   evidence: z.string().describe('Verbatim snippet from the document.'),
 });
 
