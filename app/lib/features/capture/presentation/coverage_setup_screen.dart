@@ -31,7 +31,8 @@ class _CoverageSetupScreenState extends ConsumerState<CoverageSetupScreen> {
   late final int? _receiptDays = () {
     for (final m in widget.args.mentions) {
       if (!m.toLowerCase().startsWith('return')) continue;
-      final d = int.tryParse(RegExp(r'(\d{1,3})\s*days?', caseSensitive: false).firstMatch(m)?.group(1) ?? '');
+      // "15 days", "15 jours", "14 Tagen".
+      final d = int.tryParse(RegExp(r'(\d{1,3})\s*(days?|jours?|tage?n?)\b', caseSensitive: false).firstMatch(m)?.group(1) ?? '');
       if (d != null && d > 0 && d <= 365) return d;
     }
     return null;
