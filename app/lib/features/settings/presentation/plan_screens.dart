@@ -224,13 +224,27 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
 
   Future<void> _buy(List<StorePackage> pkgs) async {
     final billing = ref.read(billingProvider);
-    final pkg = pkgs.where((p) => p.period == period).firstOrNull;
-    if (!billing.available || pkg == null) {
+    if (!billing.available) {
       showToast(context, "In-app purchase isn't set up in this build yet.");
       return;
     }
     setState(() => busy = true);
     try {
+      // Tapped before Google Play sent the plans: wait for them instead of failing.
+      if (pkgs.isEmpty) {
+        pkgs = await ref.read(_packagesProvider.future).timeout(const Duration(seconds: 20), onTimeout: () => const <StorePackage>[]);
+        if (pkgs.isEmpty) {
+          // One more try, in case the first connection to Play was still starting.
+          ref.invalidate(_packagesProvider);
+          pkgs = await ref.read(_packagesProvider.future).timeout(const Duration(seconds: 20), onTimeout: () => const <StorePackage>[]);
+        }
+      }
+      if (!mounted) return;
+      final pkg = pkgs.where((p) => p.period == period).firstOrNull;
+      if (pkg == null) {
+        showToast(context, "Couldn't reach Google Play. Check your connection and try again.");
+        return;
+      }
       final offer = ref.read(offerProvider).value;
       final r = await billing.buy(pkg.id, offering: offer?.offering);
       if (r == PurchaseOutcome.purchased) {
@@ -312,7 +326,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     return WScreen(
       close: true,
       bottom: Column(mainAxisSize: MainAxisSize.min, children: [
-        WButton(period == 'annual' ? 'Start Pro · $annualLabel/year' : 'Start Pro · $monthlyLabel/month', loading: busy, onPressed: () => _buy(pkgs)),
+        WButton(period == 'annual' ? 'Start Pro · $annualLabel/year' : 'Start Pro · $monthlyLabel/month',
+            // A spinner while Google Play is still sending the plans, so a quick tap waits.
+            loading: busy || ref.watch(_packagesProvider).isLoading, onPressed: () => _buy(pkgs)),
         Wrap(alignment: WrapAlignment.center, children: [
           WButton.ghost('Restore', onPressed: () => _restore(context, ref)),
           WButton.ghost('Terms', onPressed: () => LegalLinks.open(AppConfig.termsUrl)),
