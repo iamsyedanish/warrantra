@@ -22,7 +22,7 @@ const Line = z.object({
 });
 
 const Mention = z.object({
-  text: z.string().describe('The term as written on the document, in the document\'s own language. Shorten if long, but never translate.'),
+  text: z.string().describe('The full term as written on the document, in the document\'s own language, including any number of days, months or years (for example "Retours et échanges : 15 jours"). Never translate.'),
   evidence: z.string().describe('Verbatim snippet from the document.'),
 });
 
