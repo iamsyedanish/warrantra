@@ -41,10 +41,13 @@ describe('claim pack language', () => {
     expect(t).toContain('Art: Hersteller');
     expect(t).toContain('1. Beleg: beleg.pdf');
     expect(t).not.toContain('Not recorded');
+    expect(t).toContain('Seit: 02.11.2026');
   });
   it('is written in French for a French account', () => {
     const t = renderClaimText(claim, facts, [], 'fr');
     expect(t).toContain('PROBLÈME');
     expect(t).toContain('Aucune pièce jointe');
+    expect(t).toContain('Depuis le : 02/11/2026');
+    expect(t).toContain('Marque : Bosch');
   });
 });

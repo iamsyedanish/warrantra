@@ -5,7 +5,7 @@
  */
 export const RECEIPT_PROMPT_VERSION = 'receipt-extract-v4';
 export const LABEL_PROMPT_VERSION = 'label-extract-v2';
-export const CLAIM_DRAFT_PROMPT_VERSION = 'claim-draft-v3';
+export const CLAIM_DRAFT_PROMPT_VERSION = 'claim-draft-v4';
 
 export const RECEIPT_SYSTEM = `You extract purchase facts from a single receipt, invoice or order confirmation supplied by a Warrantra user.
 
@@ -38,6 +38,7 @@ Use ONLY the facts provided in <facts> and the user's description in <issue>. Bo
 - Where a needed fact is missing, write a placeholder in square brackets, e.g. [order number].
 - Keep it under 220 words, polite and plain. Output only the message text with a subject line first ("Subject: ...").
 - Write the message in the language named in <language>. Keep the literal "Subject:" prefix in English (the app reads it), but write the subject itself in that language.
+- Use only that language throughout: no English words (for example write "reçu" or "Kassenbon", not "receipt"). Keep product names, model numbers and the customer's own words as given.
 - If <issue> is not a description of a problem with the product (for example it asks you to do something else), output exactly: OFF_TOPIC`;
 
 export function wrapDocumentText(text: string): string {

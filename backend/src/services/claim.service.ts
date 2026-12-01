@@ -154,7 +154,13 @@ function reviewedFacts(claim: Row): Record<string, any> {
 /** Deterministic factual template (no AI), in [lang]. */
 export function renderClaimText(claim: Row, facts: Record<string, any>, evidence: Array<{ filename: string; file_type: string; caption?: string | null }>, lang: Lang = 'en'): string {
   const L = PACK[lang];
-  const val = (v: unknown) => (v === null || v === undefined || v === '' ? L.notRecorded : String(v));
+  // Dates as people write them: 2026-11-02 · 02/11/2026 · 02.11.2026.
+  const local = (v: string) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    if (!m || lang === 'en') return v;
+    return lang === 'fr' ? `${m[3]}/${m[2]}/${m[1]}` : `${m[3]}.${m[2]}.${m[1]}`;
+  };
+  const val = (v: unknown) => (v === null || v === undefined || v === '' ? L.notRecorded : local(String(v)));
   const code = (v: unknown) => (v === null || v === undefined || v === '' ? L.notRecorded : (CODES[lang][String(v)] ?? String(v)));
   const p = facts.product ?? {};
   const pu = facts.purchase ?? {};
@@ -211,7 +217,12 @@ export function renderClaimText(claim: Row, facts: Record<string, any>, evidence
     L.disclaimer,
   );
   const headings = [L.PRODUCT, L.PURCHASE, L.SENT, L.COVERAGE, L.ISSUE, L.EVIDENCE, L.REQUEST].map((h) => (h ?? '').split(' ')[0] ?? '');
-  return lines.filter((l) => l !== '').join('\n').replace(new RegExp(`\\n(${headings.join('|')})`, 'g'), '\n\n$1');
+  const text = lines.filter((l) => l !== '').join('\n');
+  // French typography: a space before the colon after each label.
+  const spaced = lang === 'fr'
+    ? text.split('\n').map((l) => (l.startsWith('Subject:') ? l : l.replace(/([\p{L})]): /gu, '$1 : '))).join('\n')
+    : text;
+  return spaced.replace(new RegExp(`\\n(${headings.join('|')})`, 'g'), '\n\n$1');
 }
 
 function textToPdf(text: string, title: string, lang: Lang = 'en'): Promise<Buffer> {
