@@ -18,7 +18,6 @@ import '../features/household/presentation/household_providers.dart';
 import '../features/capture/presentation/capture_providers.dart';
 import 'package:warrantra/core/l10n/text.dart';
 import '../core/l10n/l10n.dart';
-import '../core/l10n/language.dart';
 import '../features/account/presentation/account_providers.dart';
 
 /// Bottom tabs (Home, Items, Vault, Settings) with the center Add button.
@@ -144,8 +143,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
 
   @override
   void didChangeLocales(List<Locale>? locales) {
-    // The phone's language changed; follow it if the app is set to.
-    ref.read(languageProvider.notifier).refreshSystem();
+    // The language controller follows the phone; save the result on the account.
     unawaited(_syncLanguage());
   }
 
