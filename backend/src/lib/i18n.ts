@@ -110,6 +110,42 @@ const M = {
     fr: 'Supprimer votre compte n’annule pas un abonnement App Store ou Google Play. Résiliez-le dans les réglages de votre compte store pour arrêter le renouvellement.',
     de: 'Das Löschen Ihres Kontos kündigt kein App-Store- oder Google-Play-Abo. Kündigen Sie es in den Einstellungen Ihres Store-Kontos, um die Verlängerung zu beenden.',
   },
+  // Pieces of the HTML emails (the plain-text versions above stay as the text part).
+  deletion_heading: { en: 'Confirm account deletion', fr: 'Confirmez la suppression du compte', de: 'Kontolöschung bestätigen' },
+  deletion_intro: {
+    en: 'We received a request to delete the Warrantra account for this email.',
+    fr: 'Nous avons reçu une demande de suppression du compte Warrantra associé à cet e-mail.',
+    de: 'Wir haben eine Anfrage erhalten, das Warrantra-Konto zu dieser E-Mail-Adresse zu löschen.',
+  },
+  deletion_button: { en: 'Continue to delete', fr: 'Continuer vers la suppression', de: 'Weiter zum Löschen' },
+  deletion_foot: {
+    en: 'The link works for 24 hours. If you did not request this, ignore this email; nothing is deleted.',
+    fr: 'Le lien fonctionne pendant 24 heures. Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail : rien n’est supprimé.',
+    de: 'Der Link gilt 24 Stunden. Wenn Sie das nicht angefordert haben, ignorieren Sie diese E-Mail; es wird nichts gelöscht.',
+  },
+  invite_heading: { en: 'You\'re invited to "{household}"', fr: 'Invitation à rejoindre « {household} »', de: 'Einladung zu „{household}“' },
+  invite_intro: {
+    en: 'You\'ve been invited to share a household on Warrantra, so you can see each other\'s receipts and warranties.',
+    fr: 'Vous êtes invité à partager un foyer sur Warrantra, pour voir mutuellement vos reçus et garanties.',
+    de: 'Sie wurden eingeladen, einen Haushalt auf Warrantra zu teilen, damit Sie gegenseitig Belege und Garantien sehen.',
+  },
+  invite_steps: {
+    en: '1. Open the Warrantra app and sign in with this email address.\n2. Go to Settings → Household → Join with code.\n3. Paste this code:',
+    fr: '1. Ouvrez l’app Warrantra et connectez-vous avec cette adresse e-mail.\n2. Allez dans Réglages → Foyer → Rejoindre avec un code.\n3. Collez ce code :',
+    de: '1. Öffnen Sie die Warrantra-App und melden Sie sich mit dieser E-Mail-Adresse an.\n2. Gehen Sie zu Einstellungen → Haushalt → Mit Code beitreten.\n3. Fügen Sie diesen Code ein:',
+  },
+  invite_foot: {
+    en: 'The invitation expires in 7 days. If you weren\'t expecting it, you can ignore this email.',
+    fr: 'L’invitation expire dans 7 jours. Si vous ne l’attendiez pas, ignorez cet e-mail.',
+    de: 'Die Einladung läuft in 7 Tagen ab. Wenn Sie sie nicht erwartet haben, ignorieren Sie diese E-Mail.',
+  },
+  support_heading: { en: 'We received your request', fr: 'Nous avons bien reçu votre demande', de: 'Wir haben Ihre Anfrage erhalten' },
+  support_intro: {
+    en: 'Thanks for contacting Warrantra support. We\'ll reply to this address.',
+    fr: 'Merci d’avoir contacté le support Warrantra. Nous vous répondrons à cette adresse.',
+    de: 'Danke, dass Sie den Warrantra-Support kontaktiert haben. Wir antworten an diese Adresse.',
+  },
+  support_ref: { en: 'Reference: {ref} · {subject}', fr: 'Référence : {ref} · {subject}', de: 'Referenz: {ref} · {subject}' },
   support_subject: { en: 'We received your request: {subject}', fr: 'Nous avons bien reçu votre demande : {subject}', de: 'Wir haben Ihre Anfrage erhalten: {subject}' },
   support_text: {
     en: 'Thanks for contacting Warrantra support. Reference: {ref}.\nWe\'ll reply to this address.\n\n{email}',

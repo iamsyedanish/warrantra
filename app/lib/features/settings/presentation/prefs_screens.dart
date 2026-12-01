@@ -2,7 +2,6 @@ import 'package:app_settings/app_settings.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/device_registration.dart';
 import '../../../core/config/app_config.dart';
@@ -17,6 +16,7 @@ import '../../account/domain/account.dart';
 import '../../account/presentation/account_providers.dart';
 import '../../guide/guide_spotlight.dart';
 import 'package:warrantra/core/l10n/text.dart';
+import '../../../core/widgets/legal_links.dart';
 
 /// Settings that change instantly on screen and save in the background.
 /// If the save fails, the old value comes back with a message.
@@ -878,12 +878,7 @@ class _PrivacyState extends ConsumerState<PrivacyScreen> with _InstantSave {
                   ]),
                 ),
                 const SizedBox(height: 12),
-                Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  WButton.ghost('Privacy policy',
-                      onPressed: () => launchUrl(Uri.parse(AppConfig.privacyUrl), mode: LaunchMode.externalApplication)),
-                  Text('·', style: TextStyle(color: c.textSubtle)),
-                  WButton.ghost('Terms', onPressed: () => launchUrl(Uri.parse(AppConfig.termsUrl), mode: LaunchMode.externalApplication)),
-                ]),
+                const LegalLinks(),
               ],
             );
           },

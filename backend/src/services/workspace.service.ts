@@ -5,6 +5,7 @@
  * Authorization is enforced by RLS + triggers; this layer adds invitations.
  */
 import { logger } from '../lib/logger.js';
+import { brandedHtml } from '../lib/email-html.js';
 import { t } from '../lib/i18n.js';
 import { langOfUser } from './locale.js';
 import type { z } from 'zod';
@@ -79,6 +80,12 @@ export async function invite(db: Db, userId: string, workspaceId: string, body: 
       to: body.email,
       subject: t(lang, 'invite_subject', { household: String(ws.name) }),
       text: t(lang, 'invite_text', { household: String(ws.name), code: token }),
+      html: brandedHtml({
+        heading: t(lang, 'invite_heading', { household: String(ws.name) }),
+        paragraphs: [t(lang, 'invite_intro'), t(lang, 'invite_steps')],
+        code: token,
+        foot: [t(lang, 'invite_foot')],
+      }),
     });
   } catch (err) {
     mailSent = false;

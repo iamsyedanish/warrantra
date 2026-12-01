@@ -652,6 +652,7 @@ const frStrings = <String, String>{
   'Last day, inclusive': 'Dernier jour, inclus',
   'Leave': 'Quitter',
   'Leave {0}?': 'Quitter {0} ?',
+  'Legal notice': 'Mentions légales',
   'Lifetime': 'À vie',
   'Lifetime is stored without an end date, not as a far-off year. Note any conditions below.': 'La garantie à vie est enregistrée sans date de fin, pas comme une année lointaine. Notez les conditions ci-dessous.',
   'Lifetime or open-ended coverage': 'Garantie à vie ou sans fin',

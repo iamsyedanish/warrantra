@@ -1,5 +1,6 @@
 /** Support contact (in-app and public), ticket threads, staff replies. */
 import type { z } from 'zod';
+import { brandedHtml } from '../lib/email-html.js';
 import { t, type Lang } from '../lib/i18n.js';
 import { langOfUser } from './locale.js';
 import { env } from '../config/env.js';
@@ -22,7 +23,12 @@ export async function openTicket(userId: string | null, body: z.infer<typeof Sup
   if (body.contact_email) {
     const lang = userId ? await langOfUser(userId) : (pageLang ?? 'en');
     await sendMail({ to: body.contact_email, subject: t(lang, 'support_subject', { subject: body.subject }),
-      text: t(lang, 'support_text', { ref: String(ticket.id).slice(0, 8), email: env().SUPPORT_EMAIL }) });
+      text: t(lang, 'support_text', { ref: String(ticket.id).slice(0, 8), email: env().SUPPORT_EMAIL }),
+      html: brandedHtml({
+        heading: t(lang, 'support_heading'),
+        paragraphs: [t(lang, 'support_intro'), t(lang, 'support_ref', { ref: String(ticket.id).slice(0, 8), subject: body.subject })],
+        foot: [env().SUPPORT_EMAIL],
+      }) });
   }
   await audit({ actorType: userId ? 'user' : 'system', actorId: userId, action: 'support.ticket_opened', targetType: 'support_ticket', targetId: String(ticket.id),
                 metadata: { category: body.category } });
