@@ -19,6 +19,7 @@ import '../../../core/widgets/scaffold.dart';
 import '../domain/auth_repository.dart';
 import 'session_controller.dart';
 import 'package:warrantra/core/l10n/text.dart';
+import '../../../core/widgets/legal_links.dart';
 
 const _tagline = 'Keep the proof. Know the deadline. Be ready when something goes wrong.';
 
@@ -925,6 +926,7 @@ class _SignUpState extends ConsumerState<SignUpScreen> {
           "By continuing you agree to the Terms and Privacy Policy. Warrantra stores proof and dates; it isn't insurance and doesn't guarantee claims.",
           style: TextStyle(fontSize: 12, height: 1.45, color: c.textSubtle),
         ),
+        const LegalLinks(imprint: false),
       ],
     );
   }
@@ -1253,5 +1255,3 @@ class _ForgotState extends ConsumerState<ForgotPasswordScreen> {
   }
 }
 
-/// Link out helper for Terms/Privacy references.
-const legalLinks = (terms: AppConfig.termsUrl, privacy: AppConfig.privacyUrl);

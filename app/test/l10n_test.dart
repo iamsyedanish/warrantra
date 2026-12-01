@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:warrantra/core/config/app_config.dart';
 import 'package:warrantra/core/l10n/de.dart';
 import 'package:warrantra/core/l10n/fr.dart';
 import 'package:warrantra/core/l10n/l10n.dart';
@@ -37,6 +38,16 @@ void main() {
     L10n.lang = AppLang.fr;
     expect(tr('Sony WH-1000XM6 Headphones'), 'Sony WH-1000XM6 Headphones');
     expect(tr('12'), '12');
+  });
+
+  test('legal pages open in the app language', () {
+    expect(AppConfig.privacyUrl, 'https://warrantra.com/privacy');
+    L10n.lang = AppLang.fr;
+    expect(AppConfig.privacyUrl, 'https://warrantra.com/fr/confidentialite');
+    expect(AppConfig.imprintUrl, 'https://warrantra.com/fr/mentions-legales');
+    L10n.lang = AppLang.de;
+    expect(AppConfig.termsUrl, 'https://warrantra.com/de/agb');
+    expect(AppConfig.imprintUrl, 'https://warrantra.com/de/impressum');
   });
 
   test('both tables cover the same text', () {

@@ -19,6 +19,7 @@ import 'pro_unlocked.dart';
 import 'settings_providers.dart';
 import '../../guide/guide_spotlight.dart';
 import 'package:warrantra/core/l10n/text.dart';
+import '../../../core/widgets/legal_links.dart';
 
 bool get _isIOS => defaultTargetPlatform == TargetPlatform.iOS;
 
@@ -314,8 +315,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         WButton(period == 'annual' ? 'Start Pro · $annualLabel/year' : 'Start Pro · $monthlyLabel/month', loading: busy, onPressed: () => _buy(pkgs)),
         Wrap(alignment: WrapAlignment.center, children: [
           WButton.ghost('Restore', onPressed: () => _restore(context, ref)),
-          WButton.ghost('Terms', onPressed: () => launchUrl(Uri.parse(AppConfig.termsUrl), mode: LaunchMode.externalApplication)),
-          WButton.ghost('Privacy', onPressed: () => launchUrl(Uri.parse(AppConfig.privacyUrl), mode: LaunchMode.externalApplication)),
+          WButton.ghost('Terms', onPressed: () => LegalLinks.open(AppConfig.termsUrl)),
+          WButton.ghost('Privacy', onPressed: () => LegalLinks.open(AppConfig.privacyUrl)),
         ]),
       ]),
       children: [

@@ -648,6 +648,7 @@ const deStrings = <String, String>{
   'Last day, inclusive': 'Letzter Tag, einschließlich',
   'Leave': 'Verlassen',
   'Leave {0}?': '{0} verlassen?',
+  'Legal notice': 'Impressum',
   'Lifetime': 'Lebenslang',
   'Lifetime is stored without an end date, not as a far-off year. Note any conditions below.': 'Lebenslang wird ohne Enddatum gespeichert, nicht als weit entferntes Jahr. Notieren Sie Bedingungen unten.',
   'Lifetime or open-ended coverage': 'Lebenslange oder unbefristete Garantie',

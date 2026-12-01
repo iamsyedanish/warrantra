@@ -21,6 +21,7 @@ import '../../claims/presentation/claims_providers.dart';
 import 'settings_providers.dart';
 import '../../guide/guide_spotlight.dart';
 import 'package:warrantra/core/l10n/text.dart';
+import '../../../core/widgets/legal_links.dart';
 
 final _versionProvider = FutureProvider<String>((ref) async {
   final p = await PackageInfo.fromPlatform();
@@ -270,6 +271,7 @@ class SettingsScreen extends ConsumerWidget {
                     Center(
                       child: Text("Warrantra isn't insurance and can't guarantee a claim.", style: TextStyle(fontSize: 11.5, color: c.textSubtle)),
                     ),
+                    const LegalLinks(),
                   ],
                 ),
               ),

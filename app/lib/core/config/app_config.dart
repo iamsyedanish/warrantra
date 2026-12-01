@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 /// Build-time configuration. Override with --dart-define, e.g.
 ///   flutter run --dart-define=API_BASE_URL=http://localhost:8080
 class AppConfig {
@@ -26,8 +27,15 @@ class AppConfig {
 
   static const supportEmail = 'support@warrantra.com';
   static const webDeletionUrl = 'https://api.warrantra.com/account-deletion';
-  static const privacyUrl = 'https://warrantra.com/privacy';
-  static const termsUrl = 'https://warrantra.com/terms';
+  static const websiteUrl = 'https://warrantra.com';
+
+  /// The website's legal pages, in the app's language (paths match website/build.mjs).
+  static String get privacyUrl => _legal('/privacy', '/fr/confidentialite', '/de/datenschutz');
+  static String get termsUrl => _legal('/terms', '/fr/conditions', '/de/agb');
+  static String get imprintUrl => _legal('/imprint', '/fr/mentions-legales', '/de/impressum');
+
+  static String _legal(String en, String fr, String de) =>
+      websiteUrl + switch (L10n.lang) { AppLang.fr => fr, AppLang.de => de, AppLang.en => en };
 
   /// Upload limits mirrored from the backend for early, friendly validation.
   /// Inbound email (receipt forwarding) needs the mail domain and provider set up.
