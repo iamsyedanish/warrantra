@@ -8,6 +8,7 @@
  * A website route (outside the app) verifies email ownership with a token.
  */
 import { env } from '../config/env.js';
+import { brandedHtml } from '../lib/email-html.js';
 import { t, type Lang } from '../lib/i18n.js';
 import { AppError, check, conflict, notFound } from '../lib/errors.js';
 import { normalizeEmail, pepperedHash, randomToken } from '../lib/crypto.js';
@@ -169,6 +170,12 @@ export async function startWebDeletion(email: string, lang: Lang = 'en') {
     to: email,
     subject: t(lang, 'deletion_subject'),
     text: t(lang, 'deletion_text', { link, notice: t(lang, 'store_notice') }),
+    html: brandedHtml({
+      heading: t(lang, 'deletion_heading'),
+      paragraphs: [t(lang, 'deletion_intro'), t(lang, 'store_notice')],
+      button: { label: t(lang, 'deletion_button'), url: link },
+      foot: [t(lang, 'deletion_foot')],
+    }),
   });
   return { accepted: true, message: 'If an account exists for this email, we sent instructions to confirm deletion.' };
 }
