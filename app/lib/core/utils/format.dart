@@ -175,3 +175,6 @@ String productName(String? s) {
     return w.splitMapJoin(RegExp(r"[A-Z][A-Z']*"), onMatch: (m) => m[0]![0] + m[0]!.substring(1).toLowerCase());
   }).join(' ');
 }
+
+/// Currencies the app and API support, as currency picker options.
+const kCurrencyOptions = [('USD', 'USD'), ('CAD', 'CAD'), ('GBP', 'GBP'), ('EUR', 'EUR'), ('CHF', 'CHF')];

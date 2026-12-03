@@ -225,7 +225,7 @@ class _ManualEntryScreenState extends ConsumerState<ManualEntryScreen> {
           if (cats.isNotEmpty)
             WChoiceChips<String>(label: 'Category', options: [for (final x in cats) (x.id, x.name)], value: categoryId, onChanged: (v) => setState(() => categoryId = v)),
           const SizedBox(height: 8),
-          WChoiceChips<String>(label: 'Currency', options: const [('USD', 'USD'), ('CAD', 'CAD'), ('GBP', 'GBP')], value: currency, onChanged: (v) => setState(() => currency = v)),
+          WChoiceChips<String>(label: 'Currency', options: kCurrencyOptions, value: currency, onChanged: (v) => setState(() => currency = v)),
           const SizedBox(height: 8),
           WDateField(label: 'Return deadline', value: returnDeadline, hint: "Unknown · we won't assume 30 days", onChanged: (v) => setState(() => returnDeadline = v)),
           WField(label: 'Notes', controller: notes, maxLines: 3),

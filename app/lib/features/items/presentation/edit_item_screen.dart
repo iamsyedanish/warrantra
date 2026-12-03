@@ -109,7 +109,7 @@ class _FormState extends ConsumerState<_Form> {
         WDateField(notAfterToday: true, label: 'Purchase date', value: purchased, onChanged: (v) => setState(() => purchased = v)),
         WDateField(label: 'Delivery date', value: delivered, onChanged: (v) => setState(() => delivered = v)),
         WField(label: 'Line price', controller: price, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
-        WChoiceChips<String>(label: 'Currency', options: const [('USD', 'USD'), ('CAD', 'CAD'), ('GBP', 'GBP')], value: currency, onChanged: (v) => setState(() => currency = v)),
+        WChoiceChips<String>(label: 'Currency', options: kCurrencyOptions, value: currency, onChanged: (v) => setState(() => currency = v)),
         const SizedBox(height: 10),
         WChoiceChips<String?>(
           label: 'Paid with (label only)',

@@ -137,7 +137,7 @@ class _ReviewFormState extends ConsumerState<_ReviewForm> {
         WDateField(notAfterToday: true, label: 'Purchase date', value: purchaseDate, onChanged: (v) => setState(() => purchaseDate = v), helper: _evidence(d.purchaseDate)),
         WField(label: 'Order / transaction number', controller: order, helper: _evidence(d.orderNumber)),
         WDateField(label: 'Delivery date', value: deliveryDate, onChanged: (v) => setState(() => deliveryDate = v), hint: 'Not found', helper: _evidence(d.deliveryDate)),
-        WChoiceChips<String>(label: 'Currency', options: const [('USD', 'USD'), ('CAD', 'CAD'), ('GBP', 'GBP')], value: currency, onChanged: (v) => setState(() => currency = v)),
+        WChoiceChips<String>(label: 'Currency', options: kCurrencyOptions, value: currency, onChanged: (v) => setState(() => currency = v)),
         const SizedBox(height: 8),
         WSectionHeader('Lines · choose what to track', action: '$n of ${lines.length}'),
         for (final l in lines)
