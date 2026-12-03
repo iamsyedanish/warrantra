@@ -425,7 +425,7 @@ class _CompareTable extends StatelessWidget {
       ('AI claim letters', '–', '✓'),
       ('Household sharing', '–', '6 people'),
       ('Reminders & export', '✓', '✓'),
-      ('Offline access', '–', 'Soon'),
+      ('Offline access', '–', '✓'),
     ];
     TextStyle head(bool pro) => TextStyle(fontSize: 12, letterSpacing: 0.8, fontWeight: FontWeight.w700, color: pro ? c.accent : c.textSubtle);
     return Container(

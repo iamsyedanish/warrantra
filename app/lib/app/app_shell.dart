@@ -191,7 +191,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
 
     final add = GuideTarget(id: 'nav.add', child: Semantics(
       button: true,
-      label: 'Add purchase',
+      label: tr('Add purchase'),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: () => showAddSheet(context),
@@ -215,7 +215,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
         return GuideTarget(id: guideId, child: Semantics(
           button: true,
           selected: on,
-          label: label,
+          label: tr(label),
           excludeSemantics: true,
           child: InkWell(
             borderRadius: BorderRadius.circular(16),

@@ -962,6 +962,7 @@ const frStrings = <String, String>{
   'Read brand, model and serial from the label': 'Lire la marque, le modèle et le numéro de série sur l’étiquette',
   'Read from your receipt. Check, then save.': 'Lu depuis votre reçu. Vérifiez, puis enregistrez.',
   'Read it anyway': 'Le lire quand même',
+  '{0} left': '{0} restantes',
   'Read it with AI': 'Lire avec l’IA',
   'Read it with AI · {0} left': 'Lire avec l’IA · {0} restantes',
   'Read receipts with AI': 'Lire les reçus avec l’IA',

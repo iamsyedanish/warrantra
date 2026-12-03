@@ -963,6 +963,7 @@ const deStrings = <String, String>{
   'Read brand, model and serial from the label': 'Marke, Modell und Seriennummer vom Etikett lesen',
   'Read from your receipt. Check, then save.': 'Aus Ihrem Beleg gelesen. Prüfen, dann speichern.',
   'Read it anyway': 'Trotzdem lesen',
+  '{0} left': 'noch {0}',
   'Read it with AI': 'Mit KI lesen',
   'Read it with AI · {0} left': 'Mit KI lesen · noch {0}',
   'Read receipts with AI': 'Belege mit KI lesen',
