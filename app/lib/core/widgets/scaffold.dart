@@ -9,6 +9,7 @@ import '../errors/failure.dart';
 import '../theme/tokens.dart';
 import 'buttons.dart';
 import 'display.dart';
+import 'responsive.dart';
 import 'package:warrantra/core/l10n/text.dart';
 
 /// Standard pushed screen: back/close button, title, optional actions,
@@ -25,6 +26,7 @@ class WScreen extends StatelessWidget {
     this.onBack,
     this.scroll = true,
     this.showBack = true,
+    this.wide = false,
   });
 
   final String? title;
@@ -37,6 +39,9 @@ class WScreen extends StatelessWidget {
   final bool scroll;
   final bool showBack;
 
+  /// On tablets: use the wider main-tab width instead of reading width.
+  final bool wide;
+
   /// Builds the guide (help) button shown on the right of every screen header.
   /// Set once at startup by the app; null hides it.
   static Widget? Function(BuildContext context)? guideButton;
@@ -48,11 +53,15 @@ class WScreen extends StatelessWidget {
       padding: padding ?? const EdgeInsets.fromLTRB(20, 4, 20, 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
     );
+    // Tablets: header, content and bottom bar share one centred width.
+    final maxW = wide ? WBreak.wide : WBreak.reading;
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
-            Padding(
+            WMaxWidth(
+              maxWidth: maxW,
+              child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
               child: Row(
                 children: [
@@ -88,7 +97,8 @@ class WScreen extends StatelessWidget {
                 ],
               ),
             ),
-            Expanded(child: scroll ? SingleChildScrollView(child: body) : body),
+            ),
+            Expanded(child: scroll ? SingleChildScrollView(child: WMaxWidth(maxWidth: maxW, child: body)) : WMaxWidth(maxWidth: maxW, child: body)),
             if (bottom != null)
               Container(
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
@@ -96,7 +106,7 @@ class WScreen extends StatelessWidget {
                   color: c.bg,
                   border: Border(top: BorderSide(color: c.divider)),
                 ),
-                child: bottom,
+                child: WMaxWidth(maxWidth: maxW, child: bottom!),
               ),
           ],
         ),
@@ -217,6 +227,8 @@ Future<T?> showWSheet<T>(BuildContext context, {required Widget Function(BuildCo
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    // Tablets: a comfortable sheet in the middle, not stretched edge to edge.
+    constraints: context.isTablet ? const BoxConstraints(maxWidth: 640) : null,
     // Over the whole app, not inside a tab: covers the tab bar and Pip's button.
     useRootNavigator: true,
     // useSafeArea only protects the top and sides. Keep the content above the
@@ -242,6 +254,9 @@ class ResponsiveFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
+    // Tablets get their own layout (side navigation, wider content); each
+    // screen sizes itself. Phones, in either orientation, keep this cap.
+    if (context.isTablet) return child;
     if (mq.size.width <= maxWidth) return child;
     final c = context.w;
     return ColoredBox(

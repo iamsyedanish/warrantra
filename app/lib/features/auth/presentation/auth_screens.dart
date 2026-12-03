@@ -20,6 +20,7 @@ import '../domain/auth_repository.dart';
 import 'session_controller.dart';
 import 'package:warrantra/core/l10n/text.dart';
 import '../../../core/widgets/legal_links.dart';
+import '../../../core/widgets/responsive.dart';
 
 const _tagline = 'Keep the proof. Know the deadline. Be ready when something goes wrong.';
 
@@ -425,7 +426,8 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
     final last = _i == pages.length - 1;
     return Scaffold(
       body: SafeArea(
-        child: Column(
+        // Tablets: a centred, readable column; phones unchanged.
+        child: WMaxWidth(child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 8, 0),
@@ -468,7 +470,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
               ),
             ),
           ],
-        ),
+        )),
       ),
     );
   }

@@ -29,6 +29,7 @@ import '../../guide/guide_sheet.dart';
 import '../../../core/widgets/shimmer.dart';
 import 'package:warrantra/core/l10n/text.dart';
 import 'package:warrantra/core/l10n/l10n.dart';
+import '../../../core/widgets/responsive.dart';
 
 const _types = <(String?, String)>[(null, 'All'), ('receipt', 'Receipts'), ('warranty_card', 'Warranties'), ('manual', 'Manuals'), ('product_photo', 'Photos'), ('claim_evidence', 'Claim evidence'), ('other', 'Other')];
 String typeLabel(String t) => switch (t) {
@@ -86,6 +87,8 @@ class VaultScreen extends ConsumerWidget {
             await ref.read(vaultProvider.future);
           },
           child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 110), children: [
+           // Tablets: one centred, wider column; phones unchanged.
+           WMaxWidth(maxWidth: WBreak.wide, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -134,7 +137,8 @@ class VaultScreen extends ConsumerWidget {
                       title: 'Your purchase documents will live here',
                       message: 'Receipts and warranty documents you attach to purchases appear here automatically.',
                     )
-                  : Column(children: [
+                  // Two columns of documents on tablets; the usual list on phones.
+                  : WGrid(runSpacing: 0, spacing: 24, minTileWidth: 420, children: [
                       for (final d in list)
                         WListRow(
                           icon: docIcon(d.fileType, d.mime),
@@ -151,6 +155,7 @@ class VaultScreen extends ConsumerWidget {
                         ),
                     ]),
             ),
+           ])),
           ]),
         ),
       ),

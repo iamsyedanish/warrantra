@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -18,9 +19,21 @@ import 'features/offline/offline_sync.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await _lockPhonesToPortrait();
   final prefs = await SharedPreferences.getInstance();
   await initializeDateFormatting(); // month and day names in French and German
   runApp(ProviderScope(overrides: [sharedPrefsProvider.overrideWithValue(prefs), if (demoMode) ...demoOverrides], child: const WarrantraApp()));
+}
+
+/// Phones stay upright; tablets (shorter side 600 dp or more) rotate freely
+/// and get the tablet layout in either orientation.
+Future<void> _lockPhonesToPortrait() async {
+  final view = WidgetsBinding.instance.platformDispatcher.views.firstOrNull;
+  if (view == null) return;
+  final shortest = view.physicalSize.shortestSide / view.devicePixelRatio;
+  if (shortest < 600) {
+    await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  }
 }
 
 class WarrantraApp extends ConsumerWidget {

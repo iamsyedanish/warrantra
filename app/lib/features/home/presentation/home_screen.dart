@@ -18,6 +18,7 @@ import 'home_providers.dart';
 import '../../guide/guide_spotlight.dart';
 import '../../guide/guide_sheet.dart';
 import 'package:warrantra/core/l10n/text.dart';
+import '../../../core/widgets/responsive.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -37,6 +38,8 @@ class HomeScreen extends ConsumerWidget {
             await ref.read(actionCenterProvider.future);
           },
           child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 110), children: [
+           // Tablets: one centred, wider column; phones unchanged.
+           WMaxWidth(maxWidth: WBreak.wide, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -61,6 +64,7 @@ class HomeScreen extends ConsumerWidget {
               onRetry: () => ref.invalidate(actionCenterProvider),
               data: (a) => a.empty ? const _EmptyHome() : _FullHome(center: a),
             ),
+           ])),
           ]),
         ),
       ),
@@ -149,8 +153,12 @@ class _FullHome extends ConsumerWidget {
             Expanded(child: Text(center.message ?? 'No returns, registrations or coverage need attention right now.', style: TextStyle(color: c.textMuted))),
           ]),
         ),
-      for (final (i, a) in attention.indexed)
-        Padding(padding: const EdgeInsets.only(bottom: 10), child: i == 0 ? GuideTarget(id: 'home.attention', child: _ActionCard(a)) : _ActionCard(a)),
+      // Side by side on tablets, one under another on phones.
+      WGrid(runSpacing: 10, children: [
+        for (final (i, a) in attention.indexed) i == 0 ? GuideTarget(id: 'home.attention', child: _ActionCard(a)) : _ActionCard(a),
+      ]),
+      if (attention.isNotEmpty) const SizedBox(height: 10),
+      WTwoColumns(left: [
       if (upcoming.isNotEmpty) ...[
         const WSectionHeader('Coming up'),
         WCard(
@@ -187,6 +195,7 @@ class _FullHome extends ConsumerWidget {
         const WSectionHeader('Missing info'),
         for (final m in center.missing.take(4)) Padding(padding: const EdgeInsets.only(bottom: 10), child: _ActionCard(m)),
       ],
+      ], right: [
       if (recent.isNotEmpty) ...[
         GuideTarget(id: 'home.recent', child: WSectionHeader('Recent purchases', action: 'All items', actionIcon: PhosphorIconsRegular.list, onAction: () => context.go('/items'))),
         for (final it in recent.take(4))
@@ -197,6 +206,7 @@ class _FullHome extends ConsumerWidget {
             onTap: () => context.push('/items/${it.id}'),
           ),
       ],
+      ]),
     ]);
   }
 }
