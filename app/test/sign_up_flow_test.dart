@@ -1,4 +1,6 @@
 // Sign-up flow against a fake auth repository (nothing is sent to the API).
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -97,6 +99,25 @@ Future<void> tapCreate(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('an email link that signs in while the app is starting keeps the person signed in', (tester) async {
+    // Opened from closed by the confirmation link: the link screen signs in
+    // (and Continue is tapped) before the start-up check has answered. That
+    // check, which began before the link saved its session, must not then
+    // say "signed out" and drop the person to sign-in.
+    SharedPreferences.setMockInitialValues({'onboarding_seen': true});
+    final prefs = await SharedPreferences.getInstance();
+    final auth = _SlowStartAuth();
+    final c = ProviderContainer(overrides: [sharedPrefsProvider.overrideWithValue(prefs), ...demoOverrides.skip(1), authRepositoryProvider.overrideWithValue(auth)]);
+    addTearDown(c.dispose);
+    expect(c.read(sessionProvider), SessionStatus.unknown);
+    await tester.pump();
+    c.read(sessionProvider.notifier).markSignedIn();
+    auth.answer.complete(false);
+    await tester.pump();
+    await tester.pump();
+    expect(c.read(sessionProvider), SessionStatus.signedIn);
+  });
+
   setUpAll(() async {
     final inter = FontLoader('Inter')..addFont(rootBundle.load('assets/fonts/Inter.ttf'));
     await inter.load();
@@ -170,3 +191,11 @@ void main() {
     expect(find.text('Action Center'), findsOneWidget);
   });
 }
+
+/// Start-up check that answers only when told to (a slow secure store).
+class _SlowStartAuth extends FakeAuth {
+  final answer = Completer<bool>();
+  @override
+  Future<bool> hasSession() => answer.future;
+}
+
