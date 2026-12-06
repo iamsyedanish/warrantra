@@ -40,6 +40,13 @@ create table auth.identities (
   provider text not null,
   created_at timestamptz not null default now()
 );
+create table auth.mfa_factors (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  factor_type text not null default 'totp',
+  status text not null default 'unverified',
+  created_at timestamptz not null default now()
+);
 create or replace function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
 $$;
@@ -115,10 +122,10 @@ export async function createUser(db: PGlite, email: string): Promise<string> {
 }
 
 /** Run `fn` as an authenticated user (RLS applies), inside a transaction that is rolled back on error. */
-export async function asUser<T>(db: PGlite, userId: string, fn: (tx: PGlite) => Promise<T>): Promise<T> {
+export async function asUser<T>(db: PGlite, userId: string, fn: (tx: PGlite) => Promise<T>, opts: { aal?: 'aal1' | 'aal2' } = {}): Promise<T> {
   await db.exec('reset role');
   await db.query(`select set_config('request.jwt.claim.sub', $1, false)`, [userId]);
-  await db.query(`select set_config('request.jwt.claims', $1, false)`, [JSON.stringify({ sub: userId, role: 'authenticated' })]);
+  await db.query(`select set_config('request.jwt.claims', $1, false)`, [JSON.stringify({ sub: userId, role: 'authenticated', aal: opts.aal ?? 'aal1' })]);
   await db.exec('set role authenticated');
   try {
     return await fn(db);

@@ -7,6 +7,7 @@ import { parseOrThrow } from '../lib/http.js';
 import { serviceClient } from '../lib/supabase.js';
 import { Profiles } from '../models/index.js';
 import * as auth from '../services/auth.service.js';
+import * as mfa from '../services/mfa.service.js';
 import { providerName } from '../services/ai/provider.js';
 import { pushProvider } from '../services/push/provider.js';
 import * as billing from '../services/billing/billing.service.js';
@@ -52,6 +53,36 @@ export const AuthController = {
   linkIntent: async (req: Request, res: Response) => {
     const a = authOf(req);
     res.status(201).json(one(await auth.requestIdentityLink(a.db, a.userId, parseOrThrow(V.LinkIntentBody, req.body, 'body').provider)));
+  },
+};
+
+export const MfaController = {
+  status: async (req: Request, res: Response) => {
+    res.json(one(await mfa.status(authOf(req).userId)));
+  },
+  enroll: async (req: Request, res: Response) => {
+    const a = authOf(req);
+    res.status(201).json(one(await mfa.startEnroll(a.userId, a.token)));
+  },
+  enrollVerify: async (req: Request, res: Response) => {
+    const a = authOf(req);
+    const b = parseOrThrow(V.MfaEnrollVerifyBody, req.body, 'body');
+    res.json(one(await mfa.confirmEnroll(a.userId, a.token, b.factor_id, b.code)));
+  },
+  verify: async (req: Request, res: Response) => {
+    const a = authOf(req);
+    res.json(one(await mfa.verifySignIn(a.userId, a.token, parseOrThrow(V.MfaCodeBody, req.body, 'body').code)));
+  },
+  backupCode: async (req: Request, res: Response) => {
+    res.json(one(await mfa.signInWithBackupCode(authOf(req).userId, parseOrThrow(V.MfaBackupCodeBody, req.body, 'body').code)));
+  },
+  regenerate: async (req: Request, res: Response) => {
+    const a = authOf(req);
+    res.json(one(await mfa.regenerateBackupCodes(a.userId, a.token, parseOrThrow(V.MfaCodeBody, req.body, 'body').code)));
+  },
+  disable: async (req: Request, res: Response) => {
+    const a = authOf(req);
+    res.json(one(await mfa.disable(a.userId, a.token, parseOrThrow(V.MfaDisableBody, req.body, 'body'))));
   },
 };
 

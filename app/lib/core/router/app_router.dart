@@ -6,6 +6,7 @@ import '../../features/offline/offline_screen.dart';
 
 import '../../app/app_shell.dart';
 import '../../features/auth/presentation/auth_screens.dart';
+import '../../features/auth/presentation/mfa_screens.dart';
 import '../../features/auth/presentation/session_controller.dart';
 import '../../features/capture/presentation/capture_screens.dart';
 import '../../features/capture/presentation/coverage_setup_screen.dart';
@@ -128,6 +129,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       r('/settings/export', (_) => const ExportScreen()),
       r('/settings/delete-account', (_) => const DeleteAccountScreen()),
       r('/settings/sign-in-methods', (_) => const SignInMethodsScreen()),
+      r('/settings/two-factor', (_) => const TwoFactorScreen()),
       r('/settings/annual', (_) => const AnnualScreen()),
       r('/settings/digest', (_) => const DigestScreen()),
       r('/settings/support', (_) => const SupportScreen()),

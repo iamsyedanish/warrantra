@@ -243,6 +243,7 @@ class SettingsScreen extends ConsumerWidget {
                     WGroup(
                       children: [
                         WListRow(icon: PhosphorIconsRegular.key, title: 'Sign-in methods', onTap: () => context.push('/settings/sign-in-methods')),
+                        WListRow(icon: PhosphorIconsRegular.shieldCheck, title: 'Two-factor authentication', onTap: () => context.push('/settings/two-factor')),
                         WListRow(
                           icon: PhosphorIconsRegular.signOut,
                           title: 'Sign out',

@@ -46,6 +46,20 @@ class FakeAuth implements AuthRepository {
   Future<void> signInAndLink(AccountLinkRequired link, String password) async => calls.add('signInAndLink:${link.email}');
   @override
   Future<void> signOut() async {}
+  @override
+  Future<MfaStatus> mfaStatus() async => const MfaStatus(enabled: false, backupCodesRemaining: 0);
+  @override
+  Future<MfaEnrollment> startMfaSetup() async => const MfaEnrollment(factorId: 'f', qrSvg: '<svg/>', secret: 'ABCD', uri: 'otpauth://totp/x');
+  @override
+  Future<List<String>> confirmMfaSetup(String factorId, String code) async => ['AAAAA-BBBBB'];
+  @override
+  Future<void> verifyMfa(String code) async => calls.add('mfa:$code');
+  @override
+  Future<void> useBackupCode(String code) async => calls.add('backup:$code');
+  @override
+  Future<List<String>> newBackupCodes(String code) async => ['AAAAA-BBBBB'];
+  @override
+  Future<void> disableMfa({String? code, String? backupCode}) async => calls.add('mfaOff');
 }
 
 Future<ProviderContainer> boot(WidgetTester tester, FakeAuth auth) async {

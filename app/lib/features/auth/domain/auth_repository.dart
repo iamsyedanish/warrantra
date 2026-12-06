@@ -21,6 +21,23 @@ class SignUpResult {
   final bool emailConfirmationRequired;
 }
 
+/// Two-factor authentication state of the signed-in account.
+class MfaStatus {
+  const MfaStatus({required this.enabled, required this.backupCodesRemaining});
+  final bool enabled;
+  final int backupCodesRemaining;
+}
+
+/// A new authenticator secret, before the first code confirms it.
+class MfaEnrollment {
+  const MfaEnrollment({required this.factorId, required this.qrSvg, required this.secret, required this.uri});
+  final String factorId;
+  final String qrSvg;
+  final String secret;
+  /// otpauth:// link that opens an authenticator app directly.
+  final String uri;
+}
+
 abstract interface class AuthRepository {
   /// True when a stored session exists (it may still be refreshed on first use).
   Future<bool> hasSession();
@@ -51,6 +68,21 @@ abstract interface class AuthRepository {
   /// Signs in to the existing account with its password, then adds the
   /// provider from [AccountLinkRequired] and finishes signing in.
   Future<void> signInAndLink(AccountLinkRequired link, String password);
+
+  // Two-factor authentication (authenticator app + one-time backup codes).
+  Future<MfaStatus> mfaStatus();
+  /// Needs a recent sign-in (throws `reauthentication_required` otherwise).
+  Future<MfaEnrollment> startMfaSetup();
+  /// The first code turns 2FA on. Returns the backup codes (shown once).
+  Future<List<String>> confirmMfaSetup(String factorId, String code);
+  /// The code step after signing in.
+  Future<void> verifyMfa(String code);
+  /// Signs in with a backup code, which turns 2FA off.
+  Future<void> useBackupCode(String code);
+  /// Replaces the backup codes; needs a current authenticator code.
+  Future<List<String>> newBackupCodes(String code);
+  /// Turns 2FA off with an authenticator code or a backup code.
+  Future<void> disableMfa({String? code, String? backupCode});
 
   /// Signs out on the server and clears every token on this device.
   Future<void> signOut();

@@ -23,13 +23,33 @@ class AuthRepositoryImpl implements AuthRepository {
     await _store.saveTokens(access: session['access_token'] as String, refresh: session['refresh_token'] as String);
   }
 
+  /// Saves a sign-in's session. When the account has 2FA on, the code step
+  /// runs before this returns; giving up there puts back the session that was
+  /// here before (a re-check inside Settings) or signs out, and throws `cancelled`.
+  Future<void> _saveSignIn(Json data) async {
+    final session = data['session'] as Json?;
+    if (session == null) return;
+    if (data['mfa_required'] != true) return _saveSession(session);
+    final prevAccess = await _store.accessToken();
+    final prevRefresh = await _store.refreshToken();
+    await _saveSession(session);
+    final gate = _api.onMfaRequired;
+    if (gate != null && await gate()) return;
+    if (prevAccess != null && prevRefresh != null) {
+      await _store.saveTokens(access: prevAccess, refresh: prevRefresh);
+    } else {
+      await _store.clearTokens();
+    }
+    throw const Failure('cancelled', '');
+  }
+
   @override
   Future<bool> hasSession() async => (await _store.refreshToken()) != null;
 
   @override
   Future<void> signIn({required String email, required String password}) async {
     final data = await _api.post<Json>('/auth/sign-in', body: {'email': email.trim(), 'password': password}, auth: false);
-    await _saveSession(data['session'] as Json?);
+    await _saveSignIn(data);
   }
 
   @override
@@ -75,7 +95,7 @@ class AuthRepositoryImpl implements AuthRepository {
       final name = provider == SocialProvider.google ? 'Google' : 'Apple';
       throw Failure('reauth_wrong_account', "That $name account isn't the one signed in here. Choose the account you use with Warrantra.");
     }
-    await _saveSession(data['session'] as Json?);
+    await _saveSignIn(data);
   }
 
   Future<(String, String?, String?, String?)> _providerToken(SocialProvider provider) async => switch (provider) {
@@ -90,7 +110,7 @@ class AuthRepositoryImpl implements AuthRepository {
     final data = await _api.post<Json>('/auth/id-token',
         body: {'provider': provider.name, 'id_token': idToken, 'nonce': ?nonce, 'access_token': ?accessToken, 'intent': ?intent},
         auth: false);
-    await _saveSession(data['session'] as Json?);
+    await _saveSignIn(data);
   }
 
   @override
@@ -170,7 +190,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> verifyEmailLink(String tokenHash, String type) async {
     final data = await _api.post<Json>('/auth/verify-link', body: {'token_hash': tokenHash, 'type': type}, auth: false);
-    await _saveSession(data['session'] as Json?);
+    await _saveSignIn(data);
   }
 
   @override
@@ -179,6 +199,49 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> resendConfirmation(String email) =>
       _api.post<Json>('/auth/resend-confirmation', body: {'email': email.trim()}, auth: false);
+
+  @override
+  Future<MfaStatus> mfaStatus() async {
+    final d = await _api.get<Json>('/auth/mfa');
+    return MfaStatus(enabled: d['enabled'] == true, backupCodesRemaining: (d['backup_codes_remaining'] as num?)?.toInt() ?? 0);
+  }
+
+  @override
+  Future<MfaEnrollment> startMfaSetup() async {
+    final d = await _api.post<Json>('/auth/mfa/enroll');
+    return MfaEnrollment(factorId: d['factor_id'] as String, qrSvg: d['qr_code_svg'] as String, secret: d['secret'] as String, uri: d['uri'] as String);
+  }
+
+  List<String> _codes(Json d) => [for (final c in (d['backup_codes'] as List? ?? const [])) c as String];
+
+  @override
+  Future<List<String>> confirmMfaSetup(String factorId, String code) async {
+    final d = await _api.post<Json>('/auth/mfa/enroll/verify', body: {'factor_id': factorId, 'code': code.trim()});
+    await _saveSession(d['session'] as Json?);
+    return _codes(d);
+  }
+
+  @override
+  Future<void> verifyMfa(String code) async {
+    final d = await _api.post<Json>('/auth/mfa/verify', body: {'code': code.trim()});
+    await _saveSession(d['session'] as Json?);
+  }
+
+  @override
+  Future<void> useBackupCode(String code) => _api.post<Json>('/auth/mfa/backup-code', body: {'code': code.trim()});
+
+  @override
+  Future<List<String>> newBackupCodes(String code) async {
+    final d = await _api.post<Json>('/auth/mfa/backup-codes', body: {'code': code.trim()});
+    await _saveSession(d['session'] as Json?);
+    return _codes(d);
+  }
+
+  @override
+  Future<void> disableMfa({String? code, String? backupCode}) async {
+    final d = await _api.post<Json>('/auth/mfa/disable', body: {'code': ?code, 'backup_code': ?backupCode});
+    await _saveSession(d['session'] as Json?);
+  }
 
   @override
   Future<void> signOut() async {

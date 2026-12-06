@@ -41,6 +41,11 @@ class ApiClient {
   final SecureStore _store;
   final OfflineStore? offline;
   void Function()? onSessionExpired;
+
+  /// Shows the two-factor code step; true once it is passed. Set by the session
+  /// controller. Used after a sign-in that needs a code, and when the server
+  /// answers `mfa_required` (403) to a session that hasn't passed it yet.
+  Future<bool> Function()? onMfaRequired;
   Completer<bool>? _refreshing;
   static const _uuid = Uuid();
 
@@ -143,9 +148,19 @@ class ApiClient {
         if (await _refresh()) return _send<T>(call, retried: true);
         onSessionExpired?.call();
       }
+      final res = e.response;
+      if (res?.statusCode == 403 && !retried && e.requestOptions.extra['auth'] != false &&
+          !e.requestOptions.path.startsWith('/auth/mfa') && _errorCode(res?.data) == 'mfa_required') {
+        final gate = onMfaRequired;
+        if (gate != null && await gate()) return _send<T>(call, retried: true);
+        onSessionExpired?.call();
+      }
       throw _toFailure(e);
     }
   }
+
+  static String? _errorCode(dynamic body) =>
+      body is Map && body['error'] is Map ? (body['error'] as Map)['code']?.toString() : null;
 
   T _unwrap<T>(dynamic body) {
     if (body is Map<String, dynamic> && body.containsKey('data')) return body['data'] as T;

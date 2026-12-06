@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { env } from '../config/env.js';
 import { forbidden, unauthorized } from '../lib/errors.js';
 import { serviceClient, userClient } from '../lib/supabase.js';
+import { mfaEnabled } from '../services/mfa.service.js';
 
 /**
  * Verifies the Supabase access token and binds a user-scoped client. Identity is
@@ -47,6 +48,24 @@ export function requireRecentAuth(req: Request, _res: Response, next: NextFuncti
     return next(forbidden('reauthentication_required', 'Please sign in again to continue'));
   }
   next();
+}
+
+/**
+ * Two-factor gate: once a person has 2FA on, a session that has not passed the
+ * code step (aal1) reaches nothing past this point. App versions without the
+ * code screen show the message, which tells people to update.
+ */
+export async function requireMfa(req: Request, _res: Response, next: NextFunction): Promise<void> {
+  try {
+    const auth = req.auth;
+    if (!auth) throw unauthorized();
+    if (auth.claims.aal !== 'aal2' && (await mfaEnabled(auth.userId))) {
+      throw forbidden('mfa_required', 'Enter the code from your authenticator app to continue. If you don\'t see a code screen, update Warrantra to the latest version.');
+    }
+    next();
+  } catch (err) {
+    next(err);
+  }
 }
 
 export function authOf(req: Request) {

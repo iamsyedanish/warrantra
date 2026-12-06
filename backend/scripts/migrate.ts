@@ -136,6 +136,12 @@ async function verifyRls(client: pg.Client) {
   );
   if (r.rows.length) fail(`RLS is disabled on: ${r.rows.map((x) => x.tablename).join(', ')}`);
   console.log('✔ Row-level security is enabled on every public table.');
+  // Two-factor: every table needs the restrictive mfa_required policy (see 20261206000033_two_factor.sql).
+  const m = await client.query<{ tablename: string }>(
+    `select t.tablename from pg_tables t where t.schemaname = 'public' and not exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = t.tablename and p.policyname = 'mfa_required') order by 1`,
+  );
+  if (m.rows.length) fail(`Add the mfa_required policy to: ${m.rows.map((x) => x.tablename).join(', ')}`);
+  console.log('✔ Two-factor policy is on every public table.');
 }
 
 async function main() {

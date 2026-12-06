@@ -245,7 +245,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
       await auth.signIn(email: email, password: pw.text);
       return true;
     } catch (e) {
-      if (mounted) showFailure(context, e);
+      if (mounted && !(e is Failure && e.code == 'cancelled')) showFailure(context, e);
       return false;
     }
   }
@@ -369,7 +369,7 @@ class _SignInMethodsScreenState extends ConsumerState<SignInMethodsScreen> {
       await ref.read(authRepositoryProvider).signIn(email: email, password: pw.text);
       return true;
     } catch (e) {
-      if (mounted) showFailure(context, e);
+      if (mounted && !(e is Failure && e.code == 'cancelled')) showFailure(context, e);
       return false;
     }
   }
