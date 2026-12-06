@@ -2,6 +2,7 @@
 import './setup-env.js';
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
+import { robotoText } from '../../src/lib/pdf-fonts.js';
 import { categoryName, fmtDay, money, pdfSafe, renderList, totals, type InventoryItem } from '../../src/services/inventory.service.js';
 
 const item = (o: Partial<InventoryItem>): InventoryItem => ({
@@ -19,10 +20,16 @@ describe('inventory report', () => {
     expect(pdfSafe('a\nb')).toBe('a b');
   });
 
-  it('writes money with the currency code in each language', () => {
-    expect(money(829.99, 'EUR', 'en')).toBe('EUR 829.99');
-    expect(money(829.99, 'EUR', 'de')).toBe('829,99 EUR');
-    expect(money(1299, 'EUR', 'fr')).toBe('1 299,00 EUR');
+  it('writes money the way each language does', () => {
+    expect(money(829.99, 'EUR', 'en')).toBe('€829.99');
+    expect(money(829.99, 'EUR', 'de')).toBe('829,99 €');
+    expect(money(1299, 'EUR', 'fr')).toBe('1 299,00 €');
+    expect(money(799, 'USD', 'en')).toBe('$799.00');
+  });
+
+  it('PDF text: Roboto draws Latin, Greek and Cyrillic; other scripts become "?"', () => {
+    expect(robotoText('€ Żółć Привет Ελλάδα')).toBe('€ Żółć Привет Ελλάδα');
+    expect(robotoText('東京')).toBe('??');
   });
 
   it('dates in the person’s language', () => {

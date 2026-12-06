@@ -4,4 +4,14 @@
     <string name="widget_description">Ihre nächsten Fristen für Rückgabe, Registrierung und Garantie</string>
     <string name="widget_title">Als Nächstes</string>
     <string name="widget_signed_out">Öffnen Sie Warrantra und melden Sie sich an, um Ihre Fristen hier zu sehen.</string>
+    <!-- Sample rows for the widget picker preview. -->
+    <string name="widget_sample_kind_1">Rückgabe</string>
+    <string name="widget_sample_name_1">Kabellose Kopfhörer</string>
+    <string name="widget_sample_due_1">Morgen</string>
+    <string name="widget_sample_kind_2">Registrierung</string>
+    <string name="widget_sample_name_2">Akkubohrer</string>
+    <string name="widget_sample_due_2">In 12 Tagen</string>
+    <string name="widget_sample_kind_3">Garantie</string>
+    <string name="widget_sample_name_3">Geschirrspüler</string>
+    <string name="widget_sample_due_3">In 40 Tagen</string>
 </resources>

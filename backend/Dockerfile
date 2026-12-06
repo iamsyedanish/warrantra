@@ -19,6 +19,8 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
 COPY docs/openapi.json ./docs/openapi.json
 COPY supabase ./supabase
+# Fonts for generated PDFs (inventory report, claim packs).
+COPY assets ./assets
 USER node
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

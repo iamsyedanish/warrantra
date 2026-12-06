@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the widget picker shows: the widget with sample deadlines. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:orientation="vertical"
+    android:padding="16dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:src="@drawable/ic_stat_warrantra"
+            android:tint="@color/widget_accent"
+            android:importantForAccessibility="no"/>
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:maxLines="1"
+            android:text="@string/widget_title"
+            android:textColor="@color/widget_text"
+            android:textSize="15sp"
+            android:textStyle="bold"/>
+    </LinearLayout>
+    <LinearLayout style="@style/WidgetRow">
+        <LinearLayout style="@style/WidgetRowText">
+            <TextView style="@style/WidgetKind" android:text="@string/widget_sample_kind_1"/>
+            <TextView style="@style/WidgetName" android:text="@string/widget_sample_name_1"/>
+        </LinearLayout>
+        <TextView style="@style/WidgetDue.Urgent" android:text="@string/widget_sample_due_1"/>
+    </LinearLayout>
+    <LinearLayout style="@style/WidgetRow">
+        <LinearLayout style="@style/WidgetRowText">
+            <TextView style="@style/WidgetKind" android:text="@string/widget_sample_kind_2"/>
+            <TextView style="@style/WidgetName" android:text="@string/widget_sample_name_2"/>
+        </LinearLayout>
+        <TextView style="@style/WidgetDue" android:text="@string/widget_sample_due_2"/>
+    </LinearLayout>
+    <LinearLayout style="@style/WidgetRow">
+        <LinearLayout style="@style/WidgetRowText">
+            <TextView style="@style/WidgetKind" android:text="@string/widget_sample_kind_3"/>
+            <TextView style="@style/WidgetName" android:text="@string/widget_sample_name_3"/>
+        </LinearLayout>
+        <TextView style="@style/WidgetDue" android:text="@string/widget_sample_due_3"/>
+    </LinearLayout>
+</LinearLayout>
