@@ -208,6 +208,13 @@ class SettingsScreen extends ConsumerWidget {
                           onTap: () => context.push('/settings/email-forwarding'),
                         ),
                         WListRow(
+                          icon: PhosphorIconsRegular.houseLine,
+                          title: 'Home inventory',
+                          subtitle: 'One PDF of everything you own, for your insurer',
+                          trailing: m.plan.isPro ? null : const WTag('Pro', kind: WTagKind.outline),
+                          onTap: () => context.push('/settings/inventory'),
+                        ),
+                        WListRow(
                           icon: PhosphorIconsRegular.cloudSlash,
                           title: 'Offline access',
                           subtitle: 'Your records without a connection',

@@ -1690,6 +1690,41 @@
         }
       }
     },
+    "/v1/me/inventory-report": {
+      "post": {
+        "operationId": "MeController_inventoryReport",
+        "tags": [
+          "me"
+        ],
+        "summary": "Inventory Report",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK — `{ \"data\": ... }`"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "202": {
+            "description": "Accepted (queued)"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me/offer": {
       "get": {
         "operationId": "MeController_offer",

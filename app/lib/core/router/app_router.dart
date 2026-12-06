@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/inventory/inventory_screen.dart';
 import '../../features/offline/offline_screen.dart';
 
 import '../../app/app_shell.dart';
@@ -130,6 +131,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       r('/settings/offline', (_) => const OfflineScreen()),
       r('/settings/privacy', (_) => const PrivacyScreen()),
       r('/settings/export', (_) => const ExportScreen()),
+      r('/settings/inventory', (_) => const InventoryScreen()),
       r('/settings/delete-account', (_) => const DeleteAccountScreen()),
       r('/settings/sign-in-methods', (_) => const SignInMethodsScreen()),
       r('/settings/two-factor', (_) => const TwoFactorScreen()),

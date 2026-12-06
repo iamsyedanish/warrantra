@@ -72,6 +72,7 @@ export const limits = {
   api: rateLimit({ windowMs: 60_000, limit: 240, keyGenerator: keyByUserOrIp, standardHeaders: 'draft-7', legacyHeaders: false }),
   uploads: rateLimit({ windowMs: 60 * 60_000, limit: 120, keyGenerator: keyByUserOrIp, standardHeaders: 'draft-7', legacyHeaders: false }),
   ai: rateLimit({ windowMs: 60 * 60_000, limit: 30, keyGenerator: keyByUserOrIp, standardHeaders: 'draft-7', legacyHeaders: false }),
+  reports: rateLimit({ windowMs: 60 * 60_000, limit: 20, keyGenerator: keyByUserOrIp, standardHeaders: 'draft-7', legacyHeaders: false }),
   testPush: rateLimit({ windowMs: 60 * 60_000, limit: 5, keyGenerator: keyByUserOrIp, standardHeaders: 'draft-7', legacyHeaders: false }),
   // Code checks (the lockout in mfa.service is the real guard; this caps bursts).
   // Only failed attempts count, so setting up and signing in normally never hits it.

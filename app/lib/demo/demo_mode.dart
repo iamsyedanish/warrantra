@@ -95,6 +95,9 @@ class _Account with _NoWrites implements AccountRepository {
   Future<PriceOffer> offer() async => const PriceOffer(annualPrice: 79.99, monthlyPrice: 7.99);
   @override
   Future<int> testPush() async => 1;
+  @override
+  Future<InventoryReport> inventoryReport({bool receipts = true, bool photos = true}) async =>
+      const InventoryReport(url: null, fileName: 'warrantra-inventory.pdf', items: 12, pages: 3);
 }
 
 class _ActionCenter implements ActionCenterRepository {

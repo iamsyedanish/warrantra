@@ -74,6 +74,7 @@ export function userRoutes(): Router {
   r.get('/me/entitlement', wrap(MeController.entitlement));
   r.get('/me/usage', wrap(MeController.usage));
   r.get('/me/annual-summary', wrap(MeController.annualSummary));
+  r.post('/me/inventory-report', limits.reports, wrap(MeController.inventoryReport));
   r.get('/me/offer', wrap(MeController.offer));
   r.post('/me/restore-purchases', wrap(MeController.restorePurchases));
   r.post('/me/purchases/google-play', wrap(MeController.verifyPlayPurchase));
