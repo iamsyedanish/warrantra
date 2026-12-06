@@ -182,6 +182,16 @@ const M = {
     fr: 'Si ce n’était pas vous, réinitialisez votre mot de passe maintenant et contactez {support}.',
     de: 'Wenn Sie das nicht waren, setzen Sie jetzt Ihr Passwort zurück und kontaktieren Sie {support}.',
   },
+  test_push_title: {
+    en: 'Reminders are working',
+    fr: 'Les rappels fonctionnent',
+    de: 'Erinnerungen funktionieren',
+  },
+  test_push_body: {
+    en: 'This is how Warrantra will nudge you before a return window or warranty ends.',
+    fr: 'C’est ainsi que Warrantra vous préviendra avant la fin d’un délai de retour ou d’une garantie.',
+    de: 'So erinnert Warrantra Sie, bevor eine Rückgabefrist oder Garantie endet.',
+  },
 } satisfies Record<string, Entry>;
 
 export type MsgKey = keyof typeof M;

@@ -66,19 +66,31 @@ String _offsetLabel(int d) => switch (d) {
   _ => '$d days',
 };
 
+/// "3 reminders: 1 week before, 3 days before and 1 day before", built from
+/// translated pieces (a template match on the whole line only got part of it).
 String _offsetSummary(List<int> offs) {
   if (offs.isEmpty) return 'No reminders set';
+  String fill(String template, List<String> values) {
+    var out = tr(template);
+    for (var i = 0; i < values.length; i++) {
+      out = out.replaceAll('{$i}', values[i]);
+    }
+    return out;
+  }
+
+  final en = L10n.lang == AppLang.en;
   final sorted = [...offs]..sort((a, b) => b.compareTo(a));
-  final words = sorted
-      .map(
-        (d) =>
-            d == 0 ? 'on the day' : '${_offsetLabel(d).toLowerCase()} before',
-      )
-      .toList();
+  final words = sorted.map((d) {
+    if (d == 0) return tr('on the day');
+    final label = tr(_offsetLabel(d));
+    // German nouns keep their capital ("1 Woche vorher").
+    return fill('{0} before', [L10n.lang == AppLang.de ? label : label.toLowerCase()]);
+  }).toList();
   final joined = words.length == 1
       ? words.first
-      : '${words.sublist(0, words.length - 1).join(', ')} and ${words.last}';
-  return '${sorted.length} reminder${sorted.length == 1 ? '' : 's'}: $joined';
+      : fill('{0} and {1}', [words.sublist(0, words.length - 1).join(', '), words.last]);
+  if (en) return '${sorted.length} reminder${sorted.length == 1 ? '' : 's'}: $joined';
+  return sorted.length == 1 ? fill('1 reminder: {0}', [joined]) : fill('{0} reminders: {1}', ['${sorted.length}', joined]);
 }
 
 class _Kind {

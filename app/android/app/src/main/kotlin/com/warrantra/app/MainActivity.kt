@@ -1,12 +1,50 @@
 package com.warrantra.app
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        // Android shows nothing for a push that arrives while the app is open.
+        // The app uses this to show one in the notification bar anyway (the test).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "warrantra/notifications").setMethodCallHandler { call, result ->
+            if (call.method == "show") {
+                show(call.argument<String>("title") ?: "", call.argument<String>("body") ?: "", call.argument<String>("channel") ?: "deadlines")
+                result.success(null)
+            } else {
+                result.notImplemented()
+            }
+        }
+    }
+
+    private fun show(title: String, body: String, channel: String) {
+        val open = PendingIntent.getActivity(
+            this, 0,
+            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(this, channel) else @Suppress("DEPRECATION") Notification.Builder(this)
+        val n = builder
+            .setSmallIcon(R.drawable.ic_stat_warrantra)
+            .setColor(getColor(R.color.notification_accent))
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(Notification.BigTextStyle().bigText(body))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        getSystemService(NotificationManager::class.java).notify((System.currentTimeMillis() % Int.MAX_VALUE).toInt(), n)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // The server sends reminders and household activity on these channels (android.notification.channel_id).

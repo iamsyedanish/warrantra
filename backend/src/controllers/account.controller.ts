@@ -1,6 +1,7 @@
 /** Accounts, identity, profile, devices, entitlements, usage, consent, deletion. */
 import type { Request, Response } from 'express';
-import { langOf } from '../lib/i18n.js';
+import { langOf, t } from '../lib/i18n.js';
+import { langOfUser } from '../services/locale.js';
 import { authOf } from '../middleware/auth.js';
 import { check } from '../lib/errors.js';
 import { parseOrThrow } from '../lib/http.js';
@@ -163,11 +164,12 @@ export const MeController = {
       .eq('user_id', a.userId).eq('token_state', 'active').in('permission_state', ['granted', 'provisional'])
       .not('push_token', 'is', null)) ?? []) as Array<{ id: string; push_token: string }>;
     let sent = 0;
+    const lang = await langOfUser(a.userId);
     for (const d of devices) {
       const r = await pushProvider().send({
         token: d.push_token,
-        title: 'Reminders are working',
-        body: "This is how Warrantra will nudge you before a return window or warranty ends.",
+        title: t(lang, 'test_push_title'),
+        body: t(lang, 'test_push_body'),
         data: { type: 'test' },
       });
       if (r.status === 'accepted') sent++;
