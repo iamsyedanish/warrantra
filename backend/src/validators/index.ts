@@ -48,6 +48,13 @@ export const EmailBody = z.strictObject({ email: z.string().email().max(320) });
 export const PasswordUpdateBody = z.strictObject({ password: z.string().min(PASSWORD_MIN, `Use at least ${PASSWORD_MIN} characters`).max(PASSWORD_MAX, `Use at most ${PASSWORD_MAX} characters`) }).superRefine((b, ctx) => {
   for (const message of passwordProblems(b.password)) ctx.addIssue({ code: 'custom', path: ['password'], message });
 });
+const TotpCode = z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code');
+const BackupCode = z.string().trim().min(10).max(16);
+export const MfaCodeBody = z.strictObject({ code: TotpCode });
+export const MfaEnrollVerifyBody = z.strictObject({ factor_id: z.string().uuid(), code: TotpCode });
+export const MfaBackupCodeBody = z.strictObject({ code: BackupCode });
+export const MfaDisableBody = z.strictObject({ code: TotpCode.optional(), backup_code: BackupCode.optional() })
+  .refine((b) => !!b.code !== !!b.backup_code, { message: 'Send either code or backup_code' });
 export const LinkIntentBody = z.strictObject({ provider: z.enum(['google', 'apple', 'email']) });
 
 const Offsets = z.array(z.number().int().min(0).max(365)).max(6);

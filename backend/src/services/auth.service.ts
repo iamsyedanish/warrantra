@@ -7,6 +7,7 @@ import { env } from '../config/env.js';
 import { logger } from '../lib/logger.js';
 import { AppError, badRequest, check, unauthorized } from '../lib/errors.js';
 import { freshAnonClient, serviceClient, type Db } from '../lib/supabase.js';
+import { userHasVerifiedFactor } from './mfa.service.js';
 import { audit } from './ops.service.js';
 
 const sessionView = (session: { access_token: string; refresh_token: string; expires_at?: number; expires_in?: number } | null) =>
@@ -78,7 +79,7 @@ export async function signUp(input: { email: string; password: string; display_n
 export async function signInWithPassword(email: string, password: string) {
   const { data, error } = await freshAnonClient().auth.signInWithPassword({ email, password });
   if (error) authError(error);
-  return { user_id: data.user?.id, session: sessionView(data.session) };
+  return { user_id: data.user?.id, session: sessionView(data.session), mfa_required: userHasVerifiedFactor(data.user) };
 }
 
 /** Native Google / Apple sign-in: exchange the provider ID token for a Supabase session. */
@@ -121,7 +122,7 @@ export async function signInWithIdToken(input: {
     access_token: input.access_token,
   });
   if (error) authError(error, input.provider);
-  return { user_id: data.user?.id, session: sessionView(data.session) };
+  return { user_id: data.user?.id, session: sessionView(data.session), mfa_required: userHasVerifiedFactor(data.user) };
 }
 
 export async function refresh(refreshToken: string) {
@@ -154,7 +155,7 @@ export async function verifyEmailLink(tokenHash: string, type: 'signup' | 'email
     }
     authError(error);
   }
-  return { user_id: data.user?.id ?? null, email: data.user?.email ?? null, type, session: sessionView(data.session) };
+  return { user_id: data.user?.id ?? null, email: data.user?.email ?? null, type, session: sessionView(data.session), mfa_required: userHasVerifiedFactor(data.user) };
 }
 
 /** Sends the sign-up confirmation email again. Same answer whether or not the address exists. */

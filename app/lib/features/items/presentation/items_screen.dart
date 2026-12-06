@@ -19,6 +19,7 @@ import '../../guide/guide_spotlight.dart';
 import '../../guide/guide_sheet.dart';
 import 'package:warrantra/core/l10n/text.dart';
 import 'package:warrantra/core/l10n/l10n.dart';
+import '../../../core/widgets/responsive.dart';
 
 const _statusFilters = <(String?, String)>[
   (null, 'All'),
@@ -126,7 +127,8 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
     final me = ref.watch(meProvider).value;
     return Scaffold(
       body: SafeArea(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        // Tablets: one centred, wider column; phones unchanged.
+        child: WMaxWidth(maxWidth: WBreak.wide, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
             child: Row(children: [
@@ -237,6 +239,12 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
                       ),
                     ]);
                   }
+                  // Tablets: cards in columns. Phones: the usual list.
+                  if (context.isTablet) {
+                    return ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 40), children: [
+                      WGrid(runSpacing: 10, minTileWidth: 320, children: [for (final it in list) ItemCard(it)]),
+                    ]);
+                  }
                   return ListView.separated(
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 110),
                     itemCount: list.length,
@@ -247,7 +255,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
               ),
             ),
           ),
-        ]),
+        ])),
       ),
     );
   }

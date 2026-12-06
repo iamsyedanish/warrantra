@@ -73,5 +73,13 @@ export const limits = {
   uploads: rateLimit({ windowMs: 60 * 60_000, limit: 120, keyGenerator: keyByUserOrIp, standardHeaders: 'draft-7', legacyHeaders: false }),
   ai: rateLimit({ windowMs: 60 * 60_000, limit: 30, keyGenerator: keyByUserOrIp, standardHeaders: 'draft-7', legacyHeaders: false }),
   testPush: rateLimit({ windowMs: 60 * 60_000, limit: 5, keyGenerator: keyByUserOrIp, standardHeaders: 'draft-7', legacyHeaders: false }),
+  // Code checks (the lockout in mfa.service is the real guard; this caps bursts).
+  // Only failed attempts count, so setting up and signing in normally never hits it.
+  mfa: rateLimit({
+    windowMs: 15 * 60_000, limit: 20, skipSuccessfulRequests: true, keyGenerator: keyByUserOrIp, standardHeaders: 'draft-7', legacyHeaders: false,
+    handler: (req, res) => {
+      res.status(429).json({ error: { code: 'rate_limited', message: 'Too many attempts. Try again in 15 minutes.', request_id: req.id } });
+    },
+  }),
   exports: rateLimit({ windowMs: 24 * 60 * 60_000, limit: 10, keyGenerator: keyByUserOrIp, standardHeaders: 'draft-7', legacyHeaders: false }),
 };

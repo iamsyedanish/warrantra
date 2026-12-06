@@ -22,6 +22,7 @@ import 'settings_providers.dart';
 import '../../guide/guide_spotlight.dart';
 import 'package:warrantra/core/l10n/text.dart';
 import '../../../core/widgets/legal_links.dart';
+import '../../../core/widgets/responsive.dart';
 
 final _versionProvider = FutureProvider<String>((ref) async {
   final p = await PackageInfo.fromPlatform();
@@ -54,7 +55,8 @@ class SettingsScreen extends ConsumerWidget {
     final mode = ref.watch(themeModeProvider);
     return Scaffold(
       body: SafeArea(
-        child: RefreshIndicator(
+        // Tablets: a centred, readable column; phones unchanged.
+        child: WMaxWidth(child: RefreshIndicator(
           onRefresh: () async {
             ref.invalidate(meProvider);
             await ref.read(meProvider.future);
@@ -241,6 +243,7 @@ class SettingsScreen extends ConsumerWidget {
                     WGroup(
                       children: [
                         WListRow(icon: PhosphorIconsRegular.key, title: 'Sign-in methods', onTap: () => context.push('/settings/sign-in-methods')),
+                        WListRow(icon: PhosphorIconsRegular.shieldCheck, title: 'Two-factor authentication', onTap: () => context.push('/settings/two-factor')),
                         WListRow(
                           icon: PhosphorIconsRegular.signOut,
                           title: 'Sign out',
@@ -277,7 +280,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ],
           ),
-        ),
+        ))
       ),
     );
   }

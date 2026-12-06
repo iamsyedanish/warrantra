@@ -18,8 +18,8 @@ import '../features/household/presentation/household_providers.dart';
 import '../features/capture/presentation/capture_providers.dart';
 import 'package:warrantra/core/l10n/text.dart';
 import '../core/l10n/l10n.dart';
-import '../core/l10n/language.dart';
 import '../features/account/presentation/account_providers.dart';
+import '../core/widgets/responsive.dart';
 
 /// Bottom tabs (Home, Items, Vault, Settings) with the center Add button.
 class AppShell extends ConsumerStatefulWidget {
@@ -144,8 +144,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
 
   @override
   void didChangeLocales(List<Locale>? locales) {
-    // The phone's language changed; follow it if the app is set to.
-    ref.read(languageProvider.notifier).refreshSystem();
+    // The language controller follows the phone; save the result on the account.
     unawaited(_syncLanguage());
   }
 
@@ -190,6 +189,78 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
       );
     }
 
+    final add = GuideTarget(id: 'nav.add', child: Semantics(
+      button: true,
+      label: tr('Add purchase'),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => showAddSheet(context),
+        child: Container(
+          width: 48,
+          height: 44,
+          decoration: BoxDecoration(
+            color: c.accentSoft,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: c.accent, width: 1.4),
+          ),
+          child: Icon(PhosphorIconsRegular.plus, color: c.accentSoftText, size: 24),
+        ),
+      ),
+    ));
+
+    // Tablets: the tabs move to a rail on the left, the screens get the rest.
+    if (context.isTablet) {
+      Widget railTab(int index, IconData icon, IconData active, String label, String guideId) {
+        final on = i == index;
+        return GuideTarget(id: guideId, child: Semantics(
+          button: true,
+          selected: on,
+          label: tr(label),
+          excludeSemantics: true,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => widget.shell.goBranch(index, initialLocation: index == i),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  width: 56,
+                  height: 32,
+                  decoration: BoxDecoration(color: on ? c.accentSoft : Colors.transparent, borderRadius: BorderRadius.circular(16)),
+                  child: Icon(on ? active : icon, color: on ? c.accent : c.textSubtle, size: 24),
+                ),
+                const SizedBox(height: 4),
+                Text(label, maxLines: 1, style: TextStyle(fontSize: 12, color: on ? c.accent : c.textSubtle, fontWeight: on ? FontWeight.w600 : FontWeight.w400)),
+              ]),
+            ),
+          ),
+        ));
+      }
+
+      return Scaffold(
+        body: Row(children: [
+          Container(
+            width: 92,
+            decoration: BoxDecoration(color: c.surface, border: Border(right: BorderSide(color: c.divider))),
+            child: SafeArea(
+              right: false,
+              child: Column(children: [
+                const SizedBox(height: 18),
+                add,
+                const SizedBox(height: 22),
+                railTab(0, PhosphorIconsRegular.house, PhosphorIconsFill.house, 'Home', 'nav.home'),
+                railTab(1, PhosphorIconsRegular.package, PhosphorIconsFill.package, 'Items', 'nav.items'),
+                railTab(2, PhosphorIconsRegular.vault, PhosphorIconsFill.vault, 'Vault', 'nav.vault'),
+                railTab(3, PhosphorIconsRegular.gear, PhosphorIconsFill.gear, 'Settings', 'nav.settings'),
+              ]),
+            ),
+          ),
+          Expanded(child: widget.shell),
+        ]),
+      );
+    }
+
     return Scaffold(
       body: widget.shell,
       bottomNavigationBar: Container(
@@ -201,28 +272,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
             child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
             tab(0, PhosphorIconsRegular.house, PhosphorIconsFill.house, 'Home', 'nav.home'),
             tab(1, PhosphorIconsRegular.package, PhosphorIconsFill.package, 'Items', 'nav.items'),
-            Expanded(
-              child: Center(
-                child: GuideTarget(id: 'nav.add', child: Semantics(
-                  button: true,
-                  label: 'Add purchase',
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: () => showAddSheet(context),
-                    child: Container(
-                      width: 48,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: c.accentSoft,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: c.accent, width: 1.4),
-                      ),
-                      child: Icon(PhosphorIconsRegular.plus, color: c.accentSoftText, size: 24),
-                    ),
-                  ),
-                )),
-              ),
-            ),
+            Expanded(child: Center(child: add)),
             tab(2, PhosphorIconsRegular.vault, PhosphorIconsFill.vault, 'Vault', 'nav.vault'),
             tab(3, PhosphorIconsRegular.gear, PhosphorIconsFill.gear, 'Settings', 'nav.settings'),
           ]),

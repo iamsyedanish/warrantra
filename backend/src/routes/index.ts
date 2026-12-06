@@ -4,7 +4,7 @@
  */
 import { Router, type RequestHandler } from 'express';
 import { AdminController as A } from '../controllers/admin.controller.js';
-import { AuthController, MeController, PublicController } from '../controllers/account.controller.js';
+import { AuthController, MeController, MfaController, PublicController } from '../controllers/account.controller.js';
 import { ClaimController, OutcomeController } from '../controllers/claims.controller.js';
 import { AnalyticsController, PartnerController, SupportController, WebhookController } from '../controllers/misc.controller.js';
 import { CardController, CoverageController, ItemController, PurchaseController, ReferenceController } from '../controllers/purchase.controller.js';
@@ -12,7 +12,7 @@ import { AttachmentController, CaptureController, ReminderController, ScanContro
 import { MaintenanceController, ServiceController, WorkspaceController } from '../controllers/workspace.controller.js';
 import { asyncHandler as h } from '../lib/http.js';
 import { requireAdmin } from '../middleware/admin.js';
-import { requireAuth, requireRecentAuth } from '../middleware/auth.js';
+import { requireAuth, requireMfa, requireRecentAuth } from '../middleware/auth.js';
 import { limits, noStore } from '../middleware/common.js';
 import { replaySafe } from '../middleware/replay-safe.js';
 
@@ -52,6 +52,18 @@ export function userRoutes(): Router {
 
   // Accounts & identity
   r.post('/auth/sign-out', wrap(AuthController.signOut));
+
+  // Two-factor: the code step works before it is passed (aal1 session) ...
+  r.get('/auth/mfa', wrap(MfaController.status));
+  r.post('/auth/mfa/verify', limits.mfa, wrap(MfaController.verify));
+  r.post('/auth/mfa/backup-code', limits.mfa, wrap(MfaController.backupCode));
+  // ... everything below needs it once 2FA is on.
+  r.use(requireMfa);
+  r.post('/auth/mfa/enroll', requireRecentAuth, limits.mfa, wrap(MfaController.enroll));
+  r.post('/auth/mfa/enroll/verify', limits.mfa, wrap(MfaController.enrollVerify));
+  r.post('/auth/mfa/backup-codes', limits.mfa, wrap(MfaController.regenerate));
+  r.post('/auth/mfa/disable', limits.mfa, wrap(MfaController.disable));
+
   r.post('/auth/password', requireRecentAuth, wrap(AuthController.updatePassword));
   r.get('/auth/identities', wrap(AuthController.identities));
   r.post('/auth/identities/link-intent', requireRecentAuth, wrap(AuthController.linkIntent));
@@ -205,7 +217,7 @@ export function userRoutes(): Router {
 
 export function adminRoutes(): Router {
   const r = Router();
-  r.use(requireAuth, noStore, requireAdmin());
+  r.use(requireAuth, noStore, requireMfa, requireAdmin());
   r.get('/health', wrap(A.health));
   r.get('/jobs', wrap(A.jobs));
   r.post('/jobs/:id/retry', wrap(A.retryJob));

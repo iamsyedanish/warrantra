@@ -13,4 +13,12 @@ if (noRls.rows.length) {
   process.exit(1);
 }
 console.log('RLS enabled on every public table.');
+const noMfa = await db.query<{ tablename: string }>(
+  `select t.tablename from pg_tables t where t.schemaname = 'public' and not exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = t.tablename and p.policyname = 'mfa_required') order by 1`,
+);
+if (noMfa.rows.length) {
+  console.error('Tables without the mfa_required policy:', noMfa.rows.map((r) => r.tablename).join(', '));
+  process.exit(1);
+}
+console.log('Two-factor policy on every public table.');
 await db.close();

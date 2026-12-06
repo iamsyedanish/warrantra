@@ -52,6 +52,8 @@ mixin _NoWrites {
 class _Auth with _NoWrites implements AuthRepository {
   @override
   Future<bool> hasSession() async => true;
+  @override
+  Future<MfaStatus> mfaStatus() async => const MfaStatus(enabled: false, backupCodesRemaining: 0);
 }
 
 class _Account with _NoWrites implements AccountRepository {

@@ -10,6 +10,7 @@ import '../../../core/storage/secure_store.dart';
 import '../../offline/offline_sync.dart';
 import '../data/auth_repository_impl.dart';
 import '../domain/auth_repository.dart';
+import 'mfa_screens.dart' show promptMfaCode;
 
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepositoryImpl(ref.watch(apiClientProvider), ref.watch(secureStoreProvider)),
@@ -22,7 +23,9 @@ enum SessionStatus { unknown, signedOut, signedIn }
 class SessionController extends Notifier<SessionStatus> {
   @override
   SessionStatus build() {
-    ref.watch(apiClientProvider).onSessionExpired = _expired;
+    ref.watch(apiClientProvider)
+      ..onSessionExpired = _expired
+      ..onMfaRequired = promptMfaCode;
     _restore();
     return SessionStatus.unknown;
   }

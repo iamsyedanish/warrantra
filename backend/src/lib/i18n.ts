@@ -152,6 +152,36 @@ const M = {
     fr: 'Merci d’avoir contacté le support Warrantra. Référence : {ref}.\nNous vous répondrons à cette adresse.\n\n{email}',
     de: 'Danke, dass Sie den Warrantra-Support kontaktiert haben. Referenz: {ref}.\nWir antworten an diese Adresse.\n\n{email}',
   },
+  // Two-factor authentication (security notices).
+  mfa_on_subject: { en: 'Two-factor authentication is on', fr: 'La validation en deux étapes est activée', de: 'Die Zwei-Faktor-Authentifizierung ist aktiv' },
+  mfa_on_body: {
+    en: 'From now on, signing in to Warrantra needs a code from your authenticator app as well as your password or Google account. Keep your backup codes somewhere safe: each one works once if you lose your phone.',
+    fr: 'Désormais, la connexion à Warrantra demande un code de votre application d’authentification en plus de votre mot de passe ou de votre compte Google. Gardez vos codes de secours en lieu sûr : chacun fonctionne une fois si vous perdez votre téléphone.',
+    de: 'Ab jetzt braucht die Anmeldung bei Warrantra zusätzlich zu Ihrem Passwort oder Google-Konto einen Code aus Ihrer Authenticator-App. Bewahren Sie Ihre Backup-Codes sicher auf: Jeder funktioniert einmal, falls Sie Ihr Telefon verlieren.',
+  },
+  mfa_off_subject: { en: 'Two-factor authentication is off', fr: 'La validation en deux étapes est désactivée', de: 'Die Zwei-Faktor-Authentifizierung ist aus' },
+  mfa_off_body: {
+    en: 'Two-factor authentication was turned off for your Warrantra account. Signing in now needs only your password or Google account. You can turn it on again in Settings → Two-factor authentication.',
+    fr: 'La validation en deux étapes a été désactivée pour votre compte Warrantra. La connexion ne demande plus que votre mot de passe ou votre compte Google. Vous pouvez la réactiver dans Réglages → Validation en deux étapes.',
+    de: 'Die Zwei-Faktor-Authentifizierung wurde für Ihr Warrantra-Konto ausgeschaltet. Für die Anmeldung reicht jetzt Ihr Passwort oder Google-Konto. Sie können sie unter Einstellungen → Zwei-Faktor-Authentifizierung wieder einschalten.',
+  },
+  mfa_backup_used_subject: { en: 'A backup code was used to sign in', fr: 'Un code de secours a servi à vous connecter', de: 'Ein Backup-Code wurde zur Anmeldung verwendet' },
+  mfa_backup_used_body: {
+    en: 'Someone signed in to your Warrantra account with a backup code. Two-factor authentication is now off and your other backup codes no longer work. Set it up again on your new phone in Settings → Two-factor authentication.',
+    fr: 'Quelqu’un s’est connecté à votre compte Warrantra avec un code de secours. La validation en deux étapes est désormais désactivée et vos autres codes de secours ne fonctionnent plus. Réactivez-la sur votre nouveau téléphone dans Réglages → Validation en deux étapes.',
+    de: 'Jemand hat sich mit einem Backup-Code bei Ihrem Warrantra-Konto angemeldet. Die Zwei-Faktor-Authentifizierung ist jetzt aus und Ihre anderen Backup-Codes gelten nicht mehr. Richten Sie sie auf Ihrem neuen Telefon unter Einstellungen → Zwei-Faktor-Authentifizierung neu ein.',
+  },
+  mfa_codes_new_subject: { en: 'New backup codes created', fr: 'Nouveaux codes de secours créés', de: 'Neue Backup-Codes erstellt' },
+  mfa_codes_new_body: {
+    en: 'New backup codes were created for your Warrantra account. Your old backup codes no longer work.',
+    fr: 'De nouveaux codes de secours ont été créés pour votre compte Warrantra. Les anciens ne fonctionnent plus.',
+    de: 'Für Ihr Warrantra-Konto wurden neue Backup-Codes erstellt. Ihre alten Backup-Codes gelten nicht mehr.',
+  },
+  mfa_foot: {
+    en: 'If this wasn’t you, reset your password now and contact {support}.',
+    fr: 'Si ce n’était pas vous, réinitialisez votre mot de passe maintenant et contactez {support}.',
+    de: 'Wenn Sie das nicht waren, setzen Sie jetzt Ihr Passwort zurück und kontaktieren Sie {support}.',
+  },
 } satisfies Record<string, Entry>;
 
 export type MsgKey = keyof typeof M;
