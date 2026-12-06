@@ -68,6 +68,9 @@ Future<PickedFile?> pickFile(PickSource source) async {
   return _validate(PickedFile(bytes, name, mimeFor(name) ?? x.mimeType ?? 'image/jpeg'));
 }
 
+/// Throws a friendly [Failure] for a type or size Warrantra can't store.
+PickedFile validatePicked(PickedFile f) => _validate(f);
+
 PickedFile _validate(PickedFile f) {
   if (!AppConfig.allowedMime.contains(f.mime)) {
     throw const Failure('unsupported_type', 'Warrantra stores JPEG, PNG, WebP, HEIC and PDF files.');

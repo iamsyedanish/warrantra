@@ -16,10 +16,13 @@ import 'features/guide/guide_sheet.dart';
 import 'features/live/live_updates.dart';
 import 'features/offline/offline_screen.dart';
 import 'features/offline/offline_sync.dart';
+import 'core/share/share_inbox.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await _lockPhonesToPortrait();
+  // Files shared to Warrantra from other apps (see ShareReceiver.kt).
+  ShareInbox.instance.listen();
   final prefs = await SharedPreferences.getInstance();
   await initializeDateFormatting(); // month and day names in French and German
   runApp(ProviderScope(overrides: [sharedPrefsProvider.overrideWithValue(prefs), if (demoMode) ...demoOverrides], child: const WarrantraApp()));

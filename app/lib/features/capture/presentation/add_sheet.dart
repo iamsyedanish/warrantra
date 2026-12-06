@@ -139,8 +139,9 @@ Future<void> startCapture(BuildContext context, ProviderContainer container, Cap
 }
 
 /// Pick → upload → (scan | manual with the document attached).
-Future<void> pickUploadAndScan(BuildContext context, ProviderContainer container, CaptureMode mode, {required bool aiAllowed}) async {
-  final label = mode == CaptureMode.productLabel;
+/// [file] skips picking: a file shared from another app.
+Future<void> pickUploadAndScan(BuildContext context, ProviderContainer container, CaptureMode mode, {required bool aiAllowed, PickedFile? file}) async {
+  if (file != null) return _uploadAndScan(context, container, file, mode, aiAllowed: aiAllowed);
   PickSource? source = switch (mode) { CaptureMode.scanReceipt || CaptureMode.productLabel => PickSource.camera, _ => null };
   source ??= await showWSheet<PickSource>(context, builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('Upload', style: ctx.t.titleLarge),
@@ -181,6 +182,11 @@ Future<void> pickUploadAndScan(BuildContext context, ProviderContainer container
     }
   }
   if (f == null || !context.mounted) return;
+  await _uploadAndScan(context, container, f, mode, aiAllowed: aiAllowed);
+}
+
+Future<void> _uploadAndScan(BuildContext context, ProviderContainer container, PickedFile f, CaptureMode mode, {required bool aiAllowed}) async {
+  final label = mode == CaptureMode.productLabel;
   final heic = f.mime == 'image/heic' || f.mime == 'image/heif';
   if (aiAllowed && !heic) {
     // Open the progress page right away; it uploads, then starts the AI read,
@@ -198,6 +204,10 @@ Future<void> pickUploadAndScan(BuildContext context, ProviderContainer container
   if (heic && aiAllowed) showToast(nav, 'HEIC photos are stored but not read by AI. Enter the details below.');
   nav.push('/capture/manual?attachment=${up.attachmentId}');
 }
+
+/// Uploads [f] to the vault (with the usual progress dialog). Null if it failed (already shown).
+Future<UploadedFile?> uploadPicked(BuildContext context, ProviderContainer container, PickedFile f, {String type = 'receipt'}) =>
+    _upload(context, container, f, type);
 
 Future<UploadedFile?> _upload(BuildContext context, ProviderContainer container, PickedFile f, String type) async {
   final key = ApiClient.newIdempotencyKey();

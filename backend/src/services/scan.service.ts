@@ -61,6 +61,14 @@ export async function startScan(db: Db, userId: string, idempotencyKey: string, 
         candidate_expires_at: new Date(Date.now() + CANDIDATE_RETENTION_DAYS * 86_400_000).toISOString(),
       }).select('*').single()) as Row;
       if (reused.state === 'rejected') await recordAbuseSignal(userId);
+      // A draft waiting on this read (a share, say) is done straight away too,
+      // or it would sit at "waiting to be read" for good.
+      if (body.capture_draft_id) {
+        await serviceClient().from('capture_drafts').update(reused.state === 'rejected'
+          ? { scan_job_id: reused.id, state: 'failed', error_code: reused.error_code ?? 'scan_rejected' }
+          : { scan_job_id: reused.id, state: 'ready_for_review' })
+          .eq('id', body.capture_draft_id).eq('user_id', userId);
+      }
       return reused;
     }
   }

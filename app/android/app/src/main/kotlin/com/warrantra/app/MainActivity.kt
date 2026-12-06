@@ -12,8 +12,14 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private var share: ShareReceiver? = null
+    // Brought back after Android closed the app: the share it was opened
+    // with has been handled already.
+    private var restored = false
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        share = ShareReceiver(applicationContext, MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "warrantra/share")).also { if (!restored) it.handle(intent) }
         // Android shows nothing for a push that arrives while the app is open.
         // The app uses this to show one in the notification bar anyway (the test).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "warrantra/notifications").setMethodCallHandler { call, result ->
@@ -24,6 +30,12 @@ class MainActivity : FlutterActivity() {
                 result.notImplemented()
             }
         }
+    }
+
+    // A share while Warrantra is already open (launchMode singleTask).
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (share?.handle(intent) == true) setIntent(intent)
     }
 
     private fun show(title: String, body: String, channel: String) {
@@ -46,6 +58,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        restored = savedInstanceState != null
         super.onCreate(savedInstanceState)
         // The server sends reminders and household activity on these channels (android.notification.channel_id).
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

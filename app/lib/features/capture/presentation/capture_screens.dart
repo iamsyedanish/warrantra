@@ -68,8 +68,11 @@ class _Statement extends StatelessWidget {
 }
 
 class AiConsentScreen extends ConsumerStatefulWidget {
-  const AiConsentScreen({super.key, this.mode});
+  const AiConsentScreen({super.key, this.mode, this.file});
   final String? mode;
+
+  /// A file shared from another app, already chosen: no picker afterwards.
+  final PickedFile? file;
   @override
   ConsumerState<AiConsentScreen> createState() => _AiConsentScreenState();
 }
@@ -86,7 +89,7 @@ class _AiConsentScreenState extends ConsumerState<AiConsentScreen> {
       final container = ProviderScope.containerOf(context, listen: false);
       context.pop();
       final root = rootNavigatorKey.currentContext;
-      if (root != null && root.mounted) await pickUploadAndScan(root, container, _mode(widget.mode), aiAllowed: true);
+      if (root != null && root.mounted) await pickUploadAndScan(root, container, _mode(widget.mode), aiAllowed: true, file: widget.file);
     } catch (e) {
       if (mounted) showFailure(context, e);
     } finally {
@@ -114,7 +117,18 @@ class _AiConsentScreenState extends ConsumerState<AiConsentScreen> {
       ),
       actions: [
         WButton('Allow AI reading', loading: busy, onPressed: _allow),
-        WButton.secondary('Enter manually instead', onPressed: () => context.pushReplacement('/capture/manual')),
+        WButton.secondary('Enter manually instead', onPressed: () async {
+          final f = widget.file;
+          if (f == null) return context.pushReplacement('/capture/manual');
+          // Keep the shared file: store it, then type the details in.
+          final container = ProviderScope.containerOf(context, listen: false);
+          context.pop();
+          final root = rootNavigatorKey.currentContext;
+          if (root == null || !root.mounted) return;
+          final up = await uploadPicked(root, container, f);
+          final nav = rootNavigatorKey.currentContext;
+          if (up != null && nav != null && nav.mounted) nav.push('/capture/manual?attachment=${up.attachmentId}');
+        }),
       ],
     );
   }

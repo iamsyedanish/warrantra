@@ -14,6 +14,7 @@ import '../../features/capture/presentation/drafts_screen.dart';
 import '../../features/capture/presentation/manual_screen.dart';
 import '../../features/capture/presentation/product_result_screen.dart';
 import '../../features/capture/presentation/review_screen.dart';
+import '../../features/capture/presentation/upload_flow.dart' show PickedFile;
 import '../../features/cards/presentation/cards_screen.dart';
 import '../../features/claims/presentation/claim_screens.dart';
 import '../../features/claims/presentation/claim_wizard_screen.dart';
@@ -101,7 +102,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       r('/items/:id/registration/:gid', (s) => RegistrationScreen(itemId: s.pathParameters['id']!, registrationId: s.pathParameters['gid'])),
       // Capture
       r('/capture/manual', (s) => ManualEntryScreen(attachmentId: q(s, 'attachment'), prefill: s.extra as ManualPrefill?)),
-      r('/capture/ai-consent', (s) => AiConsentScreen(mode: q(s, 'mode'))),
+      r('/capture/ai-consent', (s) => AiConsentScreen(mode: q(s, 'mode'), file: s.extra is PickedFile ? s.extra as PickedFile : null)),
       r('/capture/ai-limit', (s) => AiLimitScreen(attachmentId: q(s, 'attachment'), reason: q(s, 'reason'))),
       r('/capture/upload-issue', (s) => UploadIssueScreen(failure: s.extra is Failure ? s.extra as Failure : Failure.unknown)),
       r('/capture/scan/:id', (s) => ProcessingScreen(scanId: s.pathParameters['id']!, attachmentId: q(s, 'attachment'), pending: s.extra is PendingScan ? s.extra as PendingScan : null)),
