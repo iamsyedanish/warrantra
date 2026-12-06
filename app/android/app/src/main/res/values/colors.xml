@@ -4,4 +4,12 @@
     <color name="notification_accent">#6650C6</color>
     <!-- Launch screen background (matches the app's light theme). -->
     <color name="splash_background">#F6F6FC</color>
+    <!-- Home-screen widget. -->
+    <color name="widget_bg">#FFFFFF</color>
+    <color name="widget_text">#1B1C2B</color>
+    <color name="widget_muted">#6B6F7E</color>
+    <color name="widget_accent">#6650C6</color>
+    <color name="widget_pill">#EEEBFA</color>
+    <color name="widget_danger">#C2362F</color>
+    <color name="widget_pill_urgent">#FBE9E7</color>
 </resources>

@@ -2,4 +2,12 @@
 <resources>
     <!-- Launch screen background in dark mode (matches the app's dark theme). -->
     <color name="splash_background">#161826</color>
+    <!-- Home-screen widget. -->
+    <color name="widget_bg">#1E2030</color>
+    <color name="widget_text">#F1F1F7</color>
+    <color name="widget_muted">#A3A6B8</color>
+    <color name="widget_accent">#B3A6F5</color>
+    <color name="widget_pill">#2E2B4A</color>
+    <color name="widget_danger">#FF8A80</color>
+    <color name="widget_pill_urgent">#4A2826</color>
 </resources>

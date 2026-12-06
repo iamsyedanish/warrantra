@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">Warrantra: Als Nächstes</string>
+    <string name="widget_description">Ihre nächsten Fristen für Rückgabe, Registrierung und Garantie</string>
+    <string name="widget_title">Als Nächstes</string>
+    <string name="widget_signed_out">Öffnen Sie Warrantra und melden Sie sich an, um Ihre Fristen hier zu sehen.</string>
+</resources>

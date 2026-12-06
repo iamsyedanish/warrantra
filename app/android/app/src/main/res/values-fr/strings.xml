@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">Warrantra : à venir</string>
+    <string name="widget_description">Vos prochaines échéances de retour, d’enregistrement et de garantie</string>
+    <string name="widget_title">À venir</string>
+    <string name="widget_signed_out">Ouvrez Warrantra et connectez-vous pour voir vos échéances ici.</string>
+</resources>

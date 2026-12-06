@@ -23,6 +23,7 @@ import 'package:warrantra/core/l10n/text.dart';
 import '../core/l10n/l10n.dart';
 import '../features/account/presentation/account_providers.dart';
 import '../core/widgets/responsive.dart';
+import '../core/widget/home_widget.dart';
 
 /// Bottom tabs (Home, Items, Vault, Settings) with the center Add button.
 class AppShell extends ConsumerStatefulWidget {
@@ -49,6 +50,14 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
       _subs.add(push.opened.listen(_openFromNotification));
       final launchTap = push.takeLaunchTap();
       if (launchTap != null) _openFromNotification(launchTap);
+      // The home-screen widget: kept in step with Home's list; a tapped row
+      // opens its screen (from closed, or while the app is open).
+      ref.listenManual(actionCenterProvider, (_, next) => next.whenData(HomeWidget.show), fireImmediately: true);
+      _subs.add(HomeWidget.taps.listen((route) {
+        if (mounted) context.push(route);
+      }));
+      final widgetRoute = await HomeWidget.takeLaunchRoute();
+      if (mounted && widgetRoute != null && widgetRoute != '/home') unawaited(context.push(widgetRoute));
       // While the app is open Android shows nothing, so show it in the app.
       _subs.add(push.foreground.listen((m) {
         if (!mounted) return;
@@ -201,6 +210,8 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Picks up a permission granted in system settings, or the first saved item.
+    // Leaving the app: the widget gets the latest list, in the current language.
+    if (state == AppLifecycleState.paused) ref.read(actionCenterProvider).whenData(HomeWidget.show);
     if (state == AppLifecycleState.resumed && !_introducing) {
       registerDevice(ref);
       unawaited(checkForAppUpdate(context, ref, onResume: true));

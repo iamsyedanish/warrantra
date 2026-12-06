@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">Warrantra: next up</string>
+    <string name="widget_description">Your next return, registration and warranty deadlines</string>
+    <string name="widget_title">Next up</string>
+    <string name="widget_signed_out">Open Warrantra and sign in to see your deadlines here.</string>
+</resources>
