@@ -53,18 +53,6 @@ const as = (token: string) => ({
   put: (p: string, body: object) => request(app).put(p).set('Authorization', `Bearer ${token}`).send(body),
   del: (p: string) => request(app).delete(p).set('Authorization', `Bearer ${token}`),
 });
-const rcEvent = (userId: string, type: string, extra: Record<string, unknown> = {}) => ({
-  api_version: '1.0',
-  event: {
-    id: `evt_${randomBytes(8).toString('hex')}`, type, app_user_id: userId, original_app_user_id: userId, aliases: [userId],
-    environment: 'PRODUCTION', product_id: 'pro_annual', entitlement_ids: ['pro'], period_type: 'NORMAL', store: 'APP_STORE',
-    purchased_at_ms: Date.now() - 1000, expiration_at_ms: Date.now() + 365 * 86_400_000, event_timestamp_ms: Date.now(),
-    price: 169.99, takehome_percentage: 0.85, commission_percentage: 0.15, transaction_id: `txn_${randomBytes(6).toString('hex')}`,
-    country_code: 'US', ...extra,
-  },
-});
-const webhook = (body: object, auth = env().REVENUECAT_WEBHOOK_AUTH) =>
-  request(app).post('/v1/webhooks/revenuecat').set('Authorization', `Bearer ${auth}`).send(body);
 const planOf = async (token: string) => (await as(token).get('/v1/me/entitlement')).body.data?.plan_code as string;
 
 try {
@@ -86,22 +74,18 @@ try {
 
   // ------------------------------------------------------------------ billing webhooks
   section = 'billing';
-  check((await webhook(rcEvent(U.id, 'INITIAL_PURCHASE'), 'wrong-secret')).status === 401, 'webhook with wrong secret is rejected');
-  const purchase = rcEvent(U.id, 'INITIAL_PURCHASE');
-  const w1 = await webhook(purchase);
-  const w2 = await webhook(purchase);
-  check(w1.status === 200 && w1.body.recorded && w2.body.duplicate, 'event is recorded once; replay is a no-op');
-  check(await until(() => planOf(U.token), (p) => p === 'pro') === 'pro', 'worker grants Pro from the purchase event');
-  await webhook(rcEvent(V.id, 'INITIAL_PURCHASE', { environment: 'SANDBOX' }));
-  await sleep(6000);
-  check(await planOf(V.token) === 'free', 'a SANDBOX purchase never grants production access');
-  await webhook(rcEvent(U.id, 'CANCELLATION', { cancel_reason: 'UNSUBSCRIBE', event_timestamp_ms: Date.now() + 1000 }));
-  const ent = await until(() => UA.get('/v1/me/entitlement'), (r) => r.body.data?.entitlement?.renewal_intent === 'will_not_renew');
-  check(ent.body.data.plan_code === 'pro' && ent.body.data.entitlement.renewal_intent === 'will_not_renew',
-    'cancellation stops renewal but keeps paid access until expiry', ent.body.data);
-  const acq = await svc.from('customer_acquisitions').select('cohort_month, channel').eq('user_id', U.id).maybeSingle();
-  const rev = await svc.from('revenue_transactions').select('kind, gross_usd').eq('user_id', U.id);
-  check(Boolean(acq.data) && (rev.data ?? []).some((r) => r.kind === 'purchase'), 'revenue and cohort membership recorded for profitability');
+  // Billing is Google Play (RTDN push, signed by Google); a forged notification must be refused.
+  const forged = await request(app).post('/v1/webhooks/google-play').set('Authorization', 'Bearer not-a-google-token')
+    .send({ message: { data: Buffer.from(JSON.stringify({ packageName: 'com.warrantra.app', testNotification: { version: '1.0' } })).toString('base64'), messageId: key() }, subscription: 'x' });
+  check(forged.status === 401 || forged.status === 403, 'Google Play notification without a valid Google token is rejected', forged.status);
+  // Grant Pro the way support does (promotional entitlement); purchases themselves need a real Play token.
+  const grant = await svc.from('entitlements').insert({ user_id: U.id, entitlement_key: 'pro', environment: 'PRODUCTION', state: 'active',
+    renewal_intent: 'will_not_renew', valid_from: new Date().toISOString(), valid_until: new Date(Date.now() + 30 * 86_400_000).toISOString(),
+    store: 'promotional', last_reconciled_at: new Date().toISOString(), reconciliation_source: 'admin' });
+  check(!grant.error && await until(() => planOf(U.token), (p) => p === 'pro') === 'pro', 'a granted entitlement makes the user Pro', grant.error?.message);
+  check(await planOf(V.token) === 'free', 'other users stay on the free plan');
+  const self = await anon.from('entitlements').insert({ user_id: V.id, entitlement_key: 'pro', environment: 'PRODUCTION', state: 'active' });
+  check(Boolean(self.error), 'users cannot grant themselves Pro');
 
   // ------------------------------------------------------------------ paying user
   section = 'user';
@@ -142,7 +126,10 @@ try {
   await svc.from('workspace_members').insert({ workspace_id: wsId, user_id: V.id, role: 'viewer', invited_by: U.id });
   await UA.post(`/v1/workspaces/${wsId}/items`, { item_id: itemId });
   check((await VA.get(`/v1/items/${itemId}`)).status === 200, 'member can read a shared item');
-  check((await VA.patch(`/v1/items/${itemId}`, { name: 'changed' })).status === 404, 'member cannot edit the owner\'s item');
+  const memberEdit = await VA.patch(`/v1/items/${itemId}`, { name: 'changed' });
+  const ownerView = await UA.get(`/v1/items/${itemId}`);
+  check([403, 404].includes(memberEdit.status) && ownerView.body.data?.item?.name !== 'changed' && ownerView.body.data?.name !== 'changed',
+    'member cannot edit the owner\'s item', { status: memberEdit.status, code: memberEdit.body.error?.code });
   const docUrl = await VA.get(`/v1/attachments/${attId}/url`);
   check(docUrl.status === 404, 'member cannot download documents that were not linked to the shared item');
   await UA.patch(`/v1/workspaces/${wsId}/members/${V.id}`, { state: 'revoked' });
