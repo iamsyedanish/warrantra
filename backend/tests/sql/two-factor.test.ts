@@ -53,9 +53,10 @@ describe('two-factor enforcement', () => {
     await asUser(db, withMfa, (tx) => tx.query(`select app_private.check_request()`), { aal: 'aal2' });
   });
 
-  it('backup codes and lockouts are never readable by the app', async () => {
+  it('backup codes, lockouts and used codes are never readable by the app', async () => {
     await expectError(asUser(db, withMfa, (tx) => tx.query(`select * from public.mfa_backup_codes`), { aal: 'aal2' }), /permission denied/);
     await expectError(asUser(db, withMfa, (tx) => tx.query(`select * from public.mfa_attempts`), { aal: 'aal2' }), /permission denied/);
+    await expectError(asUser(db, withMfa, (tx) => tx.query(`select * from public.mfa_used_codes`), { aal: 'aal2' }), /permission denied/);
   });
 
   it('every public table carries the two-factor policy', async () => {

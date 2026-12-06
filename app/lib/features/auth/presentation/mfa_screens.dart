@@ -194,6 +194,8 @@ String _codeError(Failure e) {
       final left = (e.details?['attempts_left'] as num?)?.toInt();
       final base = tr("That code didn't work. Check the time on your phone and try the newest code.");
       return left != null && left <= 3 ? '$base ${tr('$left tries left before a 15-minute pause.')}' : base;
+    case 'mfa_code_used':
+      return tr('That code was already used. Wait for the next code in your app.');
     case 'mfa_locked':
       return tr('Too many wrong codes. Try again in 15 minutes.');
     case 'rate_limited':

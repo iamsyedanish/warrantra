@@ -1,10 +1,10 @@
 // Two-factor authentication: backup codes, lockout, and the API gate.
 import './setup-env.js';
 import type { NextFunction, Request, Response } from 'express';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 type Row = Record<string, unknown>;
-const tables: Record<string, Row[]> = { mfa_backup_codes: [], mfa_attempts: [] };
+const tables: Record<string, Row[]> = { mfa_backup_codes: [], mfa_attempts: [], mfa_used_codes: [] };
 let factors: Array<{ id: string; factor_type: string; status: string }> = [];
 let rpcCalls = 0;
 
@@ -25,7 +25,18 @@ function query(table: string) {
     select: (_c?: string, o?: { head?: boolean }) => ((head = !!o?.head), q),
     update: (v: Row) => ((op = { kind: 'update', value: v }), q),
     delete: () => ((op = { kind: 'delete' }), q),
-    insert: async (v: Row | Row[]) => (all().push(...(Array.isArray(v) ? v : [v]).map((r) => ({ used_at: null, ...r }))), { data: null, error: null }),
+    insert: async (v: Row | Row[]) => {
+      const rowsIn = Array.isArray(v) ? v : [v];
+      if (table === 'mfa_used_codes') {
+        if (rowsIn.some((r) => all().some((x) => x.user_id === r.user_id && x.code_hash === r.code_hash))) {
+          return { data: null, error: { code: '23505', message: 'duplicate key' } };
+        }
+        all().push(...rowsIn.map((r) => ({ used_at: new Date().toISOString(), ...r })));
+        return { data: null, error: null };
+      }
+      all().push(...rowsIn.map((r) => ({ used_at: null, ...r })));
+      return { data: null, error: null };
+    },
     upsert: async (v: Row) => {
       const i = all().findIndex((r) => r.user_id === v.user_id);
       if (i >= 0) all()[i] = { ...all()[i], ...v };
@@ -34,6 +45,7 @@ function query(table: string) {
     },
     eq: (k: string, v: unknown) => (filters.push((r) => r[k] === v), q),
     is: (k: string, v: unknown) => (filters.push((r) => (r[k] ?? null) === v), q),
+    lt: (k: string, v: string) => (filters.push((r) => String(r[k]) < v), q),
     maybeSingle: async () => ({ data: rows()[0] ?? null, error: null }),
     then: (resolve: (v: unknown) => unknown) => Promise.resolve(resolve(run())),
   };
@@ -69,6 +81,7 @@ const USER = '11111111-1111-1111-1111-111111111111';
 beforeEach(() => {
   tables.mfa_backup_codes = [];
   tables.mfa_attempts = [];
+  tables.mfa_used_codes = [];
   factors = [{ id: 'f1', factor_type: 'totp', status: 'verified' }];
   mails.length = 0;
   rpcCalls = 0;
@@ -135,6 +148,36 @@ describe('turning 2FA off', () => {
 
   it('needs a code', async () => {
     await expect(mfa.disable(USER, 'token', {})).rejects.toMatchObject({ code: 'code_required' });
+  });
+});
+
+describe('authenticator codes work once', () => {
+  const session = { access_token: 'a', refresh_token: 'r' };
+  beforeEach(() => {
+    // Supabase accepts 123456 (challenge, then verify) every time it is asked.
+    vi.stubGlobal('fetch', async (url: string) => new Response(JSON.stringify(String(url).endsWith('/challenge') ? { id: 'c1' } : session), { status: 200 }));
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('refuses the same code a second time, even though Supabase would accept it', async () => {
+    expect(await mfa.verifySignIn(USER, 'token', '123456')).toEqual({ session });
+    await expect(mfa.verifySignIn(USER, 'token', '123456')).rejects.toMatchObject({ code: 'mfa_code_used', status: 400 });
+    await expect(mfa.disable(USER, 'token', { code: '123456' })).rejects.toMatchObject({ code: 'mfa_code_used' });
+    expect(factors).toHaveLength(1);
+  });
+
+  it('a new code works, and an old code works again once its window is long gone', async () => {
+    await mfa.verifySignIn(USER, 'token', '123456');
+    expect(await mfa.verifySignIn(USER, 'token', '654321')).toEqual({ session });
+    tables.mfa_used_codes![0]!.used_at = new Date(Date.now() - (mfa.USED_CODE_MINUTES * 60_000 + 1000)).toISOString();
+    expect(await mfa.verifySignIn(USER, 'token', '123456')).toEqual({ session });
+  });
+
+  it('a reused code is not counted towards the lockout', async () => {
+    await mfa.verifySignIn(USER, 'token', '123456');
+    for (let i = 0; i < 6; i++) await expect(mfa.verifySignIn(USER, 'token', '123456')).rejects.toMatchObject({ code: 'mfa_code_used' });
+    expect(tables.mfa_attempts).toHaveLength(0);
   });
 });
 

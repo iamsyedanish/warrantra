@@ -1736,4 +1736,5 @@ const frStrings = <String, String>{
   'The update is ready. Restart Warrantra to finish.': 'La mise à jour est prête. Redémarrez Warrantra pour terminer.',
   'This version has important fixes. Update now to keep Warrantra working as it should.': 'Cette version contient des correctifs importants. Mettez à jour maintenant pour que Warrantra fonctionne comme il se doit.',
   'A new version of Warrantra is ready, with the latest fixes and improvements.': 'Une nouvelle version de Warrantra est disponible, avec les dernières corrections et améliorations.',
+  'That code was already used. Wait for the next code in your app.': 'Ce code a déjà servi. Attendez le code suivant dans votre application.',
 };
