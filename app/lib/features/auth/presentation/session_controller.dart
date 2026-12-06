@@ -37,8 +37,14 @@ class SessionController extends Notifier<SessionStatus> {
     final minSplash = _inTests
         ? Future<void>.value()
         : _splashPainted.future.timeout(const Duration(seconds: 3), onTimeout: () {}).then((_) => Future<void>.delayed(const Duration(milliseconds: 1400)));
-    final has = await ref.read(authRepositoryProvider).hasSession();
     await minSplash;
+    // An email link that opened the app can sign in while the splash waits
+    // (the link screen skips the splash). Its sign-in stands: answering
+    // "signed out" now would drop the person back to sign-in.
+    if (state != SessionStatus.unknown) return;
+    // Read after the wait, so a session the link saved meanwhile counts.
+    final has = await ref.read(authRepositoryProvider).hasSession();
+    if (state != SessionStatus.unknown) return;
     state = has ? SessionStatus.signedIn : SessionStatus.signedOut;
   }
 
