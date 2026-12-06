@@ -35,6 +35,17 @@ function totp(secret: string, at = Date.now()): string {
   return String((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000).padStart(6, '0');
 }
 const aalOf = (t: string) => JSON.parse(Buffer.from(t.split('.')[1]!, 'base64url').toString()).aal as string;
+// Each code works once: wait for the next one when this one was already used.
+const usedCodes = new Set<string>();
+async function fresh(secret: string): Promise<string> {
+  let c = totp(secret);
+  while (usedCodes.has(`${secret}:${c}`)) {
+    await new Promise((r) => setTimeout(r, 1000));
+    c = totp(secret);
+  }
+  usedCodes.add(`${secret}:${c}`);
+  return c;
+}
 const wrongCode = (secret: string) => String((Number(totp(secret)) + 500_000) % 1_000_000).padStart(6, '0');
 
 const email = `e2e-mfa-${randomBytes(4).toString('hex')}@example.com`;
@@ -62,7 +73,7 @@ try {
   check(enroll.status === 201 && String(e.qr_code_svg).includes('<svg') && /^otpauth:\/\/totp\/Warrantra:/.test(e.uri) && e.secret?.length >= 16, 'setup gives a QR code, an otpauth link and a key', enroll.body);
   const bad = await A.post('/v1/auth/mfa/enroll/verify', { factor_id: e.factor_id, code: wrongCode(e.secret) });
   check(bad.status === 400 && bad.body.error?.code === 'mfa_code_invalid', 'a wrong first code does not turn 2FA on', bad.body);
-  const on = await A.post('/v1/auth/mfa/enroll/verify', { factor_id: e.factor_id, code: totp(e.secret) });
+  const on = await A.post('/v1/auth/mfa/enroll/verify', { factor_id: e.factor_id, code: await fresh(e.secret) });
   const codes: string[] = on.body.data?.backup_codes ?? [];
   check(on.status === 200 && codes.length === 10 && aalOf(on.body.data.session.access_token) === 'aal2', 'the right code turns 2FA on, gives 10 backup codes and an aal2 session', on.body);
   const A2 = as(on.body.data.session.access_token);
@@ -82,7 +93,8 @@ try {
   const st = await A.get('/v1/auth/mfa');
   check(st.body.data?.enabled === true && st.body.data?.backup_codes_remaining === 10, 'the code screen can read 2FA status');
   check((await A.post('/v1/auth/mfa/verify', { code: wrongCode(e.secret) })).body.error?.code === 'mfa_code_invalid', 'a wrong sign-in code is refused');
-  const ok = await A.post('/v1/auth/mfa/verify', { code: totp(e.secret) });
+  const firstCode = await fresh(e.secret);
+  const ok = await A.post('/v1/auth/mfa/verify', { code: firstCode });
   check(ok.status === 200 && aalOf(ok.body.data.session.access_token) === 'aal2', 'the right code gives an aal2 session', ok.body);
   const A3 = as(ok.body.data.session.access_token);
   check((await A3.get('/v1/me')).status === 200, '... which works');
@@ -92,7 +104,9 @@ try {
 
   // New backup codes
   check((await A3.post('/v1/auth/mfa/backup-codes', { code: wrongCode(e.secret) })).status === 400, 'new backup codes need a right code');
-  const regen = await A3.post('/v1/auth/mfa/backup-codes', { code: totp(e.secret) });
+  const reused = await A3.post('/v1/auth/mfa/backup-codes', { code: firstCode });
+  check(reused.status === 400 && reused.body.error?.code === 'mfa_code_used', 'a code that was already used is refused', reused.body);
+  const regen = await A3.post('/v1/auth/mfa/backup-codes', { code: await fresh(e.secret) });
   const codes2: string[] = regen.body.data?.backup_codes ?? [];
   check(regen.status === 200 && codes2.length === 10 && codes2[0] !== codes[0], 'backup codes can be replaced', regen.body);
 
@@ -110,16 +124,16 @@ try {
   s = await signIn();
   A = as(s.session.access_token);
   const e2 = (await A.post('/v1/auth/mfa/enroll')).body.data;
-  const on2 = await A.post('/v1/auth/mfa/enroll/verify', { factor_id: e2.factor_id, code: totp(e2.secret) });
+  const on2 = await A.post('/v1/auth/mfa/enroll/verify', { factor_id: e2.factor_id, code: await fresh(e2.secret) });
   const B = as(on2.body.data.session.access_token);
-  const off = await B.post('/v1/auth/mfa/disable', { code: totp(e2.secret) });
+  const off = await B.post('/v1/auth/mfa/disable', { code: await fresh(e2.secret) });
   check(off.status === 200 && off.body.data?.enabled === false, 'an authenticator code turns 2FA off', off.body);
 
   // Lockout
   s = await signIn();
   A = as(s.session.access_token);
   const e3 = (await A.post('/v1/auth/mfa/enroll')).body.data;
-  await A.post('/v1/auth/mfa/enroll/verify', { factor_id: e3.factor_id, code: totp(e3.secret) });
+  await A.post('/v1/auth/mfa/enroll/verify', { factor_id: e3.factor_id, code: await fresh(e3.secret) });
   s = await signIn();
   A = as(s.session.access_token);
   let last: request.Response | null = null;

@@ -12,7 +12,7 @@
 import { randomInt } from 'node:crypto';
 import { env } from '../config/env.js';
 import { brandedHtml } from '../lib/email-html.js';
-import { AppError, badRequest, check, conflict, tooMany } from '../lib/errors.js';
+import { AppError, badRequest, check, conflict, fromDbError, tooMany } from '../lib/errors.js';
 import { pepperedHash } from '../lib/crypto.js';
 import { t, type MsgKey } from '../lib/i18n.js';
 import { logger } from '../lib/logger.js';
@@ -24,6 +24,8 @@ import { audit } from './ops.service.js';
 export const BACKUP_CODE_COUNT = 10;
 export const MAX_FAILURES = 5;
 export const LOCK_MINUTES = 15;
+/** An accepted authenticator code is refused again for this long (Supabase accepts it for up to 90 s). */
+export const USED_CODE_MINUTES = 3;
 
 // No 0/O, 1/I/L, 8/B, 5/S: codes are read off paper and typed by hand.
 const ALPHABET = '234679ACDEFGHJKMNPQRTUVWXYZ';
@@ -164,6 +166,21 @@ async function clearFailures(userId: string): Promise<void> {
   await serviceClient().from('mfa_attempts').delete().eq('user_id', userId);
 }
 
+/**
+ * Records an accepted authenticator code. Throws when it was already used in the
+ * last few minutes, so a code someone saw over your shoulder (or a replayed
+ * request) can't be used again. Runs after Supabase accepted the code, so only
+ * real codes are stored; the unique key settles two requests racing.
+ */
+async function claimCode(userId: string, code: string): Promise<void> {
+  const svc = serviceClient();
+  const cutoff = new Date(Date.now() - USED_CODE_MINUTES * 60_000).toISOString();
+  check(await svc.from('mfa_used_codes').delete().eq('user_id', userId).lt('used_at', cutoff));
+  const { error } = await svc.from('mfa_used_codes').insert({ user_id: userId, code_hash: pepperedHash(`totp:${userId}:${code.trim()}`) });
+  if (error?.code === '23505') throw badRequest('mfa_code_used', 'That code was already used. Wait for the next code in your app.');
+  if (error) throw fromDbError(error);
+}
+
 /** Checks an authenticator code with lockout. Returns the new aal2 session. */
 async function checkTotp(userId: string, token: string, code: string): Promise<SessionView> {
   await assertNotLocked(userId);
@@ -171,6 +188,7 @@ async function checkTotp(userId: string, token: string, code: string): Promise<S
   if (!factor) throw conflict('mfa_not_enabled', 'Two-factor authentication is off for this account');
   const session = await verifyCode(token, factor.id, code);
   if (!session) return recordFailure(userId);
+  await claimCode(userId, code);
   await clearFailures(userId);
   return session;
 }
@@ -248,6 +266,7 @@ export async function confirmEnroll(userId: string, token: string, factorId: str
   if (factor.status === 'verified') throw conflict('mfa_already_enabled', 'Two-factor authentication is already on');
   const session = await verifyCode(token, factorId, code);
   if (!session) return recordFailure(userId);
+  await claimCode(userId, code);
   await clearFailures(userId);
   forgetMfaState(userId);
   const backup_codes = await replaceBackupCodes(userId);
