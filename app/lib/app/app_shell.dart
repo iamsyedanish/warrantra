@@ -53,6 +53,13 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
         ref.invalidate(actionCenterProvider);
         final title = m.notification?.title;
         if (title == null) return;
+        // The test from Settings › Reminders: show it the way a real reminder
+        // looks, in the notification bar (the in-app bar would be covered by
+        // the "Test sent" message anyway).
+        if (m.data['type'] == 'test') {
+          unawaited(push.showInBar(m));
+          return;
+        }
         final body = m.notification?.body;
         final itemId = m.data['item_id']?.toString() ?? '';
         ScaffoldMessenger.of(context)

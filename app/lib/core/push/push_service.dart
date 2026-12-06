@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 
 /// Firebase Cloud Messaging on Android (reads android/app/google-services.json).
 /// iOS push is not set up yet, so everything here is a no-op there.
@@ -32,6 +33,23 @@ class PushService {
   Stream<RemoteMessage> get foreground => _foreground.stream;
 
   bool get supported => !kIsWeb && Platform.isAndroid;
+
+  static const _notifications = MethodChannel('warrantra/notifications');
+
+  /// Shows [message] in the notification bar even though the app is open
+  /// (Android only does that for apps in the background). Used for the test
+  /// notification, so it looks exactly like a real reminder.
+  Future<bool> showInBar(RemoteMessage message) async {
+    final n = message.notification;
+    if (!supported || n == null) return false;
+    try {
+      await _notifications.invokeMethod<void>('show', {'title': n.title ?? '', 'body': n.body ?? '', 'channel': n.android?.channelId ?? 'deadlines'});
+      return true;
+    } catch (e) {
+      debugPrint('notification not shown: $e');
+      return false;
+    }
+  }
 
   Future<void> init() async {
     if (_ready || !supported) return;
