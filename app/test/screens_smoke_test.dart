@@ -27,7 +27,7 @@ const routes = [
   '/household', '/household?share=airpods', '/portfolio', '/maintenance?item=washer', '/cards',
 ];
 
-Future<void> openRoute(WidgetTester tester, String route, Brightness brightness, {double textScale = 1, Size size = const Size(1206, 2622)}) async {
+Future<void> openRoute(WidgetTester tester, String route, Brightness brightness, {double textScale = 1, Size size = const Size(1206, 2622), List<Object> overrides = const [], Map<String, Object> prefs = const {}}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 3;
   tester.platformDispatcher.platformBrightnessTestValue = brightness;
@@ -36,10 +36,10 @@ Future<void> openRoute(WidgetTester tester, String route, Brightness brightness,
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
 
-  SharedPreferences.setMockInitialValues({'onboarding_seen': true});
-  final prefs = await SharedPreferences.getInstance();
+  SharedPreferences.setMockInitialValues({'onboarding_seen': true, ...prefs});
+  final store = await SharedPreferences.getInstance();
   await tester.pumpWidget(ProviderScope(
-    overrides: [sharedPrefsProvider.overrideWithValue(prefs), ...demoOverrides],
+    overrides: [sharedPrefsProvider.overrideWithValue(store), ...demoOverrides, ...overrides.cast()],
     child: const WarrantraApp(),
   ));
   for (var i = 0; i < 5; i++) {
