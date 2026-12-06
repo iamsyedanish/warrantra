@@ -9,6 +9,7 @@ import '../core/push/push_service.dart';
 import '../core/theme/tokens.dart';
 import '../features/home/presentation/home_providers.dart';
 import '../features/capture/presentation/add_sheet.dart';
+import 'app_update.dart';
 import 'device_registration.dart';
 import '../features/guide/guide_content.dart';
 import '../features/guide/guide_sheet.dart';
@@ -75,7 +76,11 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
       } finally {
         _introducing = false;
       }
-      if (mounted) await registerDevice(ref);
+      if (!mounted) return;
+      unawaited(registerDevice(ref));
+      // A newer version on Google Play: offer it once the welcome is done.
+      // Not after registering, which waits on the network.
+      await checkForAppUpdate(context, ref);
     });
   }
 
@@ -151,7 +156,10 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Picks up a permission granted in system settings, or the first saved item.
-    if (state == AppLifecycleState.resumed && !_introducing) registerDevice(ref);
+    if (state == AppLifecycleState.resumed && !_introducing) {
+      registerDevice(ref);
+      unawaited(checkForAppUpdate(context, ref, onResume: true));
+    }
   }
 
   @override

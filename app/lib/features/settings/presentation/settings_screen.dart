@@ -1,10 +1,13 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../app/app_update.dart';
 import '../../../app/device_registration.dart';
+import '../../../core/widgets/buttons.dart';
 import '../../../core/config/app_config.dart';
 import '../../guide/guide_avatar.dart';
 import '../../guide/guide_sheet.dart';
@@ -270,7 +273,12 @@ class SettingsScreen extends ConsumerWidget {
                     Center(
                       child: Text('Warrantra ${ref.watch(_versionProvider).value ?? ''}', style: TextStyle(fontSize: 12, color: c.textSubtle)),
                     ),
-                    const SizedBox(height: 4),
+                    if (defaultTargetPlatform == TargetPlatform.android)
+                      Center(
+                        child: WButton.ghost('Check for updates', onPressed: () => checkForAppUpdate(context, ref, manual: true)),
+                      )
+                    else
+                      const SizedBox(height: 4),
                     Center(
                       child: Text("Warrantra isn't insurance and can't guarantee a claim.", style: TextStyle(fontSize: 11.5, color: c.textSubtle)),
                     ),
