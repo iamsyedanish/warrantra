@@ -268,7 +268,7 @@ class SharedFilesSheet extends ConsumerWidget {
       if (reads > 0)
         WNote(
           reads >= n
-              ? tr('AI reads each one now ({0} of your {1} reads left).').replaceAll('{0}', '$n').replaceAll('{1}', '$reads')
+              ? tr('AI reads each one now, using {0} of your {1} remaining AI reads.').replaceAll('{0}', '$n').replaceAll('{1}', '$reads')
               : tr('AI reads the first {0} now. Read the rest from Drafts later.').replaceAll('{0}', '$reads'),
           icon: PhosphorIconsRegular.sparkle,
           emphasis: true,

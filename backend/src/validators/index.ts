@@ -78,6 +78,7 @@ export const ProfilePatch = z.strictObject({
       maintenance: PrefBlock.optional(),
       monthly_digest: z.strictObject({ enabled: z.boolean() }).optional(),
       household: z.strictObject({ enabled: z.boolean() }).optional(),
+      recall: z.strictObject({ enabled: z.boolean() }).optional(),
     })
     .optional(),
 });

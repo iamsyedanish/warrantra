@@ -139,7 +139,7 @@ class _FullHome extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.w;
-    final attention = center.actions.where((a) => a.overdue || (a.daysLeft ?? 99) <= 14).toList();
+    final attention = center.actions.where((a) => a.kind == 'recall' || a.overdue || (a.daysLeft ?? 99) <= 14).toList();
     final upcoming = center.actions.where((a) => !attention.contains(a)).take(6).toList();
     final recent = ref.watch(recentItemsProvider).value ?? const [];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -212,6 +212,10 @@ class _FullHome extends ConsumerWidget {
 }
 
 void _open(BuildContext context, ActionItem a) {
+  if (a.kind == 'recall' && a.sourceId != null) {
+    context.push('/recalls/${a.sourceId}');
+    return;
+  }
   if (a.itemId == null) {
     if (a.kind == 'claim_follow_up' && a.sourceId != null) context.push('/claims/${a.sourceId}');
     return;
@@ -242,6 +246,7 @@ class _ActionCard extends StatelessWidget {
   final ActionItem a;
 
   (String, IconData) get kindInfo => switch (a.kind) {
+        'recall' => ('Safety recall', PhosphorIconsRegular.warning),
         'return_deadline' => ('Return', PhosphorIconsRegular.arrowUUpLeft),
         'registration_deadline' => ('Registration', PhosphorIconsRegular.clipboardText),
         'coverage_ending' => ('Coverage', PhosphorIconsRegular.shieldCheck),
@@ -269,6 +274,7 @@ class _ActionCard extends StatelessWidget {
                     style: TextStyle(fontSize: 10.5, letterSpacing: 1, fontWeight: FontWeight.w600, color: a.urgent ? c.accent : c.textSubtle)),
               ),
               if (a.certainty == 'estimated') ...[const SizedBox(width: 6), const CertBadge('estimated')],
+              if (a.kind == 'recall' && a.certainty == 'possible') ...[const SizedBox(width: 6), const WTag('Check model', kind: WTagKind.outline)],
             ]),
             const SizedBox(height: 2),
             Text(a.title, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w500, color: c.text)),

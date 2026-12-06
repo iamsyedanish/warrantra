@@ -2,12 +2,13 @@
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { authOf } from '../middleware/auth.js';
-import { check } from '../lib/errors.js';
+import { check, notFound } from '../lib/errors.js';
 import { expectedVersion, idempotencyKey, PaginationQuery, parseOrThrow } from '../lib/http.js';
 import { PaymentCards } from '../models/index.js';
 import { coverage } from '../services/coverage.service.js';
 import * as items from '../services/item.service.js';
 import * as purchases from '../services/purchase.service.js';
+import * as recalls from '../services/recall.service.js';
 import { itemView, list, one, registrationView, returnWindowView, warrantyView } from '../views/index.js';
 import * as V from '../validators/index.js';
 import { householdActivity } from '../services/household-notify.service.js';
@@ -175,5 +176,23 @@ export const ReferenceController = {
   cardBenefits: async (req: Request, res: Response) => {
     res.json(list(check(await authOf(req).db.from('card_benefits').select('id, card_name, issuer, network, country_code, extension_months, max_original_warranty_months, maximum_coverage_amount, coverage_currency, benefit_summary, exclusions, enrollment_required, terms_url, source_url, effective_from, effective_to, last_verified_at').order('issuer')) as unknown[],
       undefined, { note: 'Review the card issuer\'s official terms before relying on any benefit.' }));
+  },
+};
+
+export const RecallController = {
+  list: async (req: Request, res: Response) => {
+    const q = parseOrThrow(z.object({ item_id: V.Uuid.optional(), all: z.enum(['true', 'false']).optional() }), req.query, 'query');
+    res.json(list(await recalls.listMatches(authOf(req).db, { itemId: q.item_id, all: q.all === 'true' }) as unknown[]));
+  },
+  get: async (req: Request, res: Response) => {
+    const m = await recalls.getMatch(authOf(req).db, id(req));
+    if (!m) throw notFound('recall_not_found');
+    res.json(one(m));
+  },
+  decide: async (req: Request, res: Response) => {
+    const body = parseOrThrow(z.strictObject({ state: z.enum(['open', 'mine', 'not_mine', 'resolved']) }), req.body, 'body');
+    const m = await recalls.decide(authOf(req).db, id(req), body.state);
+    if (!m) throw notFound('recall_not_found');
+    res.json(one(m));
   },
 };

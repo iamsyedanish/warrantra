@@ -147,6 +147,12 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
     ref.invalidate(actionCenterProvider);
     final itemId = data['item_id']?.toString() ?? '';
     final type = data['type']?.toString() ?? '';
+    if (type == 'recall') {
+      // A safety recall matched one of their items: open the notice.
+      final matchId = data['match_id']?.toString() ?? '';
+      context.push(matchId.isNotEmpty ? '/recalls/$matchId' : itemId.isNotEmpty ? '/items/$itemId' : '/home');
+      return;
+    }
     if (type == 'forwarded') {
       // A forwarded receipt arrived (or couldn't be saved): open Drafts.
       ref.invalidate(captureDraftsProvider);

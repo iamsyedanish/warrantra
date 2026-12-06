@@ -283,6 +283,12 @@ class _ReminderPrefsState extends ConsumerState<ReminderPrefsScreen>
               !(p.preferences['household'] is Map &&
                   (p.preferences['household'] as Map)['enabled'] == false),
             );
+            // Safety recall alerts are on unless turned off.
+            final recall = shown<bool>(
+              'recall',
+              !(p.preferences['recall'] is Map &&
+                  (p.preferences['recall'] as Map)['enabled'] == false),
+            );
             final allowed =
                 _permission == 'granted' || _permission == 'provisional';
 
@@ -568,6 +574,37 @@ class _ReminderPrefsState extends ConsumerState<ReminderPrefsScreen>
                     ],
                   ),
                 )),
+                const SizedBox(height: 10),
+                WCard(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      IconTile(PhosphorIconsRegular.warning, size: 36, emphasis: recall),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Safety recalls', style: TextStyle(fontWeight: FontWeight.w600, color: c.text)),
+                            const SizedBox(height: 2),
+                            Text(
+                              'When a US or EU safety recall matches the model of something you own. Recalls always show on Home and on the item.',
+                              style: TextStyle(fontSize: 13, height: 1.35, color: c.textMuted),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Switch(
+                        value: recall,
+                        onChanged: (v) => save('recall', v, {
+                          'notification_preferences': {
+                            'recall': {'enabled': v},
+                          },
+                        }),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 14),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,

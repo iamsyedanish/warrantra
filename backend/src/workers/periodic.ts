@@ -8,6 +8,7 @@ import { BUCKETS, serviceClient } from '../lib/supabase.js';
 import { reconcileExpiring } from '../services/billing/billing.service.js';
 import { purgeExpiredExports } from '../services/export.service.js';
 import { enqueueJob } from '../services/ops.service.js';
+import { checkChangedItems, syncRecalls } from '../services/recall.service.js';
 import { dispatchDueReminders, queueMonthlyDigests } from '../services/reminder.service.js';
 
 export async function retentionPurge() {
@@ -70,6 +71,8 @@ const TASKS: Record<string, () => Promise<unknown>> = {
   profitability: async () => ({ job_id: await enqueueJob('profitability_snapshot', {}, { dedupeKey: `profit:${new Date().toISOString().slice(0, 10)}` }) }),
   monthly_digest: () => queueMonthlyDigests(),
   retention: () => retentionPurge(),
+  recalls: () => syncRecalls(),
+  recall_items: () => checkChangedItems(),
 };
 
 export async function runPeriodicTask(name: string): Promise<unknown> {
@@ -87,4 +90,6 @@ export const SCHEDULE: Array<{ task: string; everyMs: number }> = [
   { task: 'storage_backup', everyMs: 24 * 60 * 60_000 },
   { task: 'profitability', everyMs: 24 * 60 * 60_000 },
   { task: 'retention', everyMs: 24 * 60 * 60_000 },
+  { task: 'recalls', everyMs: 12 * 60 * 60_000 },
+  { task: 'recall_items', everyMs: 2 * 60_000 },
 ];

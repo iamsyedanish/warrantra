@@ -20,6 +20,7 @@ import '../../features/claims/presentation/claim_screens.dart';
 import '../../features/claims/presentation/claim_wizard_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/household/presentation/household_screens.dart';
+import '../../features/recalls/presentation/recall_screen.dart';
 import '../../features/items/presentation/coverage_edit_screen.dart';
 import '../../features/items/presentation/edit_item_screen.dart';
 import '../../features/items/presentation/item_detail_screen.dart';
@@ -92,6 +93,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       // Items & coverage
       r('/items/:id', (s) => ItemDetailScreen(itemId: s.pathParameters['id']!)),
+      r('/recalls/:id', (s) => RecallScreen(matchId: s.pathParameters['id']!)),
       r('/items/:id/edit', (s) => EditItemScreen(itemId: s.pathParameters['id']!)),
       r('/items/:id/coverage/new', (s) => CoverageEditScreen(itemId: s.pathParameters['id']!, suggestion: s.extra as Map<String, dynamic>?)),
       r('/items/:id/coverage/:wid', (s) => CoverageEditScreen(itemId: s.pathParameters['id']!, warrantyId: s.pathParameters['wid'])),

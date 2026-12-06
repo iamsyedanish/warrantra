@@ -1,0 +1,396 @@
+[
+ {
+  "RecallID": 11080,
+  "RecallNumber": "27116",
+  "RecallDate": "2026-12-03T00:00:00",
+  "Description": "This recall involves AnkerWork S500 Portable Conference Speakers. The portable conference speakers have a rounded, low-profile design, featuring a black upper surface with a speaker grille, metallic-silver side housing, and four front control buttons. Each unit bears a unique serial number (\"SN\"), and the Model number A3305 printed on the back of the product. Only products with model number A3305 are included in this recall. ",
+  "URL": "https://cpsc.gov/Recalls/2027/Fantasia-Trading-Recalls-AnkerWork-Speakers-Due-to-Risk-of-Serious-Injury-from-Overheating-and-Fire-Hazards",
+  "Title": "Fantasia Trading Recalls AnkerWork Speakers Due to Risk of Serious Injury from Overheating and Fire Hazards",
+  "ConsumerContact": "Fantasia Trading at 800-988-7973 from 9 a.m. to 6 p.m. ET Monday through Friday, email at support@soundcore.com  or online at https://www.soundcore.com/recall3305 or www.soundcore.com and click on \u201cA3305 Conference Speaker Recall\u201d for more information.",
+  "LastPublishDate": "2026-12-03T00:00:00",
+  "Products": [
+   {
+    "Name": "AnkerWork S500 Portable Conference Speakers",
+    "Description": "",
+    "Model": "",
+    "Type": "Speakers",
+    "CategoryID": "2141",
+    "NumberOfUnits": "About 14,000"
+   }
+  ],
+  "Inconjunctions": [],
+  "Images": [
+   {
+    "URL": "https://cpsc.gov/s3fs-public/Fantasia1.png?VersionId=_eXKNOZTWNyf9B26hf5ldf15Y2fTrfqy",
+    "Caption": "Recalled AnkerWork Portable Conference Speakers"
+   },
+   {
+    "URL": "https://cpsc.gov/s3fs-public/Fantasia2.jpg?VersionId=1LMFZ0UJQwHYECmAo1Rz.0ltWooHv.vR",
+    "Caption": "Recalled AnkerWork S500 Portable Conference Speakers (model name and serial number location)"
+   }
+  ],
+  "Injuries": [
+   {
+    "Name": "The firm has received 14 reports of the speakers overheating. No injuries have been reported."
+   }
+  ],
+  "Manufacturers": [],
+  "Retailers": [
+   {
+    "Name": "Sold At:\nOnline at Amazon.com, walmart.com, ebay.com, as well as through a limited number of smaller third-party distributors and retailers from December 2022 through August 2024 for about $220.",
+    "CompanyID": ""
+   }
+  ],
+  "Importers": [
+   {
+    "Name": "Fantasia Trading LLC, of Ontario, Canada",
+    "CompanyID": ""
+   }
+  ],
+  "Distributors": [],
+  "SoldAtLabel": null,
+  "ManufacturerCountries": [
+   {
+    "Country": "China"
+   }
+  ],
+  "ProductUPCs": [],
+  "Hazards": [
+   {
+    "Name": "The recalled speakers\u2019 lithium-ion battery can overheat, posing risk of serious injury or death from fire hazard.",
+    "HazardType": "",
+    "HazardTypeID": ""
+   }
+  ],
+  "Remedies": [
+   {
+    "Name": "Consumers should stop using the recalled AnkerWork S500 Portable Conference Speakers immediately and contact Fantasia Trading to receive a full cash refund of the original purchase price via PayPal.  Consumers may alternatively receive a gift card in the amount of $249.99, approximately $30 more than the original purchase price, that can be used for the purchase of any Anker, Soundcore or Eufy products. Consumers will need to submit a photo of their recalled speaker showing the model number, serial number and the word \u201cRecalled\u201d written on the speaker in permanent marker.  Consumers will be asked to dispose of the speaker in accordance with applicable laws and regulations before receiving a refund or gift card.   \n \nNote: Do not throw this recalled lithium-ion battery or device in the trash, the general recycling stream (e.g., street-level or curbside recycling bins), or used battery recycling boxes found at various retail and home improvement stores. Recalled lithium-ion batteries must be disposed of differently than other batteries, because they present a greater risk of fire. Your municipal household hazardous waste (HHW) collection center may accept this recalled lithium-ion battery or device for disposal. Before taking your battery or device to a HHW collection center, contact that office ahead of time and ask whether it accepts recalled lithium-ion batteries. If it does not, contact your municipality for further guidance."
+   }
+  ],
+  "RemedyOptions": [
+   {
+    "Option": "Refund"
+   }
+  ]
+ },
+ {
+  "RecallID": 11071,
+  "RecallNumber": "27093",
+  "RecallDate": "2026-11-19T00:00:00",
+  "Description": "This recall involves Fidlock Hermetic dry bags. The medium-sized, watertight plastic bags are clear and measure about 8 inches tall by 4.6 inches wide. They have a blue closure strip with magnets at the top and a black lanyard. \u201cFidlock\u201d is printed in white on the front of the strip and lot number 2409140930201 is on the back. \u201cHermetic\u201d is printed on the product packaging.",
+  "URL": "https://cpsc.gov/Recalls/2027/Fidlock-GmbH-Recalls-Hermetic-Dry-Bags-Due-to-Risk-of-Serious-Injury-or-Death-from-Magnet-Ingestion-Hazard",
+  "Title": "Fidlock GmbH Recalls Hermetic Dry Bags Due to Risk of Serious Injury or Death from Magnet Ingestion Hazard",
+  "ConsumerContact": "Fidlock USA toll-free at 888-303-8332 from 8:30 a.m. to 5 p.m. ET, Monday through Friday, email at recall_2608@fidlock.com, or online at www.fidlock.us/pages/recall or www.fidlock.us and click on \u201cMore Recall Information\u201d for more information.",
+  "LastPublishDate": "2026-11-19T00:00:00",
+  "Products": [
+   {
+    "Name": "Fidlock Hermetic Dry Bags",
+    "Description": "",
+    "Model": "",
+    "Type": "Bags, Not Specified",
+    "CategoryID": "1327",
+    "NumberOfUnits": "About 490"
+   }
+  ],
+  "Inconjunctions": [],
+  "Images": [
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/Fidlock1.png",
+    "Caption": "Recalled Fidlock Hermetic dry bag"
+   }
+  ],
+  "Injuries": [
+   {
+    "Name": "None reported"
+   }
+  ],
+  "Manufacturers": [
+   {
+    "Name": "Fidlock GmbH, of Hannover, Germany",
+    "CompanyID": ""
+   }
+  ],
+  "Retailers": [
+   {
+    "Name": "Sold At:\nSports, water sports and outdoor stores nationwide and online at Fidlock.us and Amazon.com from January 2025 through September 2026 for between $30 and $35.",
+    "CompanyID": ""
+   }
+  ],
+  "Importers": [
+   {
+    "Name": "Fidlock USA, of Tucker, Georgia",
+    "CompanyID": ""
+   }
+  ],
+  "Distributors": [],
+  "SoldAtLabel": null,
+  "ManufacturerCountries": [
+   {
+    "Country": "China"
+   }
+  ],
+  "ProductUPCs": [],
+  "Hazards": [
+   {
+    "Name": "The recalled bags\u2019 adhesive closure strips can detach, causing the magnets to fall out, posing a risk of serious injury or death from a magnet ingestion hazard.",
+    "HazardType": "",
+    "HazardTypeID": ""
+   }
+  ],
+  "Remedies": [
+   {
+    "Name": "Consumers should stop using the bags immediately and contact Fidlock USA to receive a replacement bag or a gift card for the Fidlock USA online shop. Customers who purchased the product from the FIDLOCK online store can receive a full refund in the form of a credit card refund or PayPal refund. Consumers will be asked to go to www.fidlock.us/pages/recall and send a photo of the product. Consumers should then dispose of the recalled product."
+   }
+  ],
+  "RemedyOptions": [
+   {
+    "Option": "Refund"
+   },
+   {
+    "Option": "Replace"
+   }
+  ]
+ },
+ {
+  "RecallID": 11060,
+  "RecallNumber": "27082",
+  "RecallDate": "2026-11-12T00:00:00",
+  "Description": "This recall involves outdoor Sharper Image-Branded Tabletop Fire Pits and Sharper Image-Branded Tabletop Infinity Fire Pits. The units have a \u201c77\u201d logo on the front, a Lot Code sticker in the center of the base, a round black sticker marked \u201cCHINA\u201d with a 5-digit code, the letters KS-CY or KS-FC, and a date code in YYYY-MM-DD format. The Sharper Image-Branded Tabletop Fire Pits feature a small cylindrical concrete body with a removable snuffing lid and an open burn chamber at the top. The Sharper Image-Branded Tabletop Infinity Fire Pits feature a steel base and tempered\u2011glass side panels.",
+  "URL": "https://www.cpsc.gov/Recalls/2027/Allstar-Recalls-Sharper-Image-Tabletop-and-Infinity-Fire-Pits-Due-to-Risk-of-Serious-Injury-from-Burn-and-Fire-Hazards",
+  "Title": "Allstar Recalls Sharper Image Tabletop and Infinity Fire Pits Due to Risk of Serious Injury from Burn and Fire Hazards",
+  "ConsumerContact": "Allstar toll-free at 855-215-5032 from 9 a.m. to 5 p.m. ET Monday through Friday, email at allstarmarketing6861@sedgwick.com  or online at www.firepitrecall.expertinquiry.com or www.allstarmg.com and click on \u201cFire Pit Safety Recall\u201d at the bottom of the page for more information.",
+  "LastPublishDate": "2026-11-12T00:00:00",
+  "Products": [
+   {
+    "Name": "Sharper Image Tabletop Fire Pits and Sharper Image Tabletop Infinity Fire Pits",
+    "Description": "",
+    "Model": "",
+    "Type": "Outdoor Patio Heaters or Firepits (Manufactured)",
+    "CategoryID": "895",
+    "NumberOfUnits": "About 265,000"
+   }
+  ],
+  "Inconjunctions": [],
+  "Images": [
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/Allstar1.jpg",
+    "Caption": "Sharper Image Tabletop Fire Pits"
+   },
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/Allstar2.jpg",
+    "Caption": "Lot Code Sticker Location"
+   },
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/Allstar3.jpg",
+    "Caption": "Sharper Image Tabletop Infinity Fire Pits"
+   },
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/Allstar4.jpg",
+    "Caption": "Lot Code Sticker Location"
+   }
+  ],
+  "Injuries": [
+   {
+    "Name": "The firm has received four reports of ignited fuel escaping from the unit during use, resulting in four injuries including third and fourth degree burns to multiple body parts."
+   }
+  ],
+  "Manufacturers": [],
+  "Retailers": [
+   {
+    "Name": "Sold At:\nAce Hardware, Burlington, Home Depot, Lowe\u2019s, Kohl\u2019s, Marshalls, Nordstrom, Rite Aid, Target, TJ Maxx, Walgreens, Walmart and other retailers nationwide, and online, including Amazon.com and Hsn.com from January 2023 through June 2026 for between $30 and $50.",
+    "CompanyID": ""
+   }
+  ],
+  "Importers": [
+   {
+    "Name": "Allstar Marketing Group, LLC, of Winston-Salem, North Carolina",
+    "CompanyID": ""
+   }
+  ],
+  "Distributors": [],
+  "SoldAtLabel": null,
+  "ManufacturerCountries": [
+   {
+    "Country": "China"
+   }
+  ],
+  "ProductUPCs": [],
+  "Hazards": [
+   {
+    "Name": "Ignited flammable liquid can escape from the recalled fire pits or trigger flame jetting from the fuel containers, posing a risk of serious injury from burn and fire hazards.",
+    "HazardType": "",
+    "HazardTypeID": ""
+   }
+  ],
+  "Remedies": [
+   {
+    "Name": "Consumers should stop using the recalled fire pits immediately and contact Allstar for a full refund. Consumers will be asked to register at www.firepitrecall.expertinquiry.com, write \u201cRECALLED \u2013 DO NOT USE\u201d in permanent marker, and submit three photographs following the instructions on Allstar\u2019s recall page. After registration is confirmed, consumers should dispose of any remaining fuel in accordance with local hazardous-waste requirements and discard the recalled fire pits safely."
+   }
+  ],
+  "RemedyOptions": [
+   {
+    "Option": "Refund"
+   }
+  ]
+ },
+ {
+  "RecallID": 11048,
+  "RecallNumber": "27065",
+  "RecallDate": "2026-11-05T00:00:00",
+  "Description": "This recall involves lithium-ion rechargeable battery packs intended for use with Bose S1 Pro and S1 Pro+ Portable Bluetooth Speaker Systems. The serial number of the battery packs included in this recall begins with any one of the following six digits: 083723, 078352, 084105, 078591, 078592, 084106, or 086409.  The 17-digit serial number for the battery pack is printed on a label placed at the bottom of the battery pack. The affected battery packs were sold with S1 Pro and S1 Pro+ Portable Bluetooth Speaker Systems and sold separately as accessories or replacement parts.",
+  "URL": "https://www.cpsc.gov/Recalls/2027/Bose-Recalls-Lithium-Ion-Battery-Packs-for-S1-Pro-and-S1-Pro-Bluetooth-Speaker-Systems-Due-to-Risk-of-Injury-from-Fire-and-Overheating-Hazards-0",
+  "Title": "Bose Recalls Lithium-Ion Battery Packs for S1 Pro and S1 Pro+ Bluetooth Speaker Systems Due to Risk of Injury from Fire and Overheating Hazards",
+  "ConsumerContact": "Bose toll-free at 800-278-1083 from 9 a.m. to 9 p.m. ET Monday through Friday and 9 a.m. to 7 p.m. ET on Saturday or online at www.support.bose.com/s1-battery-recall or at www.bose.com and click on \u201cProduct Recalls\u201d at the bottom of the page for more information. ",
+  "LastPublishDate": "2026-11-05T00:00:00",
+  "Products": [
+   {
+    "Name": "Bose S1 Pro System Battery Pack and S1 Pro+ System Battery Packs for use with Bose S1 Pro and Bose S1 Pro+ Speaker Systems.",
+    "Description": "",
+    "Model": "",
+    "Type": "Speakers",
+    "CategoryID": "2141",
+    "NumberOfUnits": "About 634,759 (In addition, about 35,400 were sold in Canada)"
+   }
+  ],
+  "Inconjunctions": [
+   {
+    "URL": "https://recalls-rappels.canada.ca/en/alert-recall/bose-s1-pro-and-s1-pro-system-battery-packs-recalled-due-fire-and-burn-hazards"
+   }
+  ],
+  "Images": [
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/BoseS1ProandS1ProPortableBluetoothSpeakerSystemsbackandfront%20%20.png",
+    "Caption": "Bose S1 Pro and S1 Pro+ Portable Bluetooth Speaker Systems (back and front)"
+   },
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/BoseS1ProPortableBluetoothSpeakerSystemsBatteryPack.png",
+    "Caption": "Recalled Bose S1 Pro Portble Bluetooth Speaker System Battery Pack"
+   },
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/BoseS1ProPlusPortableBluetoothSpeakerSystemsBatteryPack.png",
+    "Caption": "Recalled Bose S1 Pro+ Portable Bluetooth Speaker System Battery Pack"
+   },
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/SerialNumberBoseS1Pro_S1ProPlusPortableBluetoothSpeakerSystemsBatteryPack.png",
+    "Caption": "Location of Serial Number on Bose S1 Pro and S1 Pro+ System Battery Pack"
+   }
+  ],
+  "Injuries": [
+   {
+    "Name": "The firm has received seven reports of the battery packs melting, producing smoke or catching fire, including six reports of property damage. No injuries have been reported."
+   }
+  ],
+  "Manufacturers": [],
+  "Retailers": [
+   {
+    "Name": "Sold At:\nBose, Best Buy and other retail stores and distributors nationwide and online at Amazon.com, Bose.com, BestBuy.com, Walmart.com and other websites from December 2017 through July 2026 for between $100 and $160 for the individual battery packs. The speaker systems were sold with the battery packs for $700.",
+    "CompanyID": ""
+   }
+  ],
+  "Importers": [
+   {
+    "Name": "Bose Corporation, of Framingham, Massachusetts",
+    "CompanyID": ""
+   }
+  ],
+  "Distributors": [],
+  "SoldAtLabel": null,
+  "ManufacturerCountries": [
+   {
+    "Country": "China"
+   }
+  ],
+  "ProductUPCs": [],
+  "Hazards": [
+   {
+    "Name": "The recalled lithium-ion battery packs can overheat and ignite, posing a risk of injury from fire and overheating hazards.",
+    "HazardType": "",
+    "HazardTypeID": ""
+   }
+  ],
+  "Remedies": [
+   {
+    "Name": "Consumers should remove the recalled battery packs installed in any S1 Pro and S1 Pro+ Portable Bluetooth Speaker Systems and stop using the battery packs immediately. Once the battery pack is removed, consumers may continue to use their S1 Pro and S1 Pro+ Portable Bluetooth Speakers while connected to AC power. Consumers will be asked to register and provide the affected battery pack\u2019s serial number at www.support.bose.com/s1-battery-recall to receive a free replacement battery pack. For battery packs that are not installed in the speaker systems, consumers can simply view the serial number and provide that number to the website listed above. Consumers should dispose of the affected battery pack in accordance with local and state regulations. \n\nNote: Do not throw this recalled lithium-ion battery pack in the trash, the general recycling stream (e.g., street-level or curbside recycling bins), or used battery recycling boxes found at various retail and home improvement stores. Recalled lithium-ion batteries must be disposed of differently than other batteries because they present a greater risk of fire. Your municipal household hazardous waste (HHW) collection center may accept this recalled lithium-ion battery pack for disposal. Before taking your battery pack to a HHW collection center, contact that office ahead of time and ask whether it accepts recalled lithium-ion batteries. If it does not, contact your municipality for further guidance."
+   }
+  ],
+  "RemedyOptions": [
+   {
+    "Option": "Replace"
+   }
+  ]
+ },
+ {
+  "RecallID": 11046,
+  "RecallNumber": "27069",
+  "RecallDate": "2026-11-05T00:00:00",
+  "Description": "This recall involves Gourmia 9-SliceDigitalAir Fryer Ovens with model number GTF7530, and UPC Code 810002862779. The recalled ovens are stainless steel and have two spring-loaded glass front French doors with metal handles. The Ovens can be identified with model and UPC codes on packaging. The Model number GTF7530 and codes 3021 to 0126 can also be found on a label on back of the unit.",
+  "URL": "https://www.cpsc.gov/Recalls/2027/Gourmia-Recalls-9-Slice-Digital-Air-Fryer-Ovens-Due-to-Burn-Hazard",
+  "Title": "Gourmia Recalls 9-Slice Digital Air Fryer Ovens Due to Burn Hazard",
+  "ConsumerContact": "Gourmia toll free at 888-834-0092 Monday through Friday 9 a.m. to 5p.m. or online at www.gourmia.com/recall.asp or Gourmia.com and click on the \u201cRecall Information\u201d link at the top of the page for more information. ",
+  "LastPublishDate": "2026-11-05T00:00:00",
+  "Products": [
+   {
+    "Name": "Gourmia Stainless Steel Digital 9 Slice Digital Air Fryer Ovens",
+    "Description": "",
+    "Model": "",
+    "Type": "Electric Counter-top Ovens, Broilers or Toaster Ovens",
+    "CategoryID": "549",
+    "NumberOfUnits": "About 175,951"
+   }
+  ],
+  "Inconjunctions": [],
+  "Images": [
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/Gourmia1.png",
+    "Caption": "Recalled Gourmia Air Fryer Oven"
+   },
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/Gourmia2.png",
+    "Caption": "Label on Back of Oven"
+   }
+  ],
+  "Injuries": [
+   {
+    "Name": "Gourmia has received 57 reports of the oven doors closing unexpectedly when retrieving food, resulting in 40 incidents of burns to consumer hands or wrists."
+   }
+  ],
+  "Manufacturers": [],
+  "Retailers": [
+   {
+    "Name": "Sold At:\nTarget stores nationwide and online at Target.com from October 2021 through June 2026 for about $150.",
+    "CompanyID": ""
+   }
+  ],
+  "Importers": [
+   {
+    "Name": "The Steelstone Group LLC, dba Gourmia, of Brooklyn, New York.",
+    "CompanyID": ""
+   }
+  ],
+  "Distributors": [],
+  "SoldAtLabel": null,
+  "ManufacturerCountries": [
+   {
+    "Country": "China"
+   }
+  ],
+  "ProductUPCs": [],
+  "Hazards": [
+   {
+    "Name": "The oven\u2019s doors can unexpectedly close when bumped, posing a burn hazard to consumers retrieving hot food.",
+    "HazardType": "",
+    "HazardTypeID": ""
+   }
+  ],
+  "Remedies": [
+   {
+    "Name": "Consumers should stop using the recalled Ovens immediately and contact Gourmia for a free repair kit by mail. The repair kit will include an added doorstop and instructions on how to install."
+   }
+  ],
+  "RemedyOptions": [
+   {
+    "Option": "Repair"
+   }
+  ]
+ }
+]
