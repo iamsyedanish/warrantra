@@ -76,11 +76,11 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
       } finally {
         _introducing = false;
       }
-      if (!mounted) return;
-      unawaited(registerDevice(ref));
-      // A newer version on Google Play: offer it once the welcome is done.
-      // Not after registering, which waits on the network.
-      await checkForAppUpdate(context, ref);
+      // Then a newer version on Google Play, if any (a quick check), and only
+      // after that registering, which can show Android's notification prompt:
+      // one thing on screen at a time.
+      if (mounted) await checkForAppUpdate(context, ref);
+      if (mounted) await registerDevice(ref);
     });
   }
 

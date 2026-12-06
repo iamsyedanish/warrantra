@@ -67,7 +67,8 @@ class PlayUpdateSource implements UpdateSource {
   Future<UpdateCheck?> check() async {
     if (!Platform.isAndroid || !kReleaseMode) return null;
     try {
-      final i = await InAppUpdate.checkForUpdate();
+      // Never holds up the start of the app (registration waits on this).
+      final i = await InAppUpdate.checkForUpdate().timeout(const Duration(seconds: 8));
       return UpdateCheck(
         available: i.updateAvailability == UpdateAvailability.updateAvailable,
         versionCode: i.availableVersionCode,
