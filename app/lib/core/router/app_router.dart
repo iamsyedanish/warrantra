@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/inventory/inventory_screen.dart';
 import '../../features/offline/offline_screen.dart';
 
 import '../../app/app_shell.dart';
@@ -14,11 +15,13 @@ import '../../features/capture/presentation/drafts_screen.dart';
 import '../../features/capture/presentation/manual_screen.dart';
 import '../../features/capture/presentation/product_result_screen.dart';
 import '../../features/capture/presentation/review_screen.dart';
+import '../../features/capture/presentation/upload_flow.dart' show PickedFile;
 import '../../features/cards/presentation/cards_screen.dart';
 import '../../features/claims/presentation/claim_screens.dart';
 import '../../features/claims/presentation/claim_wizard_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/household/presentation/household_screens.dart';
+import '../../features/recalls/presentation/recall_screen.dart';
 import '../../features/items/presentation/coverage_edit_screen.dart';
 import '../../features/items/presentation/edit_item_screen.dart';
 import '../../features/items/presentation/item_detail_screen.dart';
@@ -78,8 +81,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/signin', builder: (_, _) => const SignInScreen()),
       GoRoute(path: '/signup', builder: (_, _) => const SignUpScreen()),
       GoRoute(path: '/forgot', builder: (_, _) => const ForgotPasswordScreen()),
-      GoRoute(path: '/auth/confirmed', builder: (_, s) => EmailLinkScreen(tokenHash: q(s, 'token_hash'), type: q(s, 'type') ?? 'signup')),
-      GoRoute(path: '/auth/reset-password', builder: (_, s) => EmailLinkScreen(tokenHash: q(s, 'token_hash'), type: 'recovery')),
+      // Keyed by the token: a second link opened over the first starts fresh.
+      GoRoute(path: '/auth/confirmed', builder: (_, s) => EmailLinkScreen(key: ValueKey('link-${q(s, 'token_hash')}'), tokenHash: q(s, 'token_hash'), type: q(s, 'type') ?? 'signup')),
+      GoRoute(path: '/auth/reset-password', builder: (_, s) => EmailLinkScreen(key: ValueKey('reset-${q(s, 'token_hash')}'), tokenHash: q(s, 'token_hash'), type: 'recovery')),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [
@@ -91,6 +95,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       // Items & coverage
       r('/items/:id', (s) => ItemDetailScreen(itemId: s.pathParameters['id']!)),
+      r('/recalls/:id', (s) => RecallScreen(matchId: s.pathParameters['id']!)),
       r('/items/:id/edit', (s) => EditItemScreen(itemId: s.pathParameters['id']!)),
       r('/items/:id/coverage/new', (s) => CoverageEditScreen(itemId: s.pathParameters['id']!, suggestion: s.extra as Map<String, dynamic>?)),
       r('/items/:id/coverage/:wid', (s) => CoverageEditScreen(itemId: s.pathParameters['id']!, warrantyId: s.pathParameters['wid'])),
@@ -101,7 +106,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       r('/items/:id/registration/:gid', (s) => RegistrationScreen(itemId: s.pathParameters['id']!, registrationId: s.pathParameters['gid'])),
       // Capture
       r('/capture/manual', (s) => ManualEntryScreen(attachmentId: q(s, 'attachment'), prefill: s.extra as ManualPrefill?)),
-      r('/capture/ai-consent', (s) => AiConsentScreen(mode: q(s, 'mode'))),
+      r('/capture/ai-consent', (s) => AiConsentScreen(mode: q(s, 'mode'), file: s.extra is PickedFile ? s.extra as PickedFile : null)),
       r('/capture/ai-limit', (s) => AiLimitScreen(attachmentId: q(s, 'attachment'), reason: q(s, 'reason'))),
       r('/capture/upload-issue', (s) => UploadIssueScreen(failure: s.extra is Failure ? s.extra as Failure : Failure.unknown)),
       r('/capture/scan/:id', (s) => ProcessingScreen(scanId: s.pathParameters['id']!, attachmentId: q(s, 'attachment'), pending: s.extra is PendingScan ? s.extra as PendingScan : null)),
@@ -127,6 +132,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       r('/settings/offline', (_) => const OfflineScreen()),
       r('/settings/privacy', (_) => const PrivacyScreen()),
       r('/settings/export', (_) => const ExportScreen()),
+      r('/settings/inventory', (_) => const InventoryScreen()),
       r('/settings/delete-account', (_) => const DeleteAccountScreen()),
       r('/settings/sign-in-methods', (_) => const SignInMethodsScreen()),
       r('/settings/two-factor', (_) => const TwoFactorScreen()),

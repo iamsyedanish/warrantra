@@ -21,6 +21,7 @@ import 'session_controller.dart';
 import 'package:warrantra/core/l10n/text.dart';
 import '../../../core/widgets/legal_links.dart';
 import '../../../core/widgets/responsive.dart';
+import '../../capture/presentation/share_flow.dart' show SharedWaitingNote;
 
 const _tagline = 'Keep the proof. Know the deadline. Be ready when something goes wrong.';
 
@@ -684,6 +685,7 @@ class _SignInState extends ConsumerState<SignInScreen> {
         const SizedBox(height: 20),
         const Align(alignment: Alignment.centerLeft, child: WLogo(size: 76)),
         const WHeading('Sign in', subtitle: 'Your purchases and documents stay private to your account.', large: true),
+        const SharedWaitingNote(),
         // Apple sign-in is native on iOS only; Google needs its client ID in env/dev.json.
         if (_appleAvailable) ...[
           WButton.secondary(

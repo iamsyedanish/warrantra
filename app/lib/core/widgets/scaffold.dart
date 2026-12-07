@@ -10,6 +10,7 @@ import '../theme/tokens.dart';
 import 'buttons.dart';
 import 'display.dart';
 import 'responsive.dart';
+import 'package:warrantra/core/l10n/l10n.dart';
 import 'package:warrantra/core/l10n/text.dart';
 
 /// Standard pushed screen: back/close button, title, optional actions,
@@ -180,8 +181,11 @@ void showToast(BuildContext context, String message, {String? actionLabel, VoidC
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
       content: Text(message),
-      action: actionLabel == null || onAction == null ? null : SnackBarAction(label: actionLabel, onPressed: onAction),
+      action: actionLabel == null || onAction == null ? null : SnackBarAction(label: tr(actionLabel), onPressed: onAction),
       duration: Duration(seconds: actionLabel == null ? 4 : 6),
+      // A snack bar with a button would otherwise stay until tapped, covering
+      // the buttons at the bottom of the screen.
+      persist: false,
     ));
 }
 

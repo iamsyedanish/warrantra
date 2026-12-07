@@ -38,6 +38,21 @@ class AccountRepositoryImpl implements AccountRepository {
   Future<int> testPush() async => ((await _api.post<Json>('/me/devices/test-push'))['sent'] as num?)?.toInt() ?? 0;
 
   @override
+  Future<InventoryReport> inventoryReport({bool receipts = true, bool photos = true}) async {
+    final j = await _api.post<Json>('/me/inventory-report', body: {'include_receipts': receipts, 'include_photos': photos},
+        // Hundreds of photos and receipts take a while to put together.
+        receiveTimeout: const Duration(minutes: 3));
+    return InventoryReport(
+      url: j['url'] as String?,
+      fileName: (j['file_name'] as String?) ?? 'warrantra-inventory.pdf',
+      items: (j['items'] as num?)?.toInt() ?? 0,
+      pages: (j['pages'] as num?)?.toInt() ?? 0,
+      receiptsAttached: (j['receipts_attached'] as num?)?.toInt() ?? 0,
+      receiptsOmitted: (j['receipts_omitted'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  @override
   Future<void> registerDevice({required String installationId, required String platform, required String permission, String? pushToken, String? appVersion, String? timezone}) =>
       _api.put<Json>('/me/devices', body: {
         'installation_id': installationId,

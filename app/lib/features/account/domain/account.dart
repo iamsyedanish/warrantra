@@ -120,6 +120,14 @@ class PriceOffer {
   final double? annualPrice, monthlyPrice;
 }
 
+/// The home inventory PDF (Pro), built on the server: a short-lived link to it.
+class InventoryReport {
+  const InventoryReport({required this.url, required this.fileName, required this.items, required this.pages, this.receiptsAttached = 0, this.receiptsOmitted = 0});
+  final String? url;
+  final String fileName;
+  final int items, pages, receiptsAttached, receiptsOmitted;
+}
+
 abstract interface class AccountRepository {
   Future<Me> me();
   Future<void> updateProfile(Map<String, dynamic> patch);
@@ -129,5 +137,8 @@ abstract interface class AccountRepository {
 
   /// Sends a sample reminder to this account's phones; returns how many accepted it.
   Future<int> testPush();
+
+  /// Builds the home inventory PDF on the server (Pro; Free gets plan_required).
+  Future<InventoryReport> inventoryReport({bool receipts = true, bool photos = true});
   Future<void> registerDevice({required String installationId, required String platform, required String permission, String? pushToken, String? appVersion, String? timezone});
 }

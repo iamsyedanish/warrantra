@@ -19,6 +19,8 @@ import '../features/items/presentation/items_providers.dart';
 import '../features/household/domain/household.dart';
 import '../features/household/presentation/household_providers.dart';
 import '../features/maintenance/domain/maintenance.dart';
+import '../features/recalls/domain/recalls.dart';
+import '../features/recalls/presentation/recalls_providers.dart';
 import '../features/maintenance/presentation/maintenance_providers.dart';
 import '../features/settings/domain/settings.dart';
 import '../features/settings/presentation/settings_providers.dart';
@@ -41,6 +43,7 @@ final demoOverrides = [
   householdRepositoryProvider.overrideWithValue(_Household()),
   maintenanceRepositoryProvider.overrideWithValue(_Maintenance()),
   captureRepositoryProvider.overrideWithValue(_Capture()),
+  recallsRepositoryProvider.overrideWithValue(_Recalls()),
 ];
 
 /// Writes are accepted and ignored.
@@ -92,14 +95,18 @@ class _Account with _NoWrites implements AccountRepository {
   Future<PriceOffer> offer() async => const PriceOffer(annualPrice: 79.99, monthlyPrice: 7.99);
   @override
   Future<int> testPush() async => 1;
+  @override
+  Future<InventoryReport> inventoryReport({bool receipts = true, bool photos = true}) async =>
+      const InventoryReport(url: null, fileName: 'warrantra-inventory.pdf', items: 12, pages: 3);
 }
 
 class _ActionCenter implements ActionCenterRepository {
   @override
   Future<ActionCenter> load({int horizonDays = 60}) async => ActionCenter(
-        title: '5 things need your attention',
+        title: '6 things need your attention',
         empty: false,
         actions: [
+          const ActionItem(kind: 'recall', priority: 0, itemId: 'dyson', itemName: 'Dyson V15 Detect', sourceId: 'rc1', title: 'Safety recall may affect this', certainty: 'likely', detail: 'Dyson Recalls V15 Detect Battery Packs Due to Fire Hazard'),
           ActionItem(kind: 'return_deadline', priority: 0, itemId: 'airpods', itemName: 'AirPods Pro (2nd gen)', sourceId: 'r1', dueDate: _d(1), daysLeft: 1, title: 'Return window ends tomorrow', certainty: 'user_confirmed', detail: 'Best Buy · counted from purchase'),
           ActionItem(kind: 'registration_deadline', priority: 1, itemId: 'dyson', itemName: 'Dyson V15 Detect', sourceId: 'g1', dueDate: _d(5), daysLeft: 5, title: 'Registration reminder in 5 days', certainty: 'user_confirmed', detail: 'Date you set · optional, may add benefits'),
           ActionItem(kind: 'claim_follow_up', priority: 1, itemId: 'tv', itemName: 'Samsung 65" QN90D', sourceId: 'c1', dueDate: _d(3), daysLeft: 3, title: 'Follow up on claim CS-48211', detail: 'Costco · sent 11 days ago'),
@@ -112,6 +119,37 @@ class _ActionCenter implements ActionCenterRepository {
           const ActionItem(kind: 'missing_receipt', priority: 4, itemId: 'drill', itemName: 'DeWalt 20V drill', title: 'No receipt saved'),
         ],
       );
+}
+
+final _demoRecall = RecallMatch(
+  id: 'rc1',
+  itemId: 'dyson',
+  itemName: 'Dyson V15 Detect',
+  itemBrand: 'Dyson',
+  itemModel: 'SV22',
+  strength: 'model',
+  state: 'open',
+  recall: Recall(
+    source: 'cpsc',
+    region: 'US',
+    title: 'Dyson Recalls V15 Detect Battery Packs Due to Fire Hazard',
+    publishedOn: _d(-6),
+    brand: 'Dyson',
+    productName: 'V15 Detect cordless vacuum battery pack',
+    models: const ['SV22', 'SV47'],
+    hazard: 'The battery pack can overheat while charging, posing a fire hazard.',
+    remedy: 'Stop charging the vacuum and contact Dyson for a free replacement battery pack.',
+    url: 'https://www.cpsc.gov/Recalls',
+  ),
+);
+
+class _Recalls with _NoWrites implements RecallsRepository {
+  @override
+  Future<List<RecallMatch>> list({String? itemId}) async => itemId == null || itemId == 'dyson' ? [_demoRecall] : const [];
+  @override
+  Future<RecallMatch> get(String id) async => _demoRecall;
+  @override
+  Future<void> decide(String id, String state) async {}
 }
 
 final _items = <ItemSummary>[

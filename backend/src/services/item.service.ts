@@ -1,6 +1,7 @@
 /**
  * Items (owned products), the Action Center and the item timeline.
  */
+import { recallActions } from './recall.service.js';
 import type { z } from 'zod';
 import { check } from '../lib/errors.js';
 import type { Db } from '../lib/supabase.js';
@@ -94,11 +95,13 @@ export const updateItem = (db: Db, id: string, patch: z.infer<typeof ItemPatch>,
 export const deleteItem = (db: Db, id: string) => Items(db).remove(id, 'item_not_found');
 
 export async function actionCenter(db: Db, horizonDays: number) {
-  const [res, itemCount] = await Promise.all([
+  const [res, itemCount, recallRows] = await Promise.all([
     db.rpc('get_action_center', { p_horizon_days: horizonDays }),
     db.from('items').select('id', { count: 'exact', head: true }),
+    recallActions(db),
   ]);
-  const rows = check(res) as Row[];
+  // Safety recalls come before every deadline.
+  const rows = [...recallRows, ...(check(res) as Row[])];
   const urgent = rows.filter((r) => !String(r.kind).startsWith('missing_'));
   if ((itemCount.count ?? 0) === 0) {
     return {

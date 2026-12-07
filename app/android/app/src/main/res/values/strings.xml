@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">Warrantra: next up</string>
+    <string name="widget_description">Your next return, registration and warranty deadlines</string>
+    <string name="widget_title">Next up</string>
+    <string name="widget_signed_out">Open Warrantra and sign in to see your deadlines here.</string>
+    <!-- Sample rows for the widget picker preview. -->
+    <string name="widget_sample_kind_1">Return</string>
+    <string name="widget_sample_name_1">Wireless headphones</string>
+    <string name="widget_sample_due_1">Tomorrow</string>
+    <string name="widget_sample_kind_2">Registration</string>
+    <string name="widget_sample_name_2">Cordless drill</string>
+    <string name="widget_sample_due_2">In 12 days</string>
+    <string name="widget_sample_kind_3">Coverage</string>
+    <string name="widget_sample_name_3">Dishwasher</string>
+    <string name="widget_sample_due_3">In 40 days</string>
+</resources>

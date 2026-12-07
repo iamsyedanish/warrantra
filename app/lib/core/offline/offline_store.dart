@@ -116,6 +116,7 @@ class OfflineStore {
     RegExp(r'^/claims/[^/]+$'),
     RegExp(r'^/outcomes(/summary)?$'),
     RegExp(r'^/action-center$'),
+    RegExp(r'^/recalls(/[^/]+)?$'),
     RegExp(r'^/payment-cards$'),
     RegExp(r'^/reference/(categories|card-benefits)$'),
     RegExp(r'^/workspaces(/[^/]+)?$'),

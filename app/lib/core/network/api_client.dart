@@ -77,8 +77,8 @@ class ApiClient {
     }
   }
 
-  Future<T> post<T>(String path, {Object? body, String? idempotencyKey, bool auth = true}) => _orQueue<T>(
-      'POST', path, body, () => _post(path, body, idempotencyKey, auth: auth),
+  Future<T> post<T>(String path, {Object? body, String? idempotencyKey, bool auth = true, Duration? receiveTimeout}) => _orQueue<T>(
+      'POST', path, body, () => _post(path, body, idempotencyKey, auth: auth, receiveTimeout: receiveTimeout),
       idempotencyKey: idempotencyKey, auth: auth);
 
   Future<T> patch<T>(String path, {Object? body, int? ifMatchVersion}) =>
@@ -86,9 +86,9 @@ class ApiClient {
 
   Future<T> put<T>(String path, {Object? body}) => _orQueue<T>('PUT', path, body, () => _dio.put(path, data: body));
 
-  Future<Response<dynamic>> _post(String path, Object? body, String? idempotencyKey, {bool auth = true}) => _dio.post(path,
+  Future<Response<dynamic>> _post(String path, Object? body, String? idempotencyKey, {bool auth = true, Duration? receiveTimeout}) => _dio.post(path,
       data: body ?? const <String, dynamic>{},
-      options: Options(extra: {'auth': auth}, headers: {if (idempotencyKey != null) 'Idempotency-Key': idempotencyKey}));
+      options: Options(extra: {'auth': auth}, receiveTimeout: receiveTimeout, headers: {if (idempotencyKey != null) 'Idempotency-Key': idempotencyKey}));
 
   Future<Response<dynamic>> _patch(String path, Object? body, int? ifMatchVersion) =>
       _dio.patch(path, data: body, options: Options(headers: {if (ifMatchVersion != null) 'If-Match': '"$ifMatchVersion"'}));
@@ -233,6 +233,8 @@ String validationMessage(Map<String, dynamic>? details) {
     'refund_amount': 'Enter the amount as a number, like 49.99.',
     'window_days': 'Enter the number of days in the return window.',
     'return_deadline': 'Pick a valid return deadline.',
+    // A sign-in or reset link cut short, e.g. by a mail app.
+    'token_hash': 'This link is incomplete. Open it again from the email.',
   };
   // Password rules come back in plain words; show them as they are.
   final msg = first['message'];

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">Warrantra : à venir</string>
+    <string name="widget_description">Vos prochaines échéances de retour, d’enregistrement et de garantie</string>
+    <string name="widget_title">À venir</string>
+    <string name="widget_signed_out">Ouvrez Warrantra et connectez-vous pour voir vos échéances ici.</string>
+    <!-- Sample rows for the widget picker preview. -->
+    <string name="widget_sample_kind_1">Retour</string>
+    <string name="widget_sample_name_1">Casque sans fil</string>
+    <string name="widget_sample_due_1">Demain</string>
+    <string name="widget_sample_kind_2">Enregistrement</string>
+    <string name="widget_sample_name_2">Perceuse sans fil</string>
+    <string name="widget_sample_due_2">Dans 12 jours</string>
+    <string name="widget_sample_kind_3">Garantie</string>
+    <string name="widget_sample_name_3">Lave-vaisselle</string>
+    <string name="widget_sample_due_3">Dans 40 jours</string>
+</resources>

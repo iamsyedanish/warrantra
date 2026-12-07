@@ -66,7 +66,12 @@ void main() {
     api = ApiClient(SecureStore(), dio: dio, offline: store);
   });
 
-  tearDown(() => tmp.delete(recursive: true));
+  tearDown(() async {
+    // A test's last request may still be saving in the background; deleting
+    // the folder under it fails with "Directory not empty".
+    await store.settled;
+    await tmp.delete(recursive: true);
+  });
 
   // Waits for the background saves themselves, not a guessed delay.
   Future<void> settle() => store.settled;

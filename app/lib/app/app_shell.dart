@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../core/push/push_service.dart';
+import '../core/share/share_inbox.dart';
+import '../features/capture/presentation/share_flow.dart';
 import '../core/theme/tokens.dart';
 import '../features/home/presentation/home_providers.dart';
 import '../features/capture/presentation/add_sheet.dart';
@@ -21,6 +23,7 @@ import 'package:warrantra/core/l10n/text.dart';
 import '../core/l10n/l10n.dart';
 import '../features/account/presentation/account_providers.dart';
 import '../core/widgets/responsive.dart';
+import '../core/widget/home_widget.dart';
 
 /// Bottom tabs (Home, Items, Vault, Settings) with the center Add button.
 class AppShell extends ConsumerStatefulWidget {
@@ -47,6 +50,14 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
       _subs.add(push.opened.listen(_openFromNotification));
       final launchTap = push.takeLaunchTap();
       if (launchTap != null) _openFromNotification(launchTap);
+      // The home-screen widget: kept in step with Home's list; a tapped row
+      // opens its screen (from closed, or while the app is open).
+      ref.listenManual(actionCenterProvider, (_, next) => next.whenData(HomeWidget.show), fireImmediately: true);
+      _subs.add(HomeWidget.taps.listen((route) {
+        if (mounted) context.push(route);
+      }));
+      final widgetRoute = await HomeWidget.takeLaunchRoute();
+      if (mounted && widgetRoute != null && widgetRoute != '/home') unawaited(context.push(widgetRoute));
       // While the app is open Android shows nothing, so show it in the app.
       _subs.add(push.foreground.listen((m) {
         if (!mounted) return;
@@ -66,6 +77,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(
             duration: const Duration(seconds: 6),
+            persist: false, // goes away by itself, even with a View button
             content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
               if (body != null && body.isNotEmpty) ...[const SizedBox(height: 2), Text(body)],
@@ -75,10 +87,17 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
                 : SnackBarAction(label: 'View', onPressed: () => _openFromNotification(m.data)),
           ));
       }));
-      // Pip's welcome (and the tour, if chosen) first: registering can show
-      // Android's notification prompt, which would land on top of Pip.
+      // Files shared to Warrantra (from Gmail, Photos, Files…) come first:
+      // that is why the app was opened. Later shares arrive while it runs.
+      ShareInbox.instance.arrivals.addListener(_takeShares);
       _introducing = true;
       try {
+        // Opened by a share: the shared file has the screen to itself (the AI
+        // consent, the reading, the review). Pip, the update check and
+        // registering wait until the app is opened or comes back next time.
+        if (await _takeShares()) return;
+        // Pip's welcome (and the tour, if chosen) next: registering can show
+        // Android's notification prompt, which would land on top of Pip.
         await _maybeIntroduceGuide();
       } finally {
         _introducing = false;
@@ -89,6 +108,29 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
       if (mounted) await checkForAppUpdate(context, ref);
       if (mounted) await registerDevice(ref);
     });
+  }
+
+  bool _sharing = false;
+
+  /// Offers whatever was shared to Warrantra, one batch at a time.
+  /// True if there were shared files to handle.
+  Future<bool> _takeShares() async {
+    if (_sharing || !mounted) return false;
+    _sharing = true;
+    var handled = false;
+    try {
+      while (mounted) {
+        final batch = await ShareInbox.instance.take();
+        if (batch.isEmpty || !mounted) break;
+        handled = true;
+        // Over everything else, from the Home tab.
+        if (widget.shell.currentIndex != 0) widget.shell.goBranch(0);
+        await handleShareBatch(context, ProviderScope.containerOf(context, listen: false), batch);
+      }
+    } finally {
+      _sharing = false;
+    }
+    return handled;
   }
 
   /// First time on this phone: Pip says hello and offers the tour.
@@ -115,6 +157,12 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
     ref.invalidate(actionCenterProvider);
     final itemId = data['item_id']?.toString() ?? '';
     final type = data['type']?.toString() ?? '';
+    if (type == 'recall') {
+      // A safety recall matched one of their items: open the notice.
+      final matchId = data['match_id']?.toString() ?? '';
+      context.push(matchId.isNotEmpty ? '/recalls/$matchId' : itemId.isNotEmpty ? '/items/$itemId' : '/home');
+      return;
+    }
     if (type == 'forwarded') {
       // A forwarded receipt arrived (or couldn't be saved): open Drafts.
       ref.invalidate(captureDraftsProvider);
@@ -163,6 +211,8 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Picks up a permission granted in system settings, or the first saved item.
+    // Leaving the app: the widget gets the latest list, in the current language.
+    if (state == AppLifecycleState.paused) ref.read(actionCenterProvider).whenData(HomeWidget.show);
     if (state == AppLifecycleState.resumed && !_introducing) {
       registerDevice(ref);
       unawaited(checkForAppUpdate(context, ref, onResume: true));
@@ -173,6 +223,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     guideTourRequests.removeListener(_runTour);
+    ShareInbox.instance.arrivals.removeListener(_takeShares);
     for (final s in _subs) {
       s.cancel();
     }

@@ -192,6 +192,21 @@ const M = {
     fr: 'C’est ainsi que Warrantra vous préviendra avant la fin d’un délai de retour ou d’une garantie.',
     de: 'So erinnert Warrantra Sie, bevor eine Rückgabefrist oder Garantie endet.',
   },
+  recall_push_title: {
+    en: 'Safety recall: {item}',
+    fr: 'Rappel de sécurité : {item}',
+    de: 'Sicherheitsrückruf: {item}',
+  },
+  recall_push_body_us: {
+    en: 'A US safety recall matches this item’s model. Check whether yours is affected.',
+    fr: 'Un rappel de sécurité aux États-Unis correspond au modèle de cet article. Vérifiez si le vôtre est concerné.',
+    de: 'Ein Sicherheitsrückruf in den USA passt zum Modell dieses Artikels. Prüfen Sie, ob Ihrer betroffen ist.',
+  },
+  recall_push_body_eu: {
+    en: 'An EU safety alert matches this item’s model. Check whether yours is affected.',
+    fr: 'Une alerte de sécurité de l’UE correspond au modèle de cet article. Vérifiez si le vôtre est concerné.',
+    de: 'Eine EU-Sicherheitswarnung passt zum Modell dieses Artikels. Prüfen Sie, ob Ihrer betroffen ist.',
+  },
 } satisfies Record<string, Entry>;
 
 export type MsgKey = keyof typeof M;

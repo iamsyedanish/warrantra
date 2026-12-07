@@ -14,8 +14,10 @@ import { pushProvider } from '../services/push/provider.js';
 import * as billing from '../services/billing/billing.service.js';
 import * as deletion from '../services/deletion.service.js';
 import * as exporter from '../services/export.service.js';
+import { inventoryReport } from '../services/inventory.service.js';
 import { deviceView, entitlementView, list, one } from '../views/index.js';
 import * as V from '../validators/index.js';
+import { z } from 'zod';
 
 export const AuthController = {
   signUp: async (req: Request, res: Response) => {
@@ -137,6 +139,12 @@ export const MeController = {
   /** Paywall offer for the running price experiment (sticky per user). */
   offer: async (req: Request, res: Response) => {
     res.json(one(check(await authOf(req).db.rpc('get_price_offer'))));
+  },
+  /** Home inventory report (Pro): a PDF of everything owned, for an insurer. */
+  inventoryReport: async (req: Request, res: Response) => {
+    const body = parseOrThrow(z.strictObject({ include_receipts: z.boolean().default(true), include_photos: z.boolean().default(true) }), req.body ?? {}, 'body');
+    const a = authOf(req);
+    res.json(one(await inventoryReport(a.db, a.userId, { receipts: body.include_receipts, photos: body.include_photos })));
   },
   annualSummary: async (req: Request, res: Response) => {
     const year = Number(req.query.year ?? new Date().getUTCFullYear());

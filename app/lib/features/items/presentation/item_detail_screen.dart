@@ -11,6 +11,8 @@ import '../../../core/widgets/scaffold.dart';
 import '../../account/presentation/account_providers.dart';
 import '../../capture/presentation/upload_flow.dart';
 import '../domain/items.dart';
+import '../../recalls/domain/recalls.dart';
+import '../../recalls/presentation/recalls_providers.dart';
 import 'item_ui.dart';
 import 'items_providers.dart';
 import '../../guide/guide_spotlight.dart';
@@ -98,6 +100,10 @@ class _Body extends ConsumerWidget {
         if (s.price != null) WTag('${fmtMoney(s.price, currency: s.currency)}${d.priceIsEstimated ? ' incl. tax (est.)' : ''}'),
       ]),
       const SizedBox(height: 6),
+
+      // ---- Safety recalls that may affect it
+      for (final m in ref.watch(itemRecallsProvider(s.id)).value ?? const <RecallMatch>[])
+        Padding(padding: const EdgeInsets.only(top: 12), child: _RecallBanner(m)),
 
       // ---- Return windows
       for (final r in activeReturns) Padding(padding: const EdgeInsets.only(top: 12), child: _ReturnCard(itemId: s.id, r: r, readOnly: readOnly)),
@@ -534,3 +540,42 @@ class _SerialRowState extends State<_SerialRow> {
     );
   }
 }
+
+/// A recall that may affect this item; opens the notice.
+class _RecallBanner extends StatelessWidget {
+  const _RecallBanner(this.m);
+  final RecallMatch m;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.w;
+    final head = m.confirmed ? 'Recalled: follow the official steps' : m.likely ? 'Safety recall may affect this' : 'Possible safety recall';
+    return Material(
+      color: c.dangerSoft,
+      borderRadius: BorderRadius.circular(WRadius.md),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(WRadius.md),
+        onTap: () => context.push('/recalls/${m.id}'),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(PhosphorIconsRegular.warning, color: c.danger, size: 22),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(head, style: TextStyle(fontWeight: FontWeight.w600, color: c.danger)),
+                const SizedBox(height: 2),
+                Text(m.recall.title, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.35, color: c.text)),
+                const SizedBox(height: 4),
+                Text(m.open && !m.likely ? 'Check the model against the notice' : 'See the hazard and what to do',
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: c.danger)),
+              ]),
+            ),
+            Padding(padding: const EdgeInsets.only(top: 2), child: Icon(PhosphorIconsRegular.caretRight, size: 16, color: c.danger)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+

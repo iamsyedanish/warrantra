@@ -15,7 +15,7 @@ const routes = [
   '/items/airpods', '/items/tv', '/items/washer', '/items/airpods/edit',
   '/items/airpods/coverage/new', '/items/airpods/coverage/w-airpods',
   '/items/airpods/return/r1', '/items/airpods/return/r1/edit', '/items/airpods/return/new',
-  '/items/dyson/registration/g1', '/items/dyson/registration/new',
+  '/items/dyson/registration/g1', '/items/dyson/registration/new', '/items/dyson', '/recalls/rc1',
   '/capture/manual', '/capture/ai-consent', '/capture/ai-limit', '/capture/ai-limit?reason=ai_suspended',
   '/capture/upload-issue', '/capture/failed?code=not_a_receipt', '/capture/failed',
   '/capture/review/scan1', '/capture/product/label1', '/capture/coverage', '/drafts',
@@ -39,7 +39,12 @@ Future<void> openRoute(WidgetTester tester, String route, Brightness brightness,
   SharedPreferences.setMockInitialValues({'onboarding_seen': true, ...prefs});
   final store = await SharedPreferences.getInstance();
   await tester.pumpWidget(ProviderScope(
-    overrides: [sharedPrefsProvider.overrideWithValue(store), ...demoOverrides, ...overrides.cast()],
+    overrides: [
+      sharedPrefsProvider.overrideWithValue(store),
+      // A test's own override replaces the demo one for the same provider.
+      ...demoOverrides.where((d) => !overrides.any((o) => _originOf(o) != null && _originOf(o) == _originOf(d))),
+      ...overrides.cast(),
+    ],
     child: const WarrantraApp(),
   ));
   for (var i = 0; i < 5; i++) {
@@ -49,6 +54,14 @@ Future<void> openRoute(WidgetTester tester, String route, Brightness brightness,
   container.read(routerProvider).go(route);
   for (var i = 0; i < 15; i++) {
     await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+Object? _originOf(Object o) {
+  try {
+    return (o as dynamic).origin;
+  } catch (_) {
+    return null;
   }
 }
 

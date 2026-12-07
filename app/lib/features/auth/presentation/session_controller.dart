@@ -11,6 +11,7 @@ import '../../offline/offline_sync.dart';
 import '../data/auth_repository_impl.dart';
 import '../domain/auth_repository.dart';
 import 'mfa_screens.dart' show promptMfaCode;
+import '../../../core/widget/home_widget.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepositoryImpl(ref.watch(apiClientProvider), ref.watch(secureStoreProvider)),
@@ -82,6 +83,8 @@ class SessionController extends Notifier<SessionStatus> {
   void _clearAndSignOut() {
     // The offline copy belongs to the person who just left.
     unawaited(ref.read(offlineStoreProvider).clear());
+    // So does what the home-screen widget shows.
+    unawaited(HomeWidget.signedOut());
     ref.read(sessionEpochProvider.notifier).bump();
     state = SessionStatus.signedOut;
   }

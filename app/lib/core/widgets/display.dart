@@ -150,7 +150,8 @@ class WListRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+            // Shrinks on narrow phones (tags shorten with an ellipsis) instead of overflowing.
+            if (trailing != null) ...[const SizedBox(width: 8), Flexible(child: trailing!)],
             if (caret && onTap != null) ...[const SizedBox(width: 6), Icon(PhosphorIconsRegular.caretRight, size: 16, color: c.textSubtle)],
           ],
         ),

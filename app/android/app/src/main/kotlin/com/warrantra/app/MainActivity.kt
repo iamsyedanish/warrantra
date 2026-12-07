@@ -12,8 +12,29 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private var share: ShareReceiver? = null
+    // Brought back after Android closed the app: the share it was opened
+    // with has been handled already.
+    private var restored = false
+    private var widget: MethodChannel? = null
+    // A widget row that opened the app, until the app asks for it.
+    private var widgetRoute: String? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        share = ShareReceiver(applicationContext, MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "warrantra/share")).also { if (!restored) it.handle(intent) }
+        // The home-screen widget: the app sends the next deadlines; a tapped
+        // row opens its screen.
+        if (!restored) widgetRoute = intent?.getStringExtra(WarrantraWidget.EXTRA_ROUTE)
+        widget = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "warrantra/widget").also {
+            it.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "update" -> { WarrantraWidget.save(applicationContext, call.argument<String>("json") ?: ""); result.success(null) }
+                    "takeLaunchRoute" -> { result.success(widgetRoute); widgetRoute = null }
+                    else -> result.notImplemented()
+                }
+            }
+        }
         // Android shows nothing for a push that arrives while the app is open.
         // The app uses this to show one in the notification bar anyway (the test).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "warrantra/notifications").setMethodCallHandler { call, result ->
@@ -24,6 +45,13 @@ class MainActivity : FlutterActivity() {
                 result.notImplemented()
             }
         }
+    }
+
+    // A share while Warrantra is already open (launchMode singleTask).
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (share?.handle(intent) == true) setIntent(intent)
+        intent.getStringExtra(WarrantraWidget.EXTRA_ROUTE)?.let { widget?.invokeMethod("open", it) }
     }
 
     private fun show(title: String, body: String, channel: String) {
@@ -46,6 +74,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        restored = savedInstanceState != null
         super.onCreate(savedInstanceState)
         // The server sends reminders and household activity on these channels (android.notification.channel_id).
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

@@ -7,7 +7,7 @@ import { AdminController as A } from '../controllers/admin.controller.js';
 import { AuthController, MeController, MfaController, PublicController } from '../controllers/account.controller.js';
 import { ClaimController, OutcomeController } from '../controllers/claims.controller.js';
 import { AnalyticsController, PartnerController, SupportController, WebhookController } from '../controllers/misc.controller.js';
-import { CardController, CoverageController, ItemController, PurchaseController, ReferenceController } from '../controllers/purchase.controller.js';
+import { CardController, CoverageController, ItemController, PurchaseController, RecallController, ReferenceController } from '../controllers/purchase.controller.js';
 import { AttachmentController, CaptureController, ReminderController, ScanController } from '../controllers/vault.controller.js';
 import { MaintenanceController, ServiceController, WorkspaceController } from '../controllers/workspace.controller.js';
 import { asyncHandler as h } from '../lib/http.js';
@@ -74,6 +74,7 @@ export function userRoutes(): Router {
   r.get('/me/entitlement', wrap(MeController.entitlement));
   r.get('/me/usage', wrap(MeController.usage));
   r.get('/me/annual-summary', wrap(MeController.annualSummary));
+  r.post('/me/inventory-report', limits.reports, wrap(MeController.inventoryReport));
   r.get('/me/offer', wrap(MeController.offer));
   r.post('/me/restore-purchases', wrap(MeController.restorePurchases));
   r.post('/me/purchases/google-play', wrap(MeController.verifyPlayPurchase));
@@ -91,6 +92,11 @@ export function userRoutes(): Router {
 
   // Home / Action Center
   r.get('/action-center', wrap(ItemController.actionCenter));
+
+  // Safety recalls matched to the person's items
+  r.get('/recalls', wrap(RecallController.list));
+  r.get('/recalls/:id', wrap(RecallController.get));
+  r.post('/recalls/:id/decision', wrap(RecallController.decide));
 
   // Purchases, lines, items
   r.post('/purchases', wrap(PurchaseController.create));
