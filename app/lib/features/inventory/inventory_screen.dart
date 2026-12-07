@@ -2,12 +2,12 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/errors/failure.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/l10n/text.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/utils/open_remote_file.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/display.dart';
 import '../../core/widgets/inputs.dart';
@@ -30,7 +30,14 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
   InventoryReport? _last;
   DateTime? _lastAt;
 
-  Future<void> _open(String url) => launchUrl(Uri.parse(url), mode: LaunchMode.inAppBrowserView);
+  // In the phone's PDF viewer: a browser tab can't show a PDF.
+  Future<void> _open(InventoryReport r) async {
+    try {
+      await openRemoteFile(r.url!, fileName: r.fileName);
+    } catch (_) {
+      if (mounted) showToast(context, 'Couldn’t open the PDF. Try again.');
+    }
+  }
 
   Future<void> _create() async {
     setState(() => _busy = true);
@@ -41,7 +48,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
         _last = r;
         _lastAt = DateTime.now();
       });
-      if (r.url != null) await _open(r.url!);
+      if (r.url != null) await _open(r);
     } on Failure catch (e) {
       if (!mounted) return;
       if (e.isPlanRequired) {
@@ -152,7 +159,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                   ),
               ]),
             ),
-            if (fresh) WButton.ghost('Open', onPressed: () => _open(last.url!)),
+            if (fresh) WButton.ghost('Open', onPressed: () => _open(last)),
           ]),
         ),
       ],

@@ -176,5 +176,21 @@ String productName(String? s) {
   }).join(' ');
 }
 
+/// A receipt line that is a charge, not something you own: delivery,
+/// shipping, a bottle or appliance deposit ("Lieferung", "Frais de port",
+/// "Pfand"). Such lines start unticked on the review screen. A product named
+/// with one of the words ("Delivery drone X1") is still a product: only short
+/// lines count, and a line whose amount is the receipt's shipping always does.
+bool isChargeLine(String? description, {String? amount, String? shipping}) {
+  final a = double.tryParse((amount ?? '').trim()), sh = double.tryParse((shipping ?? '').trim());
+  if (a != null && sh != null && sh > 0 && (a - sh).abs() < 0.005) return true;
+  final t = (description ?? '').toLowerCase().trim();
+  if (t.isEmpty || t.split(RegExp(r'\s+')).length > 4) return false;
+  return RegExp(
+    r"(liefer|versand|zustell|porto|pfand|delivery|shipping|postage|freight|deposit|"
+    r"livraison|frais de port|frais d.envoi|exp[eé]dition|consigne|spedizione|consegna)",
+  ).hasMatch(t);
+}
+
 /// Currencies the app and API support, as currency picker options.
 const kCurrencyOptions = [('USD', 'USD'), ('CAD', 'CAD'), ('GBP', 'GBP'), ('EUR', 'EUR'), ('CHF', 'CHF')];

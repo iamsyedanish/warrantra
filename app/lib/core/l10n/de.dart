@@ -1827,6 +1827,7 @@ const deStrings = <String, String>{
   'Keep a copy outside your home, for example in your email or cloud storage.': 'Bewahren Sie eine Kopie außerhalb Ihrer Wohnung auf, zum Beispiel in Ihren E-Mails oder in einem Cloud-Speicher.',
   'You’re offline. Connect to create the report.': 'Sie sind offline. Stellen Sie eine Verbindung her, um den Bericht zu erstellen.',
   'Couldn’t create the report. Try again.': 'Der Bericht konnte nicht erstellt werden. Bitte erneut versuchen.',
+  'Couldn’t open the PDF. Try again.': 'Das PDF konnte nicht geöffnet werden. Bitte erneut versuchen.',
   'Next up': 'Als Nächstes',
   'Today': 'Heute',
   'Tomorrow': 'Morgen',

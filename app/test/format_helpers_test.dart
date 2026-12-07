@@ -82,4 +82,16 @@ void main() {
     expect(productName('LG 55" OLED TV'), 'LG 55" OLED TV');
     expect(productName('Sony WH-1000XM5'), 'Sony WH-1000XM5');
   });
+
+  test('isChargeLine spots delivery, shipping and deposit lines', () {
+    for (final d in ['Lieferung', 'Versandkosten', 'Delivery', 'Standard shipping', 'Frais de port', 'Livraison à domicile', 'Pfand', 'Bottle deposit']) {
+      expect(isChargeLine(d), isTrue, reason: d);
+    }
+    for (final d in ['Bosch Serie 6 Waschmaschine', 'PHILIPS AIRFRYER HD9252', 'Sony WH-1000XM5', null, '']) {
+      expect(isChargeLine(d), isFalse, reason: '$d');
+    }
+    expect(isChargeLine('DJI Delivery Drone Mini 4 Pro Combo'), isFalse);
+    expect(isChargeLine('Service', amount: '29.00', shipping: '29'), isTrue);
+    expect(isChargeLine('Bosch Serie 6 Waschmaschine', amount: '649.00', shipping: '29'), isFalse);
+  });
 }
