@@ -4,7 +4,7 @@ import './setup-env.js';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  brandKey, fromCpsc, matchStrength, modelKey, parseSafetyGateList, parseSafetyGateReport, tidySafetyGate,
+  brandKey, fromCpsc, matchStrength, modelKey, parseSafetyGateList, parseSafetyGateReport, plainRemedy, tidySafetyGate,
   type ItemForMatch, type RecallRecord,
 } from '../../src/services/recall.service.js';
 
@@ -148,5 +148,36 @@ describe('which items a recall may affect', () => {
   it('short brands only match whole words ("LG" is not in "LGBT…")', () => {
     const r = { ...us('Bose'), brand_key: 'x', search_keys: ['lgbtq', 'speaker'] };
     expect(matchStrength(item({ name: 'Speaker', brand: 'LG' }), r)).toBeNull();
+  });
+});
+
+describe('what to do, in plain words', () => {
+  // FACOM screwdriver, EU Safety Gate, 1 Dec 2026: three measures by two operators.
+  const facom = [
+    'Type of economic operator taking notified measure(s): Manufacturer', 'Category of measure(s): Recall of the product from end users',
+    'Date of entry into force: 22/10/2026', 'Type of economic operator taking notified measure(s): Manufacturer',
+    'Category of measure(s): Withdrawal of the product from the market', 'Date of entry into force: Unknown',
+    'Type of economic operator taking notified measure(s): Other', 'Category of measure(s): Removal of this product listing by the online marketplace',
+    'Date of entry into force: 30/11/2026',
+  ].join('\n');
+
+  it('EU measures become one line each, the recall first', () => {
+    expect(plainRemedy('eu_safety_gate', facom)).toBe([
+      'Recall: stop using it, and contact the seller or manufacturer about a refund, repair or replacement.',
+      'Taken off sale.',
+      'Removed from online marketplaces.',
+    ].join('\n'));
+  });
+
+  it('without a recall, says to check the notice; repeats and "not yet taken" drop out', () => {
+    const banned = 'Category of measure(s): Ban on the marketing of the product and any accompanying measures\n'
+      + 'Category of measure(s): Ban on the marketing of the product and any accompanying measures\nCategory of measure(s): Measure not yet taken.';
+    expect(plainRemedy('eu_safety_gate', banned)).toBe('Banned from sale.\nIf you have one, check the official notice before you use it again.');
+  });
+
+  it('US remedies and already plain text stay as they are', () => {
+    expect(plainRemedy('cpsc', 'Refund')).toBe('Refund');
+    expect(plainRemedy('eu_safety_gate', 'Contact the seller.')).toBe('Contact the seller.');
+    expect(plainRemedy('eu_safety_gate', null)).toBeNull();
   });
 });

@@ -59,14 +59,28 @@ class _BodyState extends ConsumerState<_Body> {
         ..invalidate(itemRecallsProvider(m.itemId))
         ..invalidate(actionCenterProvider);
       if (!mounted) return;
+      // Undo after the screen has closed: keep what it needs.
+      final repo = ref.read(recallsRepositoryProvider);
+      final container = ProviderScope.containerOf(context, listen: false);
+      Future<void> undo() async {
+        try {
+          await repo.decide(m.id, 'open');
+        } catch (_) {
+          return;
+        }
+        container
+          ..invalidate(recallMatchProvider(m.id))
+          ..invalidate(itemRecallsProvider(m.itemId))
+          ..invalidate(actionCenterProvider);
+      }
       switch (state) {
         case 'mine':
           showToast(context, 'Marked as yours. It stays on Home until it’s sorted.');
         case 'not_mine':
-          showToast(context, 'Got it. This recall won’t show for this item again.');
+          showToast(context, 'Got it. This recall won’t show for this item again.', actionLabel: 'Undo', onAction: undo);
           if (context.canPop()) context.pop();
         case 'resolved':
-          showToast(context, 'Marked as sorted.');
+          showToast(context, 'Marked as sorted.', actionLabel: 'Undo', onAction: undo);
           if (context.canPop()) context.pop();
         case 'open':
           showToast(context, 'It’s back on Home and on the item.');

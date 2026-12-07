@@ -77,6 +77,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(
             duration: const Duration(seconds: 6),
+            persist: false, // goes away by itself, even with a View button
             content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
               if (body != null && body.isNotEmpty) ...[const SizedBox(height: 2), Text(body)],

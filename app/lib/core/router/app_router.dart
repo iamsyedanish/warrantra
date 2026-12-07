@@ -81,8 +81,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/signin', builder: (_, _) => const SignInScreen()),
       GoRoute(path: '/signup', builder: (_, _) => const SignUpScreen()),
       GoRoute(path: '/forgot', builder: (_, _) => const ForgotPasswordScreen()),
-      GoRoute(path: '/auth/confirmed', builder: (_, s) => EmailLinkScreen(tokenHash: q(s, 'token_hash'), type: q(s, 'type') ?? 'signup')),
-      GoRoute(path: '/auth/reset-password', builder: (_, s) => EmailLinkScreen(tokenHash: q(s, 'token_hash'), type: 'recovery')),
+      // Keyed by the token: a second link opened over the first starts fresh.
+      GoRoute(path: '/auth/confirmed', builder: (_, s) => EmailLinkScreen(key: ValueKey('link-${q(s, 'token_hash')}'), tokenHash: q(s, 'token_hash'), type: q(s, 'type') ?? 'signup')),
+      GoRoute(path: '/auth/reset-password', builder: (_, s) => EmailLinkScreen(key: ValueKey('reset-${q(s, 'token_hash')}'), tokenHash: q(s, 'token_hash'), type: 'recovery')),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [

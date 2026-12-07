@@ -233,6 +233,8 @@ String validationMessage(Map<String, dynamic>? details) {
     'refund_amount': 'Enter the amount as a number, like 49.99.',
     'window_days': 'Enter the number of days in the return window.',
     'return_deadline': 'Pick a valid return deadline.',
+    // A sign-in or reset link cut short, e.g. by a mail app.
+    'token_hash': 'This link is incomplete. Open it again from the email.',
   };
   // Password rules come back in plain words; show them as they are.
   final msg = first['message'];

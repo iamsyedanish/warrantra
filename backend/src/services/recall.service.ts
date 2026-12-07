@@ -521,6 +521,48 @@ const MATCH_SELECT = 'id, item_id, strength, state, notified_at, decided_at, cre
   + 'items(name, brand, model_number), '
   + 'product_recalls(id, source, region, published_on, title, brand, product_name, product_type, models, hazard, remedy, risk_level, url, image_url)';
 
+/** EU Safety Gate measures, in plain words. Recalls come first; the rest says why it's off sale. */
+const MEASURES: Array<[RegExp, string]> = [
+  [/^recall of .* from (end|commercial) users/i, 'Recall: stop using it, and contact the seller or manufacturer about a refund, repair or replacement.'],
+  [/^withdrawal of the product from the market/i, 'Taken off sale.'],
+  [/^temporary ban/i, 'Temporarily banned from sale.'],
+  [/^ban on the marketing/i, 'Banned from sale.'],
+  [/^stop of sales/i, 'Sales stopped.'],
+  [/listing.*online marketplace|listung.*online-marktplatz/i, 'Removed from online marketplaces.'],
+  [/^warning (consumers|the seller)|^inform the seller/i, 'Warning issued about the risk.'],
+  [/^import rejected/i, 'Stopped at the EU border.'],
+  [/^destruction|^seizure/i, 'Stock destroyed or seized.'],
+  [/prior conditions/i, 'Allowed on sale only under conditions.'],
+  [/^measure not yet taken/i, ''],
+];
+
+/**
+ * Safety Gate's "measures" field lists who did what and when ("Type of economic
+ * operator…", "Category of measure(s): …", "Date of entry into force: …").
+ * People need what it means for them: one line per kind of measure.
+ */
+export function plainRemedy(source: string | null | undefined, remedy: string | null | undefined): string | null {
+  if (!remedy || source !== 'eu_safety_gate' || !/Category of measure/i.test(remedy)) return remedy ?? null;
+  const lines: string[] = [];
+  for (const m of remedy.matchAll(/Category of measure\(s\):\s*([^\n]+)/gi)) {
+    const raw = m[1]!.trim().replace(/\.$/, '');
+    const hit = MEASURES.find(([re]) => re.test(raw));
+    const line = hit ? hit[1] : `${raw.charAt(0).toUpperCase()}${raw.slice(1)}.`;
+    if (line && !lines.includes(line)) lines.push(line);
+  }
+  if (!lines.length) return null;
+  const recall = lines.filter((l) => l.startsWith('Recall:'));
+  const rest = lines.filter((l) => !l.startsWith('Recall:'));
+  if (!recall.length) rest.push('If you have one, check the official notice before you use it again.');
+  return [...recall, ...rest].join('\n');
+}
+
+function plainMatch<T extends Row | null>(m: T): T {
+  const r = m?.product_recalls as Row | undefined;
+  if (r) r.remedy = plainRemedy(r.source as string, r.remedy as string | null);
+  return m;
+}
+
 /** The person's recall matches: open and confirmed ones, likely first. */
 export async function listMatches(db: Db, opts: { itemId?: string; all?: boolean } = {}) {
   let q = db.from('recall_matches').select(MATCH_SELECT);
@@ -528,11 +570,11 @@ export async function listMatches(db: Db, opts: { itemId?: string; all?: boolean
   if (!opts.all) q = q.in('state', ['open', 'mine']);
   const rows = check(await q.order('created_at', { ascending: false }).limit(200)) as unknown as Row[];
   const rank = (r: Row) => (r.state === 'mine' ? 0 : r.strength === 'model' ? 1 : 2);
-  return rows.sort((a, b) => rank(a) - rank(b));
+  return rows.map(plainMatch).sort((a, b) => rank(a) - rank(b));
 }
 
 export async function getMatch(db: Db, id: string) {
-  return check(await db.from('recall_matches').select(MATCH_SELECT).eq('id', id).maybeSingle());
+  return plainMatch(check(await db.from('recall_matches').select(MATCH_SELECT).eq('id', id).maybeSingle()) as Row | null);
 }
 
 export async function decide(db: Db, id: string, state: 'open' | 'mine' | 'not_mine' | 'resolved') {

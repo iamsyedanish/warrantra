@@ -81,10 +81,22 @@ export function linesIncludeTax(lines: LineForAllocation[], group: GroupAmounts)
   return Math.abs(expected - group.totalCents) <= Math.max(1, lines.length);
 }
 
+/**
+ * True when every line is known and the lines alone add up to the total paid:
+ * they are the whole bill, with tax, delivery and any discount already in them
+ * (e.g. a "Lieferung" line that the read also reported as shipping).
+ */
+export function linesAreWholeBill(lines: LineForAllocation[], group: GroupAmounts): boolean {
+  if (group.totalCents === null || lines.length === 0 || lines.some((l) => l.lineCents === null)) return false;
+  const linesSum = lines.reduce((a, l) => a + (l.lineCents ?? 0), 0);
+  return Math.abs(linesSum - group.totalCents) <= Math.max(1, lines.length);
+}
+
 export function allocateGroup(lines: LineForAllocation[], group: GroupAmounts): AllocatedLine[] {
   const weights = lines.map((l) => l.lineCents ?? 0);
   const anyKnown = weights.some((w) => w > 0);
-  const split = (total: number | null) => (total && anyKnown ? allocateProportionally(total, weights) : null);
+  const whole = linesAreWholeBill(lines, group);
+  const split = (total: number | null) => (!whole && total && anyKnown ? allocateProportionally(total, weights) : null);
   // Tax already inside the line prices must not be added a second time.
   const tax = linesIncludeTax(lines, group) ? null : split(group.taxCents);
   const ship = split(group.shippingCents);
@@ -117,8 +129,14 @@ export function checkGroupConsistency(lines: LineForAllocation[], group: GroupAm
     warnings.push({ code: 'lines_do_not_match_subtotal', message: 'Line amounts do not add up to the subtotal.' });
   }
   if (group.totalCents !== null && group.subtotalCents !== null) {
-    const expected = group.subtotalCents + (group.taxCents ?? 0) + (group.shippingCents ?? 0) - (group.discountCents ?? 0);
-    if (Math.abs(expected - group.totalCents) > 1) {
+    // The subtotal may already hold the tax (VAT-inclusive receipts print it for
+    // information), a delivery charge (when it is a line of its own) or a
+    // discount: the sums add up if any of those readings does.
+    const sub = group.subtotalCents;
+    const adds = (x: number | null) => (x ? [x, 0] : [0]);
+    const fits = adds(group.taxCents).some((t) =>
+      adds(group.shippingCents).some((s) => adds(group.discountCents).some((d) => Math.abs(sub + t + s - d - group.totalCents!) <= 1)));
+    if (!fits) {
       warnings.push({ code: 'total_mismatch', message: 'Subtotal, tax, shipping and discount do not add up to the total paid.' });
     }
   }

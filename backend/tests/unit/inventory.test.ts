@@ -2,7 +2,7 @@
 import './setup-env.js';
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
-import { robotoText } from '../../src/lib/pdf-fonts.js';
+import { pdfText, pickFont } from '../../src/lib/pdf-fonts.js';
 import { categoryName, fmtDay, money, pdfSafe, renderList, totals, type InventoryItem } from '../../src/services/inventory.service.js';
 
 const item = (o: Partial<InventoryItem>): InventoryItem => ({
@@ -27,9 +27,29 @@ describe('inventory report', () => {
     expect(money(799, 'USD', 'en')).toBe('$799.00');
   });
 
-  it('PDF text: Roboto draws Latin, Greek and Cyrillic; other scripts become "?"', () => {
-    expect(robotoText('€ Żółć Привет Ελλάδα')).toBe('€ Żółć Привет Ελλάδα');
-    expect(robotoText('東京')).toBe('??');
+  it('PDF text: Roboto for Latin, Greek and Cyrillic; Noto for Chinese, Japanese and Korean; anything else "?"', () => {
+    expect(pdfText('€ Żółć Привет Ελλάδα')).toBe('€ Żółć Привет Ελλάδα');
+    expect(pdfText('東京 炊飯器 电饭煲 서울')).toBe('東京 炊飯器 电饭煲 서울');
+    expect(pdfText('ไทย')).toBe('???');
+    expect(pickFont('Sony WH-1000XM5 €')).toBeNull();
+    expect(pickFont('象印 炊飯器 €199')?.face.name).toBe('CJK');
+    expect(pickFont('삼성 냉장고')?.face.name).toBe('Hangul');
+    // A Russian word next to Chinese: the CJK font has no Cyrillic.
+    expect(pickFont('東京 Привет')?.text).toBe('東京 ??????');
+  });
+
+  it('a list with Chinese, Japanese and Korean names renders', async () => {
+    const pdf = await renderList(
+      ['象印 炊飯器 NP-ZW10', '小米 电饭煲', '삼성 냉장고', 'Sony WH-1000XM5'].map((name, n) => ({
+        id: `i${n}`, name, brand: null, model_number: null, serial_number: null, retailer_name: null, purchase_date: '2025-03-12',
+        purchase_price: 199, price_is_estimated: false, currency: 'EUR', quantity: 1, category: '家電', warranty_end: null,
+        warranty_lifetime: false, receipts: [], photo: null,
+      })),
+      { lang: 'en', owner: '王小明', size: 'A4', thumbs: new Map(), receiptPages: new Map(), receiptsOmitted: 0, withReceipts: false },
+    );
+    const raw = pdf.toString('latin1');
+    expect(raw).toContain('NotoSansSC');
+    expect(raw).toContain('NotoSansKR');
   });
 
   it('dates in the person’s language', () => {

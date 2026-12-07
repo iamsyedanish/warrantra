@@ -52,6 +52,22 @@ describe('money (integer cents, never floats)', () => {
     // US-style receipt: tax added on top, so it is still allocated.
     expect(linesIncludeTax([{ lineCents: 20000 }], { subtotalCents: 20000, taxCents: 1600, shippingCents: null, discountCents: null, totalCents: 21600 })).toBe(false);
   });
+  it('a delivery line that the read also reports as shipping is not added again (German receipt)', () => {
+    // Elektro Müller: Waschmaschine 649.00 + Lieferung 29.00 = Summe 678.00, "inkl. MwSt 19% 108.25".
+    const lines = [{ lineCents: 64900 }, { lineCents: 2900 }];
+    const group = { subtotalCents: null, taxCents: 10825, shippingCents: 2900, discountCents: null, totalCents: 67800 };
+    const out = allocateGroup(lines, group);
+    expect(out.map((l) => l.itemValueCents)).toEqual([64900, 2900]);
+    expect(out.every((l) => l.taxCents === null && l.shippingCents === null && !l.estimated)).toBe(true);
+  });
+  it('no warning when the subtotal already includes VAT', () => {
+    // Techhaus: 349.00 + 19.99, Subtotal 368.99, "VAT 19% included 58.91", TOTAL 368.99.
+    expect(checkGroupConsistency([{ lineCents: 34900 }, { lineCents: 1999 }], { subtotalCents: 36899, taxCents: 5891, shippingCents: null, discountCents: null, totalCents: 36899 })).toEqual([]);
+  });
+  it('no warning when the delivery line is already in the subtotal', () => {
+    // Mueller: 649.00 + Lieferung 29.00, Summe 678.00, inkl. MwSt 108.25; the read also gave shipping 29.
+    expect(checkGroupConsistency([{ lineCents: 64900 }, { lineCents: 2900 }], { subtotalCents: 67800, taxCents: 10825, shippingCents: 2900, discountCents: null, totalCents: 67800 })).toEqual([]);
+  });
   it('flags arithmetic inconsistencies without blocking', () => {
     const w = checkGroupConsistency([{ lineCents: 100 }], { subtotalCents: 200, taxCents: null, shippingCents: null, discountCents: null, totalCents: 500 });
     expect(w.map((x) => x.code)).toEqual(['lines_do_not_match_subtotal', 'total_mismatch']);

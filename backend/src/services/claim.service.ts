@@ -19,7 +19,7 @@ import { AiProviderError, generateText, moderate } from './ai/provider.js';
 import { recordAbuseSignal } from './scan.service.js';
 import { CLAIM_DRAFT_PROMPT_VERSION, CLAIM_DRAFT_SYSTEM } from './ai/prompts.js';
 import { audit, getSetting, track } from './ops.service.js';
-import { robotoText, useRoboto } from '../lib/pdf-fonts.js';
+import { pdfText, usePdfFonts } from '../lib/pdf-fonts.js';
 
 type Row = Record<string, unknown>;
 export const TEMPLATE_VERSION = 'claim-template-v1';
@@ -229,18 +229,18 @@ export function renderClaimText(claim: Row, facts: Record<string, any>, evidence
 function textToPdf(text: string, title: string, lang: Lang = 'en'): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const doc = new PDFKit({ size: 'LETTER', margin: 54, info: { Title: title, Producer: 'Warrantra' } });
-    useRoboto(doc);
+    usePdfFonts(doc);
     const chunks: Buffer[] = [];
     doc.on('data', (c: Buffer) => chunks.push(c));
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', reject);
-    doc.fontSize(16).text(robotoText(title));
+    doc.fontSize(16).text(pdfText(title));
     doc.moveDown(0.5).fontSize(10).fillColor('#444').text(`${PACK[lang].generated} ${new Date().toISOString().slice(0, 10)} · ${TEMPLATE_VERSION}`);
     doc.moveDown().fillColor('#000').fontSize(11);
     for (const line of text.split('\n')) {
       // Section headings: an ALL-CAPS label, optionally followed by a note in brackets.
-      if (/^\p{Lu}[\p{Lu} ]{2,}(\s\([^)]*\))?$/u.test(line.trim())) doc.moveDown(0.4).font('Bold').text(robotoText(line.trim())).font('Body');
-      else doc.text(robotoText(line));
+      if (/^\p{Lu}[\p{Lu} ]{2,}(\s\([^)]*\))?$/u.test(line.trim())) doc.moveDown(0.4).font('Bold').text(pdfText(line.trim())).font('Body');
+      else doc.text(pdfText(line));
     }
     doc.end();
   });

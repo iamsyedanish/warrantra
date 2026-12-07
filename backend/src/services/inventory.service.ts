@@ -12,7 +12,7 @@ import type { Lang } from '../lib/i18n.js';
 import { BUCKETS, serviceClient, type Db } from '../lib/supabase.js';
 import { langOfUser } from './locale.js';
 import { getSetting } from './ops.service.js';
-import { robotoText, useRoboto } from '../lib/pdf-fonts.js';
+import { pdfText, usePdfFonts } from '../lib/pdf-fonts.js';
 
 type Row = Record<string, unknown>;
 
@@ -237,7 +237,7 @@ export function renderList(items: InventoryItem[], o: {
   return new Promise((resolve, reject) => {
     const doc = new PDFKit({ size: o.size, margins: { top: 54, bottom: 60, left: 54, right: 54 }, info: { Title: L.title!, Producer: 'Warrantra' } });
     const chunks: Buffer[] = [];
-    useRoboto(doc);
+    usePdfFonts(doc);
     doc.on('data', (c: Buffer) => chunks.push(c));
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', reject);
@@ -247,10 +247,10 @@ export function renderList(items: InventoryItem[], o: {
     const muted = '#5f6470';
     const accent = '#5b3fc4';
 
-    doc.fillColor(accent).font('Bold').fontSize(24).text(robotoText(L.title!));
+    doc.fillColor(accent).font('Bold').fontSize(24).text(pdfText(L.title!));
     doc.moveDown(0.2).fillColor(muted).font('Body').fontSize(11);
-    if (o.owner) doc.text(robotoText(fill(L.for!, o.owner)));
-    doc.text(robotoText(fill(L.prepared!, day(new Date().toISOString()))));
+    if (o.owner) doc.text(pdfText(fill(L.for!, o.owner)));
+    doc.text(pdfText(fill(L.prepared!, day(new Date().toISOString()))));
     doc.moveDown(1);
 
     // Summary boxes.
@@ -265,23 +265,23 @@ export function renderList(items: InventoryItem[], o: {
     const top = doc.y;
     // Labels can wrap ("INSGESAMT BEZAHLT"): every box grows to the tallest one.
     doc.font('Body').fontSize(8.5);
-    const labelH = Math.max(...boxes.map(([label]) => doc.heightOfString(robotoText(label.toUpperCase()), { width: bw - 20, characterSpacing: 0.6 })));
+    const labelH = Math.max(...boxes.map(([label]) => doc.heightOfString(pdfText(label.toUpperCase()), { width: bw - 20, characterSpacing: 0.6 })));
     doc.font('Bold');
-    const valueH = Math.max(...boxes.map(([, value]) => doc.fontSize(value.length > 16 ? 10 : 14).heightOfString(robotoText(value), { width: bw - 20 })));
+    const valueH = Math.max(...boxes.map(([, value]) => doc.fontSize(value.length > 16 ? 10 : 14).heightOfString(pdfText(value), { width: bw - 20 })));
     const boxH = 10 + labelH + 6 + valueH + 10;
     boxes.forEach(([label, value], k) => {
       const x = 54 + k * (bw + 10);
       doc.roundedRect(x, top, bw, boxH, 8).fillColor('#f3f1fb').fill();
-      doc.fillColor(muted).font('Body').fontSize(8.5).text(robotoText(label.toUpperCase()), x + 10, top + 10, { width: bw - 20, characterSpacing: 0.6 });
-      doc.fillColor(ink).font('Bold').fontSize(value.length > 16 ? 10 : 14).text(robotoText(value), x + 10, top + 10 + labelH + 6, { width: bw - 20 });
+      doc.fillColor(muted).font('Body').fontSize(8.5).text(pdfText(label.toUpperCase()), x + 10, top + 10, { width: bw - 20, characterSpacing: 0.6 });
+      doc.fillColor(ink).font('Bold').fontSize(value.length > 16 ? 10 : 14).text(pdfText(value), x + 10, top + 10 + labelH + 6, { width: bw - 20 });
     });
     doc.x = 54;
     doc.y = top + boxH + 16;
-    doc.fillColor(muted).font('Body').fontSize(9).text(robotoText(`${L.note} ${L.disclaimer}`), { width: W });
+    doc.fillColor(muted).font('Body').fontSize(9).text(pdfText(`${L.note} ${L.disclaimer}`), { width: W });
     doc.moveDown(1.2);
 
     if (!items.length) {
-      doc.fillColor(ink).fontSize(12).text(robotoText(L.none!));
+      doc.fillColor(ink).fontSize(12).text(pdfText(L.none!));
       doc.end();
       return;
     }
@@ -297,7 +297,7 @@ export function renderList(items: InventoryItem[], o: {
     for (const cat of order) {
       const list = groups.get(cat)!;
       if (doc.y + 110 > bottom()) doc.addPage();
-      doc.fillColor(accent).font('Bold').fontSize(13).text(robotoText(`${cat || L.uncategorised} (${list.length})`), 54, doc.y, { width: W });
+      doc.fillColor(accent).font('Bold').fontSize(13).text(pdfText(`${cat || L.uncategorised} (${list.length})`), 54, doc.y, { width: W });
       doc.moveTo(54, doc.y + 3).lineTo(54 + W, doc.y + 3).lineWidth(0.6).strokeColor('#d9d5ee').stroke();
       doc.moveDown(0.6);
       for (const i of list) {
@@ -319,9 +319,9 @@ export function renderList(items: InventoryItem[], o: {
         const textX = 54 + thumb + 14;
         const textW = W - thumb - 14;
         doc.font('Bold').fontSize(11.5);
-        const nameH = doc.heightOfString(robotoText(i.name), { width: textW });
+        const nameH = doc.heightOfString(pdfText(i.name), { width: textW });
         doc.font('Body').fontSize(9.5);
-        const linesH = lines.reduce((h, [k, v]) => h + doc.heightOfString(robotoText(`${k}: ${v}`), { width: textW }) + 1.5, 0);
+        const linesH = lines.reduce((h, [k, v]) => h + doc.heightOfString(pdfText(`${k}: ${v}`), { width: textW }) + 1.5, 0);
         const h = Math.max(thumb, nameH + 4 + linesH) + 14;
         if (doc.y + h > bottom()) doc.addPage();
         const y = doc.y;
@@ -335,11 +335,11 @@ export function renderList(items: InventoryItem[], o: {
         } else {
           doc.roundedRect(54, y, thumb, thumb, 6).fillColor('#f1f1f4').fill();
         }
-        doc.fillColor(ink).font('Bold').fontSize(11.5).text(robotoText(i.name), textX, y, { width: textW });
+        doc.fillColor(ink).font('Bold').fontSize(11.5).text(pdfText(i.name), textX, y, { width: textW });
         doc.moveDown(0.15);
         for (const [k, v] of lines) {
-          doc.font('Body').fontSize(9.5).fillColor(muted).text(robotoText(`${k}: `), textX, doc.y, { continued: true, width: textW })
-            .fillColor(ink).text(robotoText(v));
+          doc.font('Body').fontSize(9.5).fillColor(muted).text(pdfText(`${k}: `), textX, doc.y, { continued: true, width: textW })
+            .fillColor(ink).text(pdfText(v));
           doc.y += 1.5;
         }
         doc.x = 54;
@@ -349,7 +349,7 @@ export function renderList(items: InventoryItem[], o: {
     }
     if (o.receiptsOmitted > 0) {
       if (doc.y + 40 > bottom()) doc.addPage();
-      doc.fillColor(muted).font('Body').fontSize(9.5).text(robotoText(fill(L.left!, o.receiptsOmitted)), 54, doc.y, { width: W });
+      doc.fillColor(muted).font('Body').fontSize(9.5).text(pdfText(fill(L.left!, o.receiptsOmitted)), 54, doc.y, { width: W });
     }
     doc.end();
   });
