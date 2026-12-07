@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/utils/format.dart';
+import '../../../core/utils/open_remote_file.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/display.dart';
 import '../../../core/widgets/inputs.dart';
@@ -109,7 +110,8 @@ class _ClaimPackScreenState extends ConsumerState<ClaimPackScreen> {
             const SizedBox(height: 12),
             WButton.secondary('Save PDF', icon: PhosphorIconsRegular.filePdf, loading: busy, onPressed: () => _run(() async {
                   final p = await ref.read(claimsRepositoryProvider).generatePack(cl.id, format: 'pdf');
-                  if (p.url != null) await launchUrl(Uri.parse(p.url!), mode: LaunchMode.inAppBrowserView);
+                  // In the phone's PDF viewer: a browser tab can't show a PDF.
+                  if (p.url != null) await openRemoteFile(p.url!, fileName: 'Warrantra claim pack - ${cl.itemLabel}.pdf');
                 })),
             const SizedBox(height: 8),
             WButton.secondary('Copy text', icon: PhosphorIconsRegular.copy, onPressed: () => _run(() async {

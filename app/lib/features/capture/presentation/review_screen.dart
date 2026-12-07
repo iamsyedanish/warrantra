@@ -39,10 +39,13 @@ class ReviewScreen extends ConsumerWidget {
 }
 
 class _Line {
-  _Line(this.src) : name = TextEditingController(text: productName(src.description)), amount = TextEditingController(text: src.lineAmount ?? src.unitAmount ?? '');
+  _Line(this.src, {String? shipping})
+      : name = TextEditingController(text: productName(src.description)),
+        amount = TextEditingController(text: src.lineAmount ?? src.unitAmount ?? ''),
+        on = !isChargeLine(src.description, amount: src.lineAmount ?? src.unitAmount, shipping: shipping);
   final DraftLine src;
   final TextEditingController name, amount;
-  bool on = true;
+  bool on;
 }
 
 class _ReviewForm extends ConsumerStatefulWidget {
@@ -61,7 +64,7 @@ class _ReviewFormState extends ConsumerState<_ReviewForm> {
   late DateTime? purchaseDate = parseDate(widget.draft.purchaseDate.value);
   late DateTime? deliveryDate = parseDate(widget.draft.deliveryDate.value);
   late String currency = widget.draft.currency.value ?? ref.read(meProvider).value?.profile.currency ?? 'USD';
-  late final lines = widget.draft.lines.isEmpty ? [_Line(const DraftLine(index: 0))] : widget.draft.lines.map(_Line.new).toList();
+  late final lines = widget.draft.lines.isEmpty ? [_Line(const DraftLine(index: 0))] : widget.draft.lines.map((l) => _Line(l, shipping: widget.draft.shipping.value)).toList();
   final _key = ApiClient.newIdempotencyKey();
   bool saving = false;
 

@@ -293,15 +293,20 @@ class WKeyValue extends StatelessWidget {
 }
 
 /// Coverage progress bar: share of the term already elapsed.
+/// A thin bar for how far along something is. It is always shown next to text
+/// that says the same ("120 days left", "3 of 5 items"), so screen readers skip
+/// it: inside a card its bare value was read out first ("0, BOSCH…").
 class WProgressBar extends StatelessWidget {
   const WProgressBar(this.value, {super.key});
   final double value;
   @override
   Widget build(BuildContext context) {
     final c = context.w;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(4),
-      child: LinearProgressIndicator(value: value.clamp(0, 1), minHeight: 6, backgroundColor: c.accentSoft, color: c.accent),
+    return ExcludeSemantics(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(4),
+        child: LinearProgressIndicator(value: value.clamp(0, 1), minHeight: 6, backgroundColor: c.accentSoft, color: c.accent),
+      ),
     );
   }
 }

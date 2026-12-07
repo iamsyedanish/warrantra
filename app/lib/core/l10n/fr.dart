@@ -1832,6 +1832,7 @@ const frStrings = <String, String>{
   'Keep a copy outside your home, for example in your email or cloud storage.': 'Gardez une copie hors de chez vous, par exemple dans vos e-mails ou votre stockage en ligne.',
   'You’re offline. Connect to create the report.': 'Vous êtes hors ligne. Connectez-vous pour créer le rapport.',
   'Couldn’t create the report. Try again.': 'Impossible de créer le rapport. Réessayez.',
+  'Couldn’t open the PDF. Try again.': 'Impossible d’ouvrir le PDF. Réessayez.',
   'Next up': 'À venir',
   'Today': 'Aujourd’hui',
   'Tomorrow': 'Demain',

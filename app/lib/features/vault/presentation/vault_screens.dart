@@ -4,15 +4,14 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/offline/offline_store.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/utils/format.dart';
+import '../../../core/utils/open_remote_file.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/display.dart';
 import '../../../core/widgets/scaffold.dart';
@@ -316,14 +315,15 @@ class _Preview extends ConsumerWidget {
           // surface failures instead of a silent no-op.
           final saved = await ref.read(offlineStoreProvider).savedFile(doc.id);
           if (saved != null) {
-            await OpenFilex.open(saved.path, type: doc.mime);
+            await openLocalFile(saved, mime: doc.mime);
             return;
           }
           if (!context.mounted) return;
           showToast(context, 'Opening…');
           try {
-            final url = await ref.read(vaultRepositoryProvider).url(doc.id);
-            await launchUrl(Uri.parse(url), mode: LaunchMode.inAppBrowserView);
+            // In the phone's own viewer: a browser tab can't show a PDF.
+            final url = await ref.read(vaultRepositoryProvider).url(doc.id, download: true);
+            await openRemoteFile(url, fileName: doc.filename ?? 'document', mime: doc.mime);
           } catch (e) {
             if (context.mounted) showFailure(context, e);
           }

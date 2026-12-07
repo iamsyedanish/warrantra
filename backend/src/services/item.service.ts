@@ -84,8 +84,31 @@ export async function getItemDetail(db: Db, id: string) {
   };
 }
 
-export const updateItem = (db: Db, id: string, patch: z.infer<typeof ItemPatch>, version?: number) =>
-  Items(db).update(id, patch, version, 'item_not_found');
+export async function updateItem(db: Db, id: string, patch: z.infer<typeof ItemPatch>, version?: number) {
+  const brand = typeof patch.brand === 'string' ? patch.brand.trim() : '';
+  const before = brand ? ((await Items(db).find(id)) as Row | null) : null;
+  const updated = await Items(db).update(id, patch, version, 'item_not_found');
+  if (before) await followBrand(db, id, before.brand as string | null, brand);
+  return updated;
+}
+
+/**
+ * The manufacturer's warranty and registration were named after the brand when
+ * they were added. Fixing the brand later renames them too, unless the person
+ * typed a different provider there themselves.
+ */
+async function followBrand(db: Db, itemId: string, oldBrand: string | null, newBrand: string) {
+  const old = (oldBrand ?? '').trim().toLowerCase();
+  if (old === newBrand.toLowerCase()) return;
+  const follows = (p: unknown) => !p || !String(p).trim() || String(p).trim().toLowerCase() === old;
+  for (const [table, onlyManufacturer] of [['warranties', true], ['registrations', false]] as const) {
+    let q = db.from(table).select('id, provider_name').eq('item_id', itemId);
+    if (onlyManufacturer) q = q.eq('coverage_type', 'manufacturer');
+    const rows = check(await q) as Row[];
+    const ids = rows.filter((r) => follows(r.provider_name)).map((r) => r.id as string);
+    if (ids.length) check(await db.from(table).update({ provider_name: newBrand }).in('id', ids));
+  }
+}
 
 /**
  * Deleting an item removes its links (and its own coverage/reminders) but never
