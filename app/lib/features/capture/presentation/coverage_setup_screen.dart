@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +14,7 @@ import '../../../core/widgets/scaffold.dart';
 import '../../items/presentation/items_providers.dart';
 import 'review_screen.dart';
 import 'package:warrantra/core/l10n/text.dart';
+import '../../../app/review_prompt.dart';
 
 /// Step 2 of 2: everything starts unknown; the user picks what they were told.
 class CoverageSetupScreen extends ConsumerStatefulWidget {
@@ -105,6 +108,7 @@ class _CoverageSetupScreenState extends ConsumerState<CoverageSetupScreen> {
       }
       if (!mounted) return;
       showToast(context, 'Saved ${choices.length} item${choices.length == 1 ? '' : 's'}');
+      unawaited(ref.read(reviewPromptProvider).purchaseSaved());
       if (choices.length == 1) {
         context.pushReplacement('/items/${choices.keys.first}');
       } else {
