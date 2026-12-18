@@ -18,6 +18,7 @@ import '../../items/presentation/items_providers.dart';
 import '../domain/capture.dart';
 import 'upload_flow.dart';
 import 'package:warrantra/core/l10n/text.dart';
+import '../../../app/review_prompt.dart';
 
 /// Values carried into manual entry (from a product-label read or share-in).
 class ManualPrefill {
@@ -167,6 +168,7 @@ class _ManualEntryScreenState extends ConsumerState<ManualEntryScreen> {
       unawaited(registerDevice(ref, askPermission: true));
       if (!mounted) return;
       showToast(context, 'Purchase saved');
+      unawaited(ref.read(reviewPromptProvider).purchaseSaved());
       final id = res.itemIds.isEmpty ? null : res.itemIds.first;
       if (id != null) {
         context.pushReplacement('/items/$id');

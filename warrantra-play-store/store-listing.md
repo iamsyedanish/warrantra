@@ -12,7 +12,7 @@ How this is written for search (SEO) and AI answers (AEO):
 
 ## English (en-US)
 
-**App name:** Warrantra: Receipts & Warranty
+**App name:** Warrantra: Warranty Tracker
 
 **Short description:**
 Receipt scanner & warranty tracker. AI reads receipts and reminds you in time.
@@ -236,6 +236,27 @@ Meist einen Kaufnachweis, eine Beschreibung des Defekts und Fotos. Warrantra fas
 Pro ist ein optionales Monats- oder Jahresabo, abgerechnet über Google Play. Jederzeit kündbar; Pro gilt bis zum Ende des bezahlten Zeitraums. Prüfen Sie die genauen Bedingungen immer beim Händler oder Hersteller.
 
 ---
+
+## Release notes, 1.0.0+38 (paste into the release's "Release notes" box)
+
+<en-US>
+• Reports, claim packs and documents open straight in your PDF viewer.
+• Delivery, shipping and deposit lines on a receipt start unticked.
+• Changing an item's brand now updates its manufacturer warranty too.
+• Clearer screen-reader labels and other small fixes.
+</en-US>
+<fr-FR>
+• Rapports, dossiers de réclamation et documents s'ouvrent directement dans votre lecteur PDF.
+• Les lignes de livraison, de port et de consigne d'un reçu sont décochées au départ.
+• Modifier la marque d'un article met aussi à jour sa garantie fabricant.
+• Libellés plus clairs pour les lecteurs d'écran et autres petites corrections.
+</fr-FR>
+<de-DE>
+• Berichte, Reklamationsmappen und Dokumente öffnen direkt in Ihrem PDF-Viewer.
+• Liefer-, Versand- und Pfandpositionen auf Belegen sind anfangs nicht ausgewählt.
+• Wenn Sie die Marke eines Artikels ändern, ändert sich auch die Herstellergarantie.
+• Klarere Beschriftungen für Screenreader und weitere kleine Korrekturen.
+</de-DE>
 
 ## Release notes, 1.0.0+36 (paste into the release's "Release notes" box)
 
