@@ -59,8 +59,13 @@ export function assertComplete(res: ResponseLike, usage: AiUsage): void {
   }
 }
 
-function mapError(err: unknown): AiProviderError {
+export function mapError(err: unknown): AiProviderError {
   if (err instanceof AiProviderError) return err;
+  // Also a 429, but no retry helps: the account is out of credit or over its
+  // spend limit until someone changes that at OpenAI.
+  if (err instanceof OpenAI.RateLimitError && (err.type === 'insufficient_quota' || err.code === 'insufficient_quota' || /spend_limit/.test(err.code ?? ''))) {
+    return new AiProviderError('provider_error', 'Provider quota or spend limit reached', false);
+  }
   if (err instanceof OpenAI.RateLimitError) return new AiProviderError('rate_limited', 'Provider rate limited', true);
   if (err instanceof OpenAI.APIConnectionTimeoutError) return new AiProviderError('timeout', 'Provider timeout', true);
   if (err instanceof OpenAI.APIConnectionError) return new AiProviderError('provider_error', 'Provider unreachable', true);
