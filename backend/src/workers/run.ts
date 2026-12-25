@@ -63,6 +63,13 @@ const HANDLERS: Record<string, (p: Record<string, any>) => Promise<unknown>> = {
   },
 };
 
+/**
+ * Someone is watching the screen while a scan runs, and the app gives up after
+ * about two minutes. The queue's default wait (2 minutes, then 4) would always
+ * miss that, so a failed read is tried again quickly.
+ */
+export const RETRY_IN: Record<string, string> = { scan_process: '10 seconds' };
+
 async function runJob(job: Job) {
   const svc = serviceClient();
   const handler = HANDLERS[job.kind];
@@ -72,7 +79,8 @@ async function runJob(job: Job) {
     await svc.rpc('worker_finish_job', { p_job_id: job.id, p_success: true, p_result: (result ?? null) as never });
   } catch (err) {
     logger.warn({ jobId: job.id, kind: job.kind, attempts: job.attempts, err }, 'job failed');
-    await svc.rpc('worker_finish_job', { p_job_id: job.id, p_success: false, p_error: (err as Error).message?.slice(0, 500) ?? 'error' });
+    await svc.rpc('worker_finish_job', { p_job_id: job.id, p_success: false, p_error: (err as Error).message?.slice(0, 500) ?? 'error',
+      ...(RETRY_IN[job.kind] ? { p_retry_in: RETRY_IN[job.kind] } : {}) });
   } finally {
     const keys = SENSITIVE_PAYLOAD_KEYS[job.kind];
     if (keys) {

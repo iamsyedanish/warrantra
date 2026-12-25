@@ -243,7 +243,7 @@ export async function processScanJob(payload: { scan_job_id: string; ocr_text: s
   } catch (err) {
     const e = err instanceof AiProviderError ? err : new AiProviderError('provider_error', 'unexpected', true);
     await recordUsage(job, e.usage, e.code === 'refused' ? 'refused' : e.code === 'timeout' ? 'timeout' : e.code === 'invalid_output' ? 'invalid_output' : 'provider_error');
-    logger.warn({ scanJobId: job.id, code: e.code, retryable: e.retryable, attempts }, 'scan attempt failed');
+    logger.warn({ scanJobId: job.id, code: e.code, reason: e.message, retryable: e.retryable, attempts }, 'scan attempt failed');
     if (e.retryable && attempts < Number(job.max_attempts)) {
       await svc.from('scan_jobs').update({ state: 'queued', error_code: e.code }).eq('id', job.id as string);
       throw new AppError(503, e.code, 'retry'); // job queue retries with backoff
