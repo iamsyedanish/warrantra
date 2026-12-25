@@ -198,7 +198,7 @@ class _Items with _NoWrites implements ItemsRepository {
       claims: id == 'tv' ? const [ClaimRef(id: 'c1', status: 'submitted_by_user', kind: 'warranty_repair', provider: 'Samsung')] : const [],
       timeline: [
         TimelineEvent(date: s.purchaseDate, kind: 'purchase', label: 'Bought at ${s.retailer}'),
-        if (s.nearestCoverageEnd != null) TimelineEvent(date: s.nearestCoverageEnd, kind: 'coverage_end', label: 'Coverage ends', certainty: 'estimated'),
+        if (s.nearestCoverageEnd != null) TimelineEvent(date: s.nearestCoverageEnd, kind: 'coverage_end', label: '${s.brand ?? 'Manufacturer'} coverage ends', certainty: 'estimated'),
       ],
     );
   }
@@ -324,7 +324,7 @@ class _Capture with _NoWrites implements CaptureRepository {
             ],
             returnMentions: const [],
             warrantyMentions: const [],
-            warnings: const ['delivery date: not found'],
+            warnings: const ['delivery date: date could not be verified, left blank'],
           ),
         );
 }

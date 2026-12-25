@@ -38,7 +38,7 @@ Future<String?> _ask(BuildContext context, String title, String label, {String? 
           ),
           WButton('Continue', onPressed: () {
             final v = c.text.trim();
-            final problem = v.isEmpty ? 'Enter a ${label.toLowerCase()} to continue.' : validate?.call(v);
+            final problem = v.isEmpty ? 'Enter ${'AEIOU'.contains(label[0]) ? 'an' : 'a'} ${label.toLowerCase()} to continue.' : validate?.call(v);
             if (problem != null) return set(() => error = problem);
             Navigator.pop(ctx, v);
           }),
@@ -273,7 +273,7 @@ class _WorkspaceView extends ConsumerWidget {
           for (final m in w.members.where((m) => m.state != 'revoked'))
             WListRow(
               leading: WAvatar((m.userId == myId ? (m.name ?? myName) : m.name) ?? '?', size: 36),
-              title: '${(m.userId == myId ? (m.name ?? myName) : m.name) ?? 'Member'}${m.userId == myId ? ' (you)' : ''}',
+              title: '${(m.userId == myId ? (m.name ?? myName) : m.name) ?? tr('Member')}${m.userId == myId ? ' ${tr('(you)')}' : ''}',
               subtitle: '${roleLabel(m.role)}${m.joinedAt == null ? '' : ' · joined ${fmtDate(m.joinedAt)}'}',
               caret: false,
               trailing: mine && m.userId != myId

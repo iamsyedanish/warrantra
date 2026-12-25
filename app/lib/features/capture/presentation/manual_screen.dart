@@ -19,6 +19,7 @@ import '../domain/capture.dart';
 import 'upload_flow.dart';
 import 'package:warrantra/core/l10n/text.dart';
 import '../../../app/review_prompt.dart';
+import '../../items/presentation/item_ui.dart';
 
 /// Values carried into manual entry (from a product-label read or share-in).
 class ManualPrefill {
@@ -225,7 +226,7 @@ class _ManualEntryScreenState extends ConsumerState<ManualEntryScreen> {
           WField(label: 'Order number', controller: order),
           WDateField(label: 'Delivery date', value: deliveryDate, onChanged: (v) => setState(() => deliveryDate = v)),
           if (cats.isNotEmpty)
-            WChoiceChips<String>(label: 'Category', options: [for (final x in cats) (x.id, x.name)], value: categoryId, onChanged: (v) => setState(() => categoryId = v)),
+            WChoiceChips<String>(label: 'Category', options: [for (final x in cats) (x.id, categoryLabel(x.name))], value: categoryId, onChanged: (v) => setState(() => categoryId = v)),
           const SizedBox(height: 8),
           WChoiceChips<String>(label: 'Currency', options: kCurrencyOptions, value: currency, onChanged: (v) => setState(() => currency = v)),
           const SizedBox(height: 8),

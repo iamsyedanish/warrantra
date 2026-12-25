@@ -57,6 +57,12 @@ String tr(String english) {
   return L10n._cache[english] = out;
 }
 
+/// [template] in the current language with {0}, {1}… replaced by [values].
+/// For lines built around a name ("Dyson registration"), which [tr] can't tell
+/// apart from text people typed. Pass values that are app text through [tr] first.
+String trf(String template, List<Object> values) =>
+    tr(template).replaceAllMapped(RegExp(r'\{(\d+)\}'), (m) => '${values[int.parse(m[1]!)]}');
+
 String? _lookup(String s, AppLang lang) {
   final table = L10n._table(lang);
   final exact = table[s] ?? _trimmed(s, table);

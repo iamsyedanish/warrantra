@@ -26,6 +26,7 @@ import '../../guide/guide_spotlight.dart';
 import 'package:warrantra/core/l10n/text.dart';
 import '../../../core/widgets/legal_links.dart';
 import '../../../core/widgets/responsive.dart';
+import 'package:warrantra/core/l10n/l10n.dart';
 
 final _versionProvider = FutureProvider<String>((ref) async {
   final p = await PackageInfo.fromPlatform();
@@ -46,8 +47,8 @@ class SettingsScreen extends ConsumerWidget {
     final p = me.profile;
     final on = ['return', 'warranty', 'registration'].where(p.prefEnabled).length;
     if (on == 0) return 'Off';
-    final h = int.parse(p.alertTime.substring(0, 2)), m = p.alertTime.substring(3, 5);
-    return '${h % 12 == 0 ? 12 : h % 12}:$m ${h < 12 ? 'AM' : 'PM'} · ${p.timezone}';
+    final h = int.parse(p.alertTime.substring(0, 2)), m = int.parse(p.alertTime.substring(3, 5));
+    return '${fmtClock(h, m)} · ${p.timezone}';
   }
 
   @override
@@ -354,7 +355,7 @@ class _AppearanceCard extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: '$label appearance',
+      label: tr('$label appearance'),
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(

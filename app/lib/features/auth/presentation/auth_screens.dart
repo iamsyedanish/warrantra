@@ -22,6 +22,7 @@ import 'package:warrantra/core/l10n/text.dart';
 import '../../../core/widgets/legal_links.dart';
 import '../../../core/widgets/responsive.dart';
 import '../../capture/presentation/share_flow.dart' show SharedWaitingNote;
+import 'package:warrantra/core/l10n/l10n.dart';
 
 const _tagline = 'Keep the proof. Know the deadline. Be ready when something goes wrong.';
 
@@ -854,7 +855,7 @@ class _SignUpState extends ConsumerState<SignUpScreen> {
     final rules = PasswordRules(_password.text);
     final extra = _password.text.isEmpty ? <String>[] : _problems.where((p) => !p.startsWith('Use at') && !p.startsWith('Include')).toList();
     final eye = IconButton(
-      tooltip: _show ? 'Hide password' : 'Show password',
+      tooltip: tr(_show ? 'Hide password' : 'Show password'),
       icon: Icon(_show ? PhosphorIconsRegular.eyeSlash : PhosphorIconsRegular.eye, size: 20, color: c.textMuted),
       onPressed: () => setState(() => _show = !_show),
     );
@@ -1172,7 +1173,7 @@ class _EmailLinkState extends ConsumerState<EmailLinkScreen> {
     }
     final rules = PasswordRules(_password.text);
     final eye = IconButton(
-      tooltip: _show ? 'Hide password' : 'Show password',
+      tooltip: tr(_show ? 'Hide password' : 'Show password'),
       icon: Icon(_show ? PhosphorIconsRegular.eyeSlash : PhosphorIconsRegular.eye, size: 20, color: c.textMuted),
       onPressed: () => setState(() => _show = !_show),
     );

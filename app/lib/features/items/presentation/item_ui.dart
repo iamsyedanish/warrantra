@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/format.dart';
 import '../domain/items.dart';
 
@@ -53,6 +54,38 @@ IconData docIcon(String? fileType, String? mime) {
   };
 }
 
+/// A category's name in the app language. Looked up as "Category: Home" so it
+/// can't be confused with the Home tab or with names people typed.
+String categoryLabel(String name) {
+  final key = 'Category: $name';
+  final t = tr(key);
+  return t == key ? name : t;
+}
+
+/// Timeline lines come from the server in English, built around the store or
+/// provider name.
+String timelineLabel(TimelineEvent e) {
+  for (final (prefix, suffix) in const [('Purchased at ', ''), ('Bought at ', ''), ('', ' coverage starts'), ('', ' coverage ends'), ('', ' added')]) {
+    if (e.label.length <= prefix.length + suffix.length || !e.label.startsWith(prefix) || !e.label.endsWith(suffix)) continue;
+    return trf('$prefix{0}$suffix', [tr(e.label.substring(prefix.length, e.label.length - suffix.length))]);
+  }
+  // "Repair — Bosch Service"
+  final dash = e.label.indexOf(' — ');
+  if (e.kind == 'service' && dash > 0) return '${tr(e.label.substring(0, dash))}${e.label.substring(dash)}';
+  return tr(e.label);
+}
+
+/// A receipt read's own warnings, such as "line 2 amount: amount could not be
+/// verified, left blank". The server writes them in English.
+String readWarning(String w) {
+  final colon = w.indexOf(': ');
+  if (colon < 1 || L10n.lang == AppLang.en) return tr(w);
+  final field = w.substring(0, colon), problem = w.substring(colon + 2);
+  final known = tr(problem);
+  if (known == problem) return tr(w); // the AI's own remark
+  return '${tr(field[0].toUpperCase() + field.substring(1))}${L10n.lang == AppLang.fr ? ' : ' : ': '}$known';
+}
+
 const coverageTypeLabels = {
   'manufacturer': 'Manufacturer',
   'retailer': 'Retailer',
@@ -75,7 +108,7 @@ String coverageTitle(Warranty w) {
 }
 
 String coverageTerm(Warranty w) => switch (w.termKind) {
-      'duration' => 'Duration · ${w.durationMonths} months from ${w.startAnchor == 'delivery_date' ? 'delivery' : w.startAnchor == 'custom' ? 'a set date' : 'purchase'}',
+      'duration' => 'Duration · ${w.durationMonths} month${w.durationMonths == 1 ? '' : 's'} from ${w.startAnchor == 'delivery_date' ? 'delivery' : w.startAnchor == 'custom' ? 'a set date' : 'purchase'}',
       'fixed_date' => 'Fixed end date',
       'lifetime' => 'Lifetime · no end date',
       'conditional' => w.conditions ?? 'Conditional terms',

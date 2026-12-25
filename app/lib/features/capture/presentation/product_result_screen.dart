@@ -14,6 +14,7 @@ import 'capture_providers.dart';
 import 'manual_screen.dart';
 import '../../../core/widgets/shimmer.dart';
 import 'package:warrantra/core/l10n/text.dart';
+import '../../items/presentation/item_ui.dart';
 
 class ProductResultScreen extends ConsumerWidget {
   const ProductResultScreen({super.key, required this.scanId, this.attachmentId});
@@ -97,7 +98,7 @@ class _FormState extends State<_Form> {
         ],
         const SizedBox(height: 10),
         WNote("The label doesn't show when or where you bought it. Add the purchase date next.", icon: PhosphorIconsRegular.info),
-        for (final w in l.warnings) Padding(padding: const EdgeInsets.only(top: 6), child: WNote(w, icon: PhosphorIconsRegular.warningCircle)),
+        for (final w in l.warnings) Padding(padding: const EdgeInsets.only(top: 6), child: WNote(readWarning(w), icon: PhosphorIconsRegular.warningCircle)),
       ],
     );
   }

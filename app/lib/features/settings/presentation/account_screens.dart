@@ -29,6 +29,7 @@ import 'settings_screen.dart';
 import '../../guide/guide_spotlight.dart';
 import '../../../core/widgets/loaders.dart';
 import 'package:warrantra/core/l10n/text.dart';
+import 'package:warrantra/core/l10n/l10n.dart';
 
 // ---------------------------------------------------------------------------
 // Export
@@ -138,7 +139,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
         ),
         const SizedBox(height: 14),
         if (latest?.ready ?? false)
-          WNote('Export ready${latest!.itemCount == null ? '' : ' · ${latest.itemCount} items, ${latest.fileCount ?? 0} files'}. Download links expire ${fmtDate(latest.expiresAt)}.', icon: PhosphorIconsRegular.checkCircle),
+          WNote('Export ready${latest!.itemCount == null ? '' : ' · ${trf('{0} items, {1} files', [latest.itemCount!, latest.fileCount ?? 0])}'}. Download links expire ${fmtDate(latest.expiresAt)}.', icon: PhosphorIconsRegular.checkCircle),
         if (latest?.state == 'failed') const WNote("The last export didn't finish. Try again; if it keeps failing, contact support.", icon: PhosphorIconsRegular.warningCircle),
       ],
     );

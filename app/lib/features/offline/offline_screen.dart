@@ -19,12 +19,18 @@ import '../../core/router/app_router.dart';
 import 'offline_sync.dart';
 import '../guide/guide_spotlight.dart';
 import 'package:warrantra/core/l10n/text.dart';
+import 'package:warrantra/core/l10n/l10n.dart';
 
 final _offlineUsageProvider = FutureProvider.autoDispose((ref) => ref.watch(offlineStoreProvider).usage());
 
 String savedAtLabel(DateTime at) {
   final now = DateTime.now();
   final sameDay = at.year == now.year && at.month == now.month && at.day == now.day;
+  // With its preposition, so it reads right after "Saved …" and "made …".
+  if (L10n.lang != AppLang.en) {
+    final time = fmtClock(at.hour, at.minute);
+    return sameDay ? trf('today at {0}', [time]) : trf('on {0} at {1}', [DateFormat.MMMd().format(at), time]);
+  }
   return sameDay ? 'today at ${DateFormat.jm().format(at)}' : DateFormat("MMM d 'at' h:mm a").format(at);
 }
 

@@ -183,7 +183,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
               controller: _search,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'Search name, brand, model or store',
+                hintText: tr('Search name, brand, model or store'),
                 prefixIcon: Icon(PhosphorIconsRegular.magnifyingGlass, color: c.textSubtle, size: 20),
                 suffixIcon: _search.text.isEmpty
                     ? null
@@ -323,7 +323,7 @@ class ItemCard extends StatelessWidget {
           WProgressBar(progress),
           const SizedBox(height: 8),
           Row(children: [
-            Expanded(child: Text(left == null ? '' : left < 0 ? 'Ended' : '$left days left', style: TextStyle(fontSize: 12.5, color: c.textSubtle))),
+            Expanded(child: Text(left == null ? '' : left < 0 ? 'Ended' : left == 1 ? '1 day left' : '$left days left', style: TextStyle(fontSize: 12.5, color: c.textSubtle))),
             const SizedBox(width: 8),
             Text(fmtDate(item.nearestCoverageEnd), style: TextStyle(fontSize: 12.5, color: c.textSubtle)),
           ]),

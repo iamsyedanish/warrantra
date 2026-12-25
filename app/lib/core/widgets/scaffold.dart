@@ -69,7 +69,7 @@ class WScreen extends StatelessWidget {
                   if (showBack)
                     WIconButton(
                       close ? PhosphorIconsRegular.x : PhosphorIconsRegular.caretLeft,
-                      tooltip: close ? 'Close' : 'Back',
+                      tooltip: tr(close ? 'Close' : 'Back'),
                       onPressed: onBack ?? () => context.canPop() ? context.pop() : context.go('/home'),
                     ),
                   Expanded(

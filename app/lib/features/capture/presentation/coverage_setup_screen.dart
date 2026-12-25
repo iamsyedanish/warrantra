@@ -15,6 +15,7 @@ import '../../items/presentation/items_providers.dart';
 import 'review_screen.dart';
 import 'package:warrantra/core/l10n/text.dart';
 import '../../../app/review_prompt.dart';
+import 'package:warrantra/core/l10n/l10n.dart';
 
 /// Step 2 of 2: everything starts unknown; the user picks what they were told.
 class CoverageSetupScreen extends ConsumerStatefulWidget {
@@ -172,7 +173,7 @@ class _ItemCard extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Text(
-                  'Suggested: ${w0['duration_months'] ?? ''}${w0['duration_months'] == null ? w0['term_kind'] : '-month'} warranty from ${w0['provider_name']}${w0['last_verified_at'] == null ? '' : ', checked ${fmtDate(w0['last_verified_at'])}'}. Not confirmed for this purchase.',
+                  'Suggested: ${w0['duration_months'] ?? ''}${w0['duration_months'] == null ? w0['term_kind'] : '-month'} warranty from ${w0['provider_name']}${w0['last_verified_at'] == null ? '' : trf(', checked {0}', [fmtDate(w0['last_verified_at'])])}. Not confirmed for this purchase.',
                   style: TextStyle(fontSize: 12.5, color: c.textMuted)),
             ),
           WChoiceChips<String>(
@@ -196,7 +197,7 @@ class _ItemCard extends ConsumerWidget {
               child: Text('Suggested: ${r0['retailer_name']} usually allows ${r0['window_days']} days. Check your receipt or the store.', style: TextStyle(fontSize: 12.5, color: c.textMuted)),
             ),
           WChoiceChips<String>(
-            label: '${item?.summary.retailer ?? 'Store'} return window',
+            label: item?.summary.retailer == null ? 'Store return window' : trf('{0} return window', [item!.summary.retailer!]),
             options: [
               ('unknown', 'Unknown'),
               if (r0 != null) ('suggested', 'Use suggestion'),

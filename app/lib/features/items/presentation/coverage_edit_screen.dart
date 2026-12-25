@@ -155,7 +155,7 @@ class _CoverageFormState extends ConsumerState<_CoverageForm> {
         Text('What protects it?', style: context.t.titleLarge),
         if (s != null) ...[
           const SizedBox(height: 10),
-          WNote('Suggested from ${s!['provider_name'] ?? 'reference'} information${s!['last_verified_at'] == null ? '' : ', checked ${fmtDate(s!['last_verified_at'])}'}. Confirm your actual terms.',
+          WNote('Suggested from ${s!['provider_name'] ?? 'reference'} information${s!['last_verified_at'] == null ? '' : trf(', checked {0}', [fmtDate(s!['last_verified_at'])])}. Confirm your actual terms.',
               icon: PhosphorIconsRegular.lightbulb),
         ],
         const SizedBox(height: 14),

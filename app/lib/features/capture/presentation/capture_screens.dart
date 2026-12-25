@@ -22,6 +22,7 @@ import 'capture_providers.dart';
 import 'upload_flow.dart';
 import '../../../core/widgets/loaders.dart';
 import 'package:warrantra/core/l10n/text.dart';
+import 'package:warrantra/core/l10n/l10n.dart';
 
 CaptureMode _mode(String? m) => CaptureMode.values.firstWhere((e) => e.name == m, orElse: () => CaptureMode.scanReceipt);
 
@@ -107,7 +108,7 @@ class _AiConsentScreenState extends ConsumerState<AiConsentScreen> {
       points: [
         (PhosphorIconsRegular.paperPlaneTilt, "What's sent", 'The image or PDF pages you choose. Not your name, email or other items.'),
         (PhosphorIconsRegular.eye, 'You review everything', "Nothing is saved until you confirm. Fields it can't find stay empty."),
-        (PhosphorIconsRegular.coins, 'Allowance', "${me?.aiLine ?? 'Your plan includes AI reads'}. Failed reads and retries don't count."),
+        (PhosphorIconsRegular.coins, 'Allowance', "${tr(me?.aiLine ?? 'Your plan includes AI reads')}. Failed reads and retries don't count."),
       ],
       link: Center(
         child: TextButton(
@@ -156,7 +157,7 @@ class AiLimitScreen extends ConsumerWidget {
         ),
       'ai_email_verification_required' => ('Confirm your email first', 'Confirm your email address to use AI reading. Manual entry works right away.', PhosphorIconsRegular.envelopeSimple),
       'ai_rate_limited' || 'ai_free_tier_busy' => ('Too many reads right now', 'Please wait a little and try again. Manual entry always works.', PhosphorIconsRegular.hourglass),
-      _ => ('No AI reads left', "${me?.aiLine ?? 'Your AI allowance is used up'}. Manual entry still works, and nothing you've saved is affected.", PhosphorIconsRegular.sparkle),
+      _ => ('No AI reads left', "${tr(me?.aiLine ?? 'Your AI allowance is used up')}. Manual entry still works, and nothing you've saved is affected.", PhosphorIconsRegular.sparkle),
     };
     return _Statement(icon: icon, title: title, body: body, actions: [
       WButton('Enter manually', onPressed: () => context.pushReplacement(manual)),
@@ -396,7 +397,7 @@ class ScanFailedScreen extends ConsumerWidget {
       'heic_not_supported_for_ai' => ("AI can't read HEIC photos", 'The photo is saved. Enter the details by hand, or retake it as JPEG.'),
       'image_too_large_for_ai' => ('This image is too large to read', 'Try a closer, smaller photo. Your action was released.'),
       'timeout' => ('This is taking longer than usual', 'You can enter the details now. If the read finishes, it will not be saved without your review.'),
-      _ => ("We couldn't read this receipt", 'Your action was released${me == null ? '' : ': ${me.aiLine}'}.'),
+      _ => ("We couldn't read this receipt", 'Your action was released${me == null ? '' : ': ${tr(me.aiLine)}'}.'),
     };
     final keep = attachmentId == null ? '' : '?attachment=$attachmentId';
     return _Statement(icon: rejected ? PhosphorIconsRegular.fileX : PhosphorIconsRegular.warningCircle, title: title, body: body, actions: [

@@ -19,7 +19,8 @@ void main() {
     expect(tr('Saved 1 item'), '1 article enregistré');
     L10n.lang = AppLang.de;
     expect(tr('Sign in'), 'Anmelden');
-    expect(tr('Continue with 2 items'), 'Weiter mit 2 Artikel');
+    expect(tr('Continue with 1 item'), 'Weiter mit 1 Artikel');
+    expect(tr('Continue with 2 items'), 'Weiter mit 2 Artikeln');
     expect(tr('Coverage ends in 27 days'), 'Garantie endet in 27 Tagen');
   });
 

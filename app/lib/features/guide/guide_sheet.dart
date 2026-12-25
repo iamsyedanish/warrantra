@@ -15,6 +15,7 @@ import 'guide_content.dart';
 import 'guide_illustration.dart';
 import 'guide_spotlight.dart';
 import 'package:warrantra/core/l10n/text.dart';
+import 'package:warrantra/core/l10n/l10n.dart';
 
 /// Bumped to ask the app shell to run the spotlight tour.
 final guideTourRequests = ValueNotifier<int>(0);
@@ -135,7 +136,7 @@ class _GuideSheetState extends State<_GuideSheet> {
               ),
               child: Text(
                 _open != null
-                    ? 'Here’s how ${_open!.title.toLowerCase()} works.'
+                    ? 'Here’s how ${L10n.lang == AppLang.en ? _open!.title.toLowerCase() : tr(_open!.title)} works.'
                     : here.isNotEmpty
                         ? 'Hi, I’m ${GuideAvatar.name}! Here’s help for this screen, or search for anything.'
                         : 'Hi, I’m ${GuideAvatar.name}! What would you like help with?',
@@ -158,7 +159,7 @@ class _GuideSheetState extends State<_GuideSheet> {
         onChanged: (_) => setState(() {}),
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
-          hintText: 'Search help, e.g. “return” or “scan”',
+          hintText: tr('Search help, e.g. “return” or “scan”'),
           prefixIcon: Icon(PhosphorIconsRegular.magnifyingGlass, size: 20, color: c.textSubtle),
           isDense: true,
         ),

@@ -78,7 +78,7 @@ class _Body extends ConsumerWidget {
     final category = (ref.watch(categoriesProvider).value ?? const <Category>[]).where((x) => x.id == d.categoryId).firstOrNull;
     final categorySlug = s.categorySlug ?? category?.slug;
     final categoryName = category?.name ?? (s.categorySlug == null ? null : titleCase(s.categorySlug!.replaceAll('_', ' & ')));
-    final overline = [s.brand, categoryName].whereType<String>().where((x) => x.isNotEmpty).join(' · ');
+    final overline = [s.brand, if (categoryName != null) categoryLabel(categoryName)].whereType<String>().where((x) => x.isNotEmpty).join(' · ');
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         IconTile(itemIcon(category: categorySlug, name: s.name), size: 52),
@@ -212,7 +212,7 @@ class _Body extends ConsumerWidget {
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Container(margin: const EdgeInsets.only(top: 5), width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: c.accent)),
                   const SizedBox(width: 12),
-                  Expanded(child: Text(t.label, style: TextStyle(color: c.text))),
+                  Expanded(child: Text(timelineLabel(t), style: TextStyle(color: c.text))),
                   Text(fmtDate(t.date, empty: ''), style: TextStyle(fontSize: 12.5, color: c.textMuted)),
                 ]),
               ),
@@ -326,7 +326,7 @@ class _WarrantyCard extends StatelessWidget {
         const SizedBox(height: 8),
         Row(children: [
           Expanded(child: Text(coverageRange(w), style: TextStyle(fontSize: 13, color: c.text))),
-          if (w.daysRemaining != null && w.daysRemaining! >= 0 && !inactive) Text('${w.daysRemaining} days left', style: TextStyle(fontSize: 13, color: c.textMuted)),
+          if (w.daysRemaining != null && w.daysRemaining! >= 0 && !inactive) Text(w.daysRemaining == 1 ? '1 day left' : '${w.daysRemaining} days left', style: TextStyle(fontSize: 13, color: c.textMuted)),
         ]),
         if (inactive) ...[const SizedBox(height: 6), WTag(titleCase(w.contractState), kind: WTagKind.outline)],
         if (w.certainty == 'estimated' && !w.estimateAccepted) ...[

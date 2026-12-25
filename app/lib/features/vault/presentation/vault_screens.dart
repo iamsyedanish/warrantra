@@ -203,7 +203,7 @@ class DocViewerScreen extends ConsumerWidget {
     ];
     final ok = await confirmDialog(context,
         title: 'Delete this document?',
-        message: '${lines.isEmpty ? 'It is not linked to anything.' : lines.join('\n')}\n\nThe file is permanently deleted and cannot be recovered.',
+        message: '${lines.isEmpty ? tr('It is not linked to anything.') : lines.map(tr).join('\n')}\n\nThe file is permanently deleted and cannot be recovered.',
         confirm: 'Delete document',
         destructive: true,
         icon: PhosphorIconsRegular.trash);

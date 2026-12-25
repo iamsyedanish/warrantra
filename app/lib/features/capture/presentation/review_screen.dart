@@ -19,6 +19,8 @@ import '../domain/capture.dart';
 import 'capture_providers.dart';
 import '../../../core/widgets/shimmer.dart';
 import 'package:warrantra/core/l10n/text.dart';
+import 'package:warrantra/core/l10n/l10n.dart';
+import '../../items/presentation/item_ui.dart';
 
 /// Step 1 of 2: check every extracted field, choose the lines to track.
 class ReviewScreen extends ConsumerWidget {
@@ -41,7 +43,7 @@ class ReviewScreen extends ConsumerWidget {
 class _Line {
   _Line(this.src, {String? shipping})
       : name = TextEditingController(text: productName(src.description)),
-        amount = TextEditingController(text: src.lineAmount ?? src.unitAmount ?? ''),
+        amount = TextEditingController(text: moneyInput(src.lineAmount ?? src.unitAmount)),
         on = !isChargeLine(src.description, amount: src.lineAmount ?? src.unitAmount, shipping: shipping);
   final DraftLine src;
   final TextEditingController name, amount;
@@ -60,7 +62,7 @@ class _ReviewForm extends ConsumerStatefulWidget {
 class _ReviewFormState extends ConsumerState<_ReviewForm> {
   late final merchant = TextEditingController(text: widget.draft.merchant.value ?? '');
   late final order = TextEditingController(text: widget.draft.orderNumber.value ?? '');
-  late final total = TextEditingController(text: widget.draft.total.value ?? '');
+  late final total = TextEditingController(text: moneyInput(widget.draft.total.value));
   late DateTime? purchaseDate = parseDate(widget.draft.purchaseDate.value);
   late DateTime? deliveryDate = parseDate(widget.draft.deliveryDate.value);
   late String currency = widget.draft.currency.value ?? ref.read(meProvider).value?.profile.currency ?? 'USD';
@@ -150,9 +152,9 @@ class _ReviewFormState extends ConsumerState<_ReviewForm> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Checkbox(value: l.on, onChanged: (v) => setState(() => l.on = v ?? false)),
-                  Expanded(child: TextField(controller: l.name, decoration: const InputDecoration(hintText: 'Item name', isDense: true))),
+                  Expanded(child: TextField(controller: l.name, decoration: InputDecoration(hintText: tr('Item name'), isDense: true))),
                   const SizedBox(width: 8),
-                  SizedBox(width: 90, child: TextField(controller: l.amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(hintText: 'Amount', isDense: true))),
+                  SizedBox(width: 90, child: TextField(controller: l.amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(hintText: tr('Amount'), isDense: true))),
                 ]),
                 if (l.src.evidence != null || l.src.description != null)
                   Padding(
@@ -182,7 +184,7 @@ class _ReviewFormState extends ConsumerState<_ReviewForm> {
         Text('Stored once on the purchase. Items get their own line amount, not the receipt total.', style: TextStyle(fontSize: 12, color: c.textSubtle)),
         const SizedBox(height: 10),
         if (d.returnMentions.isEmpty) WNote("The return policy isn't printed on this receipt. You can add it next or leave it unknown.", icon: PhosphorIconsRegular.warning),
-        for (final w in d.warnings) Padding(padding: const EdgeInsets.only(top: 6), child: WNote(w, icon: PhosphorIconsRegular.warningCircle)),
+        for (final w in d.warnings) Padding(padding: const EdgeInsets.only(top: 6), child: WNote(readWarning(w), icon: PhosphorIconsRegular.warningCircle)),
       ],
     );
   }

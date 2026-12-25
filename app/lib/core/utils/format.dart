@@ -17,6 +17,16 @@ String fmtDateTime(Object? v, {String empty = '—'}) {
   return d == null ? empty : DateFormat.MMMd().add_jm().format(d.toLocal());
 }
 
+/// A clock time: "9:00 AM" · "9 h 00" · "9:00 Uhr".
+String fmtClock(int hour, int minute) {
+  final m = minute.toString().padLeft(2, '0');
+  return switch (L10n.lang) {
+    AppLang.fr => '$hour h $m',
+    AppLang.de => '$hour:$m Uhr',
+    AppLang.en => '${hour % 12 == 0 ? 12 : hour % 12}:$m ${hour < 12 ? 'AM' : 'PM'}',
+  };
+}
+
 String fmtDate(Object? v, {String empty = '—'}) {
   final d = v is DateTime ? v : parseDate(v);
   return d == null ? empty : DateFormat.yMMMd().format(d);
@@ -65,6 +75,11 @@ String fmtMoney(Object? amount, {String currency = 'USD'}) {
   return NumberFormat.simpleCurrency(name: currency, decimalDigits: 2).format(n);
 }
 
+/// A stored amount ("349.00") as the starting text of a money field, with the
+/// language's decimal mark: "349,00" in French and German. [normalizeMoney]
+/// turns it back into "349.00" when the form is saved.
+String moneyInput(String? amount) => amount == null ? '' : (L10n.lang == AppLang.en ? amount : amount.replaceFirst('.', ','));
+
 /// Validates a user-typed amount and normalises it to "123.45" (or null).
 /// Accepts "1,249.98", "1.249,98", "1 249,98", "1'249.95" and currency signs:
 /// the last "." or "," followed by one or two digits is the decimal mark.
@@ -105,10 +120,13 @@ const badMoneyMessage = 'Use numbers only, like 749.99 or 749,99';
 
 String fmtBytes(num? bytes) {
   if (bytes == null) return '—';
-  if (bytes < 1024) return '$bytes B';
-  if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
-  if (bytes < 1024 * 1024 * 1024) return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-  return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
+  // 6.0 MB · 6,0 Mo · 6,0 MB
+  final b = L10n.lang == AppLang.fr ? 'o' : 'B';
+  String n(double v, int decimals) => L10n.lang == AppLang.en ? v.toStringAsFixed(decimals) : v.toStringAsFixed(decimals).replaceFirst('.', ',');
+  if (bytes < 1024) return '$bytes $b';
+  if (bytes < 1024 * 1024) return '${n(bytes / 1024, 0)} K$b';
+  if (bytes < 1024 * 1024 * 1024) return '${n(bytes / (1024 * 1024), 1)} M$b';
+  return '${n(bytes / (1024 * 1024 * 1024), 2)} G$b';
 }
 
 String titleCase(String? s) {

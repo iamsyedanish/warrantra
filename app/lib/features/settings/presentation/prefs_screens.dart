@@ -17,6 +17,7 @@ import '../../account/presentation/account_providers.dart';
 import '../../guide/guide_spotlight.dart';
 import 'package:warrantra/core/l10n/text.dart';
 import '../../../core/widgets/legal_links.dart';
+import '../../../core/utils/format.dart';
 
 /// Settings that change instantly on screen and save in the background.
 /// If the save fails, the old value comes back with a message.
@@ -48,12 +49,7 @@ mixin _InstantSave<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       pending.containsKey(key) ? pending[key] as V : saved;
 }
 
-String _clock(String hhmm) {
-  final h = int.parse(hhmm.substring(0, 2)),
-      m = int.parse(hhmm.substring(3, 5));
-  final h12 = h % 12 == 0 ? 12 : h % 12;
-  return '$h12:${m.toString().padLeft(2, '0')} ${h < 12 ? 'AM' : 'PM'}';
-}
+String _clock(String hhmm) => fmtClock(int.parse(hhmm.substring(0, 2)), int.parse(hhmm.substring(3, 5)));
 
 String _offsetLabel(int d) => switch (d) {
   0 => 'Same day',

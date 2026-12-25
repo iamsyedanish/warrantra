@@ -12,6 +12,7 @@ import '../../cards/presentation/cards_providers.dart';
 import '../domain/items.dart';
 import 'items_providers.dart';
 import '../../../core/widgets/shimmer.dart';
+import 'item_ui.dart';
 
 class EditItemScreen extends ConsumerWidget {
   const EditItemScreen({super.key, required this.itemId});
@@ -43,7 +44,7 @@ class _FormState extends ConsumerState<_Form> {
   late final serial = TextEditingController(text: d.serial ?? '');
   late final retailer = TextEditingController(text: s.retailer ?? '');
   late final order = TextEditingController(text: d.orderNumber ?? '');
-  late final price = TextEditingController(text: s.price ?? '');
+  late final price = TextEditingController(text: moneyInput(s.price));
   late final notes = TextEditingController(text: d.notes ?? '');
   late DateTime? purchased = parseDate(s.purchaseDate);
   late DateTime? delivered = parseDate(d.deliveryDate);
@@ -101,7 +102,7 @@ class _FormState extends ConsumerState<_Form> {
         WField(label: 'Model', controller: model),
         WField(label: 'Serial', controller: serial, hint: 'Not recorded'),
         if (cats.isNotEmpty) ...[
-          WChoiceChips<String>(label: 'Category', options: [for (final c in cats) (c.id, c.name)], value: categoryId, onChanged: (v) => setState(() => categoryId = v)),
+          WChoiceChips<String>(label: 'Category', options: [for (final c in cats) (c.id, categoryLabel(c.name))], value: categoryId, onChanged: (v) => setState(() => categoryId = v)),
           const SizedBox(height: 10),
         ],
         WField(label: 'Retailer', controller: retailer),
