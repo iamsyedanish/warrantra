@@ -241,6 +241,24 @@ Pro ist ein optionales Monats- oder Jahresabo, abgerechnet über Google Play. Je
 
 ---
 
+## Release notes, 1.0.0+39 (paste into the release's "Release notes" box)
+
+<en-US>
+• French and German are now complete on the item, return, receipt, vault and household screens.
+• Amounts and file sizes follow your language's number format.
+• Small wording fixes.
+</en-US>
+<fr-FR>
+• Les écrans articles, retours, reçus, coffre et foyer sont désormais entièrement en français.
+• Les montants et les tailles de fichier s'affichent avec une virgule.
+• Petites corrections de texte.
+</fr-FR>
+<de-DE>
+• Artikel, Rückgaben, Belege, Tresor und Haushalt sind jetzt vollständig auf Deutsch.
+• Beträge und Dateigrößen werden mit Komma angezeigt.
+• Kleine Textkorrekturen.
+</de-DE>
+
 ## Release notes, 1.0.0+38 (paste into the release's "Release notes" box)
 
 <en-US>
